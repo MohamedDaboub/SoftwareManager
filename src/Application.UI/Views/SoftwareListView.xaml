@@ -136,10 +136,11 @@
                               Width="180" Height="32" VerticalContentAlignment="Center" />
                 </StackPanel>
 
-                <!-- Actions globales (Exportation) -->
+                <!-- Actions globales (Exportation & Rapport) -->
                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="📊 Exporter CSV" Command="{Binding ExportCsvCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
-                    <Button Content="📄 Exporter JSON" Command="{Binding ExportJsonCommand}" Style="{StaticResource SecondaryButton}" />
+                    <Button Content="📑 Rapport d'Audit (HTML/PDF)" Command="{Binding GenerateAuditReportCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" ToolTip="Générer un rapport d'audit exécutif complet imprimable en PDF" />
+                    <Button Content="📊 CSV" Command="{Binding ExportCsvCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
+                    <Button Content="📄 JSON" Command="{Binding ExportJsonCommand}" Style="{StaticResource SecondaryButton}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -151,14 +152,84 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- Table des logiciels -->
-            <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
-                <DataGrid ItemsSource="{Binding FilteredSoftware}"
-                          SelectedItem="{Binding SelectedSoftware}"
-                          Style="{StaticResource ModernDataGrid}">
-                    <DataGrid.Columns>
-                        <!-- Nom & Icône réelle -->
-                        <DataGridTemplateColumn Header="Nom du logiciel" Width="2.2*">
+            <!-- Colonne gauche : Barre d'action par lot + Table des logiciels -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <!-- Barre d'action par lot flottante -->
+                    <RowDefinition Height="Auto" />
+                    <!-- Tableau -->
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Barre d'actions flottante de sélection par lot (Queue Manager) -->
+                <Border Grid.Row="0" Background="#161E2E" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="6" 
+                        Padding="14,8" Margin="0,0,0,10"
+                        Visibility="{Binding HasBatchSelection, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Indicateur et Compteur -->
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="#1E3A8A" CornerRadius="4" Padding="6,2" Margin="0,0,10,0">
+                                <TextBlock Text="🎯 SÉLECTION PAR LOT" FontSize="11" FontWeight="Bold" Foreground="#93C5FD" />
+                            </Border>
+                            <TextBlock Text="{Binding SelectedBatchCount, StringFormat='{}{0} logiciel(s) sélectionné(s)'}" 
+                                       Foreground="White" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock Text=" • Espace total estimé : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="6,0,0,0" />
+                            <TextBlock Text="{Binding SelectedBatchSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontSize="13" FontWeight="Bold" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- Actions par lot -->
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="🔍 Calculer les tailles" 
+                                    Command="{Binding CalculateBatchSizesCommand}" 
+                                    Style="{StaticResource SecondaryButton}" 
+                                    FontSize="12" Padding="10,5"
+                                    Margin="0,0,8,0" />
+
+                            <Button Content="🗑️ Désinstaller la sélection par lot" 
+                                    Command="{Binding UninstallBatchCommand}" 
+                                    Style="{StaticResource DangerButton}" 
+                                    Background="#DC2626"
+                                    FontSize="12" Padding="12,5"
+                                    FontWeight="Bold"
+                                    Margin="0,0,8,0" />
+
+                            <Button Content="✕ Annuler" 
+                                    Command="{Binding ClearBatchSelectionCommand}" 
+                                    Style="{StaticResource SecondaryButton}" 
+                                    FontSize="12" Padding="8,5" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Table des logiciels -->
+                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                    <DataGrid ItemsSource="{Binding FilteredSoftware}"
+                              SelectedItem="{Binding SelectedSoftware}"
+                              Style="{StaticResource ModernDataGrid}">
+                        <DataGrid.Columns>
+                            <!-- Sélection par lot -->
+                            <DataGridTemplateColumn Width="42">
+                                <DataGridTemplateColumn.Header>
+                                    <CheckBox IsChecked="{Binding DataContext.IsAllSelected, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                              Command="{Binding DataContext.ToggleSelectAllCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              ToolTip="Tout sélectionner / Tout désélectionner dans la vue actuelle"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </DataGridTemplateColumn.Header>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" 
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Nom & Icône réelle -->
+                            <DataGridTemplateColumn Header="Nom du logiciel" Width="2.2*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -227,6 +298,7 @@
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
+        </Grid>
 
             <!-- Panneau latéral de détails de l'application sélectionnée (visible uniquement si un logiciel est sélectionné) -->
             <Border Grid.Column="1" 
@@ -382,6 +454,67 @@
                                     Style="{StaticResource DangerButton}" />
                         </StackPanel>
                     </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- Modal / Volet d'exécution de la file d'attente (Queue Manager) -->
+        <Grid Visibility="{Binding IsBatchExecuting, Converter={StaticResource BoolToVis}}" 
+              Background="#E00B0E14" 
+              Grid.Row="0" Grid.RowSpan="2" 
+              Panel.ZIndex="1000">
+            <Border Width="680" MaxHeight="540" Background="{StaticResource CardBgBrush}" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="8" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- En-tête -->
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="⚡" FontSize="18" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="File d'attente séquentielle (Queue Manager)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding BatchProgressStatus}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Barre de progression -->
+                    <StackPanel Grid.Row="1" Margin="0,0,0,16">
+                        <Grid Margin="0,0,0,6">
+                            <TextBlock Text="{Binding BatchCurrentSoftwareName, StringFormat='En cours : {0}'}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                            <TextBlock HorizontalAlignment="Right" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12">
+                                <Run Text="{Binding BatchCurrentIndex}" />
+                                <Run Text=" / " />
+                                <Run Text="{Binding BatchTotalCount}" />
+                                <Run Text=" traité(s)" />
+                            </TextBlock>
+                        </Grid>
+                        <ProgressBar Value="{Binding BatchCurrentIndex}" Maximum="{Binding BatchTotalCount}" Height="8" Foreground="{StaticResource PrimaryAccentBrush}" Background="#1F2430" BorderThickness="0" />
+                    </StackPanel>
+
+                    <!-- Journal d'exécution en direct -->
+                    <Border Grid.Row="2" Background="#0F1219" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,16" MinHeight="180">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding BatchExecutionLogs}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontFamily="Consolas" Margin="0,3" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- Boutons d'action -->
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="🛑 Interrompre la file" Command="{Binding CancelBatchQueueCommand}" Style="{StaticResource DangerButton}" Margin="0,0,8,0" />
+                        <Button Content="Fermer le bilan" Command="{Binding CloseBatchReportCommand}" Style="{StaticResource SecondaryButton}" />
+                    </StackPanel>
                 </Grid>
             </Border>
         </Grid>

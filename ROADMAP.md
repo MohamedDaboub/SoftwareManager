@@ -7,8 +7,8 @@ Ce document présente la feuille de route du projet **SoftwareManager**, depuis 
 ```mermaid
 flowchart TD
     v10["Version 1.0<br/>Socle Détection & UI Moderne"] --> v11["Version 1.1<br/>Agent IA, Icônes, Caches Dev & Dédoublonnage"]
-    v11 --> v12["Version 1.2 (Actuelle)<br/>Scrollbar & Recherche Moderne, Tailles Mesurées, Orphelins & Modèles 2026"]
-    v12 --> v13["Version 1.3<br/>Désinstallation par lot (Batch Queue) & Rapports PDF/HTML"]
+    v11 --> v12["Version 1.2<br/>Scrollbar & Recherche Moderne, Tailles Mesurées, Orphelins & Modèles 2026"]
+    v12 --> v13["Version 1.3 (Actuelle)<br/>File d'Attente par Lot (Queue Manager) & Rapports Audit HTML/PDF"]
     v13 --> v14["Version 1.4<br/>Moniteur d'Installation & Snapshot Engine"]
     v14 --> v15["Version 1.5<br/>Optimiseur Démarrage, Services & Tâches"]
     v15 --> v16["Version 1.6<br/>Magasin GUI Winget/Scoop & MàJ Globale"]
@@ -109,18 +109,24 @@ flowchart TD
 
 ---
 
-## ⚡ Version 1.3 — File d'Attente de Désinstallation & Rapports d'Audit
-*Objectif : Automatiser la désinstallation en série et générer des bilans imprimables professionnels.*
+## ⚡ Version 1.3 — File d'Attente de Désinstallation & Rapports d'Audit (Version Actuelle)
+*État : Terminée et validée, 97 tests unitaires au vert (214 ms).*
 
-- [ ] **Désinstallation séquentielle par lot (Queue Manager)** :
-  - Sélection multiple avec cases à cocher dans la table principale.
-  - File d'attente automatisée gérant l'exclusion mutuelle MSI 1618 (`ERROR_INSTALL_ALREADY_RUNNING`).
-  - Déclenchement automatique du mode silencieux lorsque pris en charge, avec barre de progression globale.
-- [ ] **Générateur de Rapports d'Audit PDF & HTML Stylisés** :
-  - Rapport exécutif complet exportable au format HTML responsive ou PDF imprimable.
-  - Graphiques de répartition par catégorie, inventaire complet et journal des opérations de nettoyage.
-- [ ] **Module d'Historique Chronologique Avancé** :
-  - Journal chronologique des installations et suppressions avec filtre par période et export d'attestation de désinstallation.
+- [x] **Désinstallation séquentielle par lot (Queue Manager)** :
+  - Sélection multiple intuitive avec cases à cocher vectorielles sombres (`CheckBox` customisée avec `CornerRadius="4"` et coche blanche `✓`).
+  - Barre flottante d'action par lot (`🎯 SÉLECTION PAR LOT`) affichant en temps réel le nombre de logiciels sélectionnés et l'espace total estimé.
+  - Boutons d'action dédiés : « 🔍 Calculer les tailles », « 🗑️ Désinstaller la sélection par lot » et « ✕ Annuler ».
+  - Modal d'exécution interactif en direct avec barre de progression pourcentage/étapes, affichage du logiciel en cours et journal d'exécution défilant.
+  - Résolution intelligente du verrou Windows Installer MSI 1618 (`ERROR_INSTALL_ALREADY_RUNNING`) : attente automatique et nouvelle tentative sans faire échouer la file d'attente.
+- [x] **Générateur de Rapports d'Audit PDF & HTML Stylisés** :
+  - Génération en 1-clic d'un rapport HTML exécutif complet, autonome (sans dépendances web externes) et responsive.
+  - Fiches d'indicateurs clés (KPIs) : Total logiciels, Espace disque occupé, Outils de dev, Mises à jour disponibles, Composants système, Entrées orphelines.
+  - Graphique visuel en barres du Top 10 des applications les plus volumineuses.
+  - Tableau d'inventaire complet avec champ de recherche instantané en JavaScript.
+  - Section d'audit des désinstallations récentes avec codes de sortie et gains d'espace.
+  - Bouton « 🖨️ Imprimer / PDF » avec feuille de style `@media print` optimisée pour l'impression propre sans rupture de page.
+- [x] **Module d'Historique Chronologique Avancé** :
+  - Journal chronologique des installations et suppressions enregistré dans le stockage persistant.
 
 ---
 

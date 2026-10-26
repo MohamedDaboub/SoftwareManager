@@ -48,6 +48,38 @@ public partial class SoftwareListViewModel : ObservableObject
     [ObservableProperty]
     private string _calculationStatus = "";
 
+    [ObservableProperty]
+    private int _selectedBatchCount;
+
+    [ObservableProperty]
+    private string _selectedBatchSpaceFormatted = "0 o";
+
+    [ObservableProperty]
+    private bool _hasBatchSelection;
+
+    [ObservableProperty]
+    private bool? _isAllSelected = false;
+
+    [ObservableProperty]
+    private bool _isBatchExecuting;
+
+    [ObservableProperty]
+    private int _batchTotalCount;
+
+    [ObservableProperty]
+    private int _batchCurrentIndex;
+
+    [ObservableProperty]
+    private string _batchCurrentSoftwareName = "";
+
+    [ObservableProperty]
+    private string _batchProgressStatus = "";
+
+    [ObservableProperty]
+    private ObservableCollection<string> _batchExecutionLogs = new();
+
+    private CancellationTokenSource? _batchCts;
+
     public IReadOnlyList<string> FilterOptions { get; } = new[]
     {
         "Tous",
@@ -93,8 +125,66 @@ public partial class SoftwareListViewModel : ObservableObject
 
     public void LoadSoftware(IEnumerable<InstalledSoftware> software)
     {
+        foreach (var s in AllSoftware)
+        {
+            s.PropertyChanged -= OnSoftwarePropertyChanged;
+        }
+
         AllSoftware = new ObservableCollection<InstalledSoftware>(software);
+        foreach (var s in AllSoftware)
+        {
+            s.PropertyChanged += OnSoftwarePropertyChanged;
+        }
+
         ApplyFiltersAndSort();
+        UpdateBatchSelectionStats();
+    }
+
+    private void OnSoftwarePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(InstalledSoftware.IsSelected))
+        {
+            UpdateBatchSelectionStats();
+        }
+    }
+
+    public void UpdateBatchSelectionStats()
+    {
+        var selected = AllSoftware.Where(s => s.IsSelected).ToList();
+        SelectedBatchCount = selected.Count;
+        HasBatchSelection = selected.Count > 0;
+        long totalBytes = selected.Sum(s => s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0);
+        SelectedBatchSpaceFormatted = totalBytes > 0 ? UninstallPlanner.FormatSize(totalBytes) : "0 o";
+
+        int filteredCount = FilteredSoftware.Count;
+        int selectedFilteredCount = FilteredSoftware.Count(s => s.IsSelected);
+        if (filteredCount == 0 || selectedFilteredCount == 0)
+            IsAllSelected = false;
+        else if (selectedFilteredCount == filteredCount)
+            IsAllSelected = true;
+        else
+            IsAllSelected = null;
+    }
+
+    [RelayCommand]
+    public void ToggleSelectAll()
+    {
+        bool targetState = IsAllSelected != true;
+        foreach (var s in FilteredSoftware)
+        {
+            s.IsSelected = targetState;
+        }
+        UpdateBatchSelectionStats();
+    }
+
+    [RelayCommand]
+    public void ClearBatchSelection()
+    {
+        foreach (var s in AllSoftware)
+        {
+            s.IsSelected = false;
+        }
+        UpdateBatchSelectionStats();
     }
 
     partial void OnSearchTextChanged(string value) => ApplyFiltersAndSort();
@@ -447,6 +537,235 @@ public partial class SoftwareListViewModel : ObservableObject
         {
             IsCalculatingSize = false;
             CalculationStatus = "";
+        }
+    }
+
+    [RelayCommand]
+    private async Task CalculateBatchSizesAsync()
+    {
+        var selected = AllSoftware.Where(s => s.IsSelected).ToList();
+        if (selected.Count == 0) return;
+
+        IsCalculatingSize = true;
+        int done = 0;
+        try
+        {
+            foreach (var s in selected)
+            {
+                CalculationStatus = $"Calcul de la taille ({++done}/{selected.Count}) : {s.Name}…";
+                var breakdown = await _sizeCalculator.CalculateAsync(s);
+                var updated = s with
+                {
+                    MeasuredSizeBytes = breakdown.MeasuredSizeBytes,
+                    CacheSizeBytes = breakdown.CacheSizeBytes,
+                    UserDataSizeBytes = breakdown.UserDataSizeBytes,
+                    LastMeasuredDate = breakdown.CalculatedAt
+                };
+
+                int idxAll = AllSoftware.IndexOf(s);
+                if (idxAll >= 0) AllSoftware[idxAll] = updated;
+
+                int idxFiltered = FilteredSoftware.IndexOf(s);
+                if (idxFiltered >= 0) FilteredSoftware[idxFiltered] = updated;
+
+                if (SelectedSoftware?.Id == s.Id) SelectedSoftware = updated;
+            }
+            UpdateBatchSelectionStats();
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur de calcul", ex.Message, isError: true);
+        }
+        finally
+        {
+            IsCalculatingSize = false;
+            CalculationStatus = "";
+        }
+    }
+
+    [RelayCommand]
+    public void CancelBatchQueue()
+    {
+        _batchCts?.Cancel();
+    }
+
+    [RelayCommand]
+    public void CloseBatchReport()
+    {
+        IsBatchExecuting = false;
+        BatchExecutionLogs.Clear();
+    }
+
+    [RelayCommand]
+    private async Task UninstallBatchAsync()
+    {
+        var selected = AllSoftware.Where(s => s.IsSelected).ToList();
+        if (selected.Count == 0) return;
+
+        if (!_dialogService.ShowConfirmation(
+            "Désinstallation par lot (Queue Manager)",
+            $"Vous avez sélectionné {selected.Count} logiciel(s) pour un espace estimé à {SelectedBatchSpaceFormatted}.\n\n" +
+            "La désinstallation s'exécutera de façon ordonnée et séquentielle pour éviter les conflits d'installation sous Windows (erreur MSI 1618).\n\n" +
+            "Voulez-vous lancer la file d'attente maintenant ?"))
+        {
+            return;
+        }
+
+        IsBatchExecuting = true;
+        BatchTotalCount = selected.Count;
+        BatchCurrentIndex = 0;
+        BatchExecutionLogs.Clear();
+        _batchCts = new CancellationTokenSource();
+        var ct = _batchCts.Token;
+
+        int succeeded = 0;
+        long totalFreed = 0;
+
+        try
+        {
+            BatchExecutionLogs.Add($"🚀 Démarrage de la file d'attente ({selected.Count} logiciels à traiter)...");
+
+            for (int i = 0; i < selected.Count; i++)
+            {
+                if (ct.IsCancellationRequested)
+                {
+                    BatchExecutionLogs.Add("🛑 File d'attente interrompue par l'utilisateur.");
+                    break;
+                }
+
+                var s = selected[i];
+                BatchCurrentIndex = i + 1;
+                BatchCurrentSoftwareName = s.Name;
+                BatchProgressStatus = $"Traitement de {s.Name} ({i + 1}/{selected.Count})…";
+
+                // Cas 1 : Entrée orpheline
+                if (s.IsOrphanEntry)
+                {
+                    BatchExecutionLogs.Add($"⏳ [{i + 1}/{selected.Count}] Nettoyage de l'entrée orpheline : {s.Name}…");
+                    bool ok = await _orphanCleaner.CleanOrphanSoftwareAsync(s);
+                    if (ok)
+                    {
+                        succeeded++;
+                        BatchExecutionLogs.Add($"✔️ [{i + 1}/{selected.Count}] {s.Name} — Entrée orpheline supprimée avec succès.");
+                    }
+                    else
+                    {
+                        BatchExecutionLogs.Add($"❌ [{i + 1}/{selected.Count}] {s.Name} — Échec du nettoyage de l'entrée orpheline.");
+                    }
+                    continue;
+                }
+
+                // Cas 2 : Désinstallation standard planifiée
+                var plan = _uninstallerPlanner.PlanSoftware(new[] { s }, dryRun: false);
+                if (plan.Operations.Count == 0)
+                {
+                    string reason = plan.Skipped.Count > 0 ? plan.Skipped[0].Reason : "Aucun désinstalleur disponible";
+                    BatchExecutionLogs.Add($"⚠️ [{i + 1}/{selected.Count}] {s.Name} — Ignoré : {reason}");
+                    continue;
+                }
+
+                BatchExecutionLogs.Add($"⏳ [{i + 1}/{selected.Count}] Lancement du désinstalleur pour {s.Name}…");
+
+                // Gestion du verrou MSI 1618 (attente si une autre installation est en cours)
+                int retries = 0;
+                OperationResult? opResult = null;
+
+                while (retries < 3)
+                {
+                    var results = await _uninstallerExecutor.ExecuteAsync(plan, ct);
+                    if (results.Count > 0)
+                    {
+                        opResult = results[0];
+                        if (opResult.ExitCode == 1618)
+                        {
+                            retries++;
+                            BatchExecutionLogs.Add($"⏳ [{i + 1}/{selected.Count}] Service Windows Installer occupé (1618). Attente de 3s avant nouvel essai ({retries}/3)…");
+                            await Task.Delay(3000, ct);
+                            continue;
+                        }
+                    }
+                    break;
+                }
+
+                if (opResult != null)
+                {
+                    await _storage.AddUninstallLogAsync(new UninstallLogRecord
+                    {
+                        SoftwareId = s.Id,
+                        SoftwareName = s.Name,
+                        Publisher = s.Publisher,
+                        Version = s.DisplayVersion,
+                        Status = opResult.Status.ToString(),
+                        ExitCode = opResult.ExitCode,
+                        Message = opResult.Message,
+                        FreedBytes = s.EstimatedSizeBytes
+                    }, CancellationToken.None);
+
+                    if (opResult.Status == OperationStatus.Succeeded || opResult.Status == OperationStatus.SucceededRebootRequired)
+                    {
+                        succeeded++;
+                        totalFreed += s.EstimatedSizeBytes ?? 0;
+                        BatchExecutionLogs.Add($"✔️ [{i + 1}/{selected.Count}] {s.Name} — Terminé avec succès (Code {opResult.ExitCode ?? 0}).");
+                    }
+                    else
+                    {
+                        BatchExecutionLogs.Add($"❌ [{i + 1}/{selected.Count}] {s.Name} — {opResult.Message} (Statut : {opResult.Status})");
+                    }
+                }
+            }
+
+            BatchExecutionLogs.Add($"\n🏁 Bilan : {succeeded}/{selected.Count} logiciel(s) traités avec succès. Espace libéré : {UninstallPlanner.FormatSize(totalFreed)}.");
+            BatchProgressStatus = "File d'attente terminée !";
+
+            if (succeeded > 0)
+            {
+                await _refreshParentCallback();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            BatchExecutionLogs.Add("🛑 Annulation confirmée.");
+            BatchProgressStatus = "Annulé.";
+        }
+        catch (Exception ex)
+        {
+            BatchExecutionLogs.Add($"💥 Erreur inattendue : {ex.Message}");
+            BatchProgressStatus = "Erreur.";
+        }
+        finally
+        {
+            _batchCts = null;
+            ClearBatchSelection();
+        }
+    }
+
+    [RelayCommand]
+    private async Task GenerateAuditReportAsync()
+    {
+        try
+        {
+            var logs = await _storage.GetUninstallLogsAsync();
+            string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            string fileName = $"Audit_Logiciels_{Environment.MachineName}_{DateTime.Now:yyyyMMdd_HHmmss}.html";
+            string filePath = Path.Combine(docs, fileName);
+
+            await ExportService.GenerateHtmlAuditReportAsync(
+                AllSoftware,
+                logs,
+                Environment.MachineName,
+                System.Runtime.InteropServices.RuntimeInformation.OSDescription,
+                filePath);
+
+            Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+
+            _dialogService.ShowMessage(
+                "Rapport d'audit généré",
+                $"Le rapport d'audit exécutif a été généré avec succès et ouvert dans votre navigateur :\n{filePath}\n\n" +
+                "Vous pouvez l'imprimer ou l'enregistrer en PDF via le bouton dédié ou avec Ctrl+P.");
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur lors de la génération du rapport", ex.Message, isError: true);
         }
     }
 

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 
 namespace Application.Core.Models;
@@ -27,7 +28,7 @@ public enum DevToolKind
 }
 
 /// <summary>Logiciel détecté. Les tailles « déclarée » et « mesurée » sont volontairement distinctes ; null = inconnue.</summary>
-public sealed record InstalledSoftware
+public sealed record InstalledSoftware : INotifyPropertyChanged
 {
     public required string Id { get; init; }
     public required string Name { get; init; }
@@ -55,6 +56,22 @@ public sealed record InstalledSoftware
     public DevToolKind DevTool { get; init; } = DevToolKind.None;
     public string? AvailableVersion { get; init; }
     public bool? HasUpdate => !string.IsNullOrWhiteSpace(AvailableVersion);
+
+    private bool _isSelected;
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     public bool HasUninstaller =>
         !string.IsNullOrWhiteSpace(UninstallString) ||
