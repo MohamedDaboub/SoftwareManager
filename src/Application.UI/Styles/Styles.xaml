@@ -166,6 +166,9 @@
         </Setter>
     </Style>
 
+    <!-- Alias pour SearchBoxStyle -->
+    <Style x:Key="SearchBoxStyle" TargetType="TextBox" BasedOn="{StaticResource ModernTextBox}" />
+
     <!-- Style Texte Sélectionnable et Copiable (Aspect TextBlock épuré, Sélection active souris/clavier) -->
     <Style x:Key="SelectableTextBox" TargetType="TextBox">
         <Setter Property="IsReadOnly" Value="True" />

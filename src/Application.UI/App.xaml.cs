@@ -27,8 +27,12 @@ public partial class App : System.Windows.Application
 
         DispatcherUnhandledException += (s, args) =>
         {
+            var innerMsg = args.Exception.InnerException != null
+                ? $"\n\nDétail sous-jacent : {args.Exception.InnerException.Message}"
+                : "";
+
             MessageBox.Show(
-                $"Une erreur inattendue est survenue :\n\n{args.Exception.Message}\n\n{args.Exception.StackTrace}",
+                $"Une erreur inattendue est survenue :\n\n{args.Exception.Message}{innerMsg}\n\n{args.Exception.StackTrace}",
                 "SoftwareManager — Erreur",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
