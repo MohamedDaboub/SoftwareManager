@@ -6,6 +6,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
     <PackageReference Include="xunit" Version="2.*" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Application.Core\Application.Core.csproj" />
@@ -14,5 +15,6 @@
     <ProjectReference Include="..\..\src\Application.Uninstaller\Application.Uninstaller.csproj" />
     <ProjectReference Include="..\..\src\Application.Storage\Application.Storage.csproj" />
     <ProjectReference Include="..\..\src\Application.Scanner\Application.Scanner.csproj" />
+    <ProjectReference Include="..\..\src\Application.UI\Application.UI.csproj" />
   </ItemGroup>
 </Project>

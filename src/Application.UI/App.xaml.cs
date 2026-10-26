@@ -41,7 +41,7 @@ public partial class App : System.Windows.Application
         mainWindow.Show();
     }
 
-    private static void ConfigureServices(IServiceCollection services)
+    public static void ConfigureServices(IServiceCollection services)
     {
         // Sécurité
         services.AddSingleton(PathGuard.CreateDefault());
@@ -56,19 +56,28 @@ public partial class App : System.Windows.Application
 
         // Process Runner & Désinstallation
         services.AddSingleton<IProcessRunner, WindowsProcessRunner>();
-        services.AddSingleton<UninstallPlanner>();
-        services.AddSingleton<UninstallExecutor>();
+        services.AddSingleton(sp => new UninstallPlanner());
+        services.AddSingleton(sp => new UninstallExecutor(
+            sp.GetRequiredService<IProcessRunner>(),
+            sp.GetRequiredService<IConfirmationService>(),
+            sp.GetRequiredService<PathGuard>()));
 
         // Analyse & Taille
-        services.AddSingleton<DiskSizeCalculator>();
-        services.AddSingleton<ResidualAnalyzer>();
-        services.AddSingleton<CleanupAnalyzer>();
+        services.AddSingleton(sp => new DiskSizeCalculator(sp.GetRequiredService<PathGuard>()));
+        services.AddSingleton(sp => new ResidualAnalyzer(sp.GetRequiredService<PathGuard>()));
+        services.AddSingleton(sp => new CleanupAnalyzer());
 
-        // Scanner composite
-        services.AddSingleton<ISoftwareScanner, CompositeSoftwareScanner>();
+        // Scanner composite instancié explicitement pour éviter toute dépendance circulaire avec IEnumerable<ISoftwareScanner>
+        services.AddSingleton<ISoftwareScanner>(sp => new CompositeSoftwareScanner(new ISoftwareScanner[]
+        {
+            new RegistrySoftwareScanner(),
+            new AppxSoftwareScanner(),
+            new DevToolsScanner(),
+            new PackageManagerScanner(),
+            new PortableSoftwareScanner()
+        }));
 
         // ViewModels
-        services.AddSingleton<MainViewModel>();
         services.AddSingleton<SoftwareListViewModel>(sp => new SoftwareListViewModel(
             sp.GetRequiredService<IDialogService>(),
             sp.GetRequiredService<DiskSizeCalculator>(),
@@ -86,12 +95,18 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<ISoftwareStorage>(),
             () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null)));
 
-        services.AddSingleton<DevToolsViewModel>();
-        services.AddSingleton<ResidualsViewModel>();
-        services.AddSingleton<HistoryViewModel>();
-        services.AddSingleton<SettingsViewModel>();
+        services.AddSingleton(sp => new DevToolsViewModel(sp.GetRequiredService<IDialogService>()));
+        services.AddSingleton(sp => new ResidualsViewModel(
+            sp.GetRequiredService<ResidualAnalyzer>(),
+            sp.GetRequiredService<IDialogService>()));
+        services.AddSingleton(sp => new HistoryViewModel(sp.GetRequiredService<ISoftwareStorage>()));
+        services.AddSingleton(sp => new SettingsViewModel(
+            sp.GetRequiredService<ISoftwareStorage>(),
+            sp.GetRequiredService<IDialogService>()));
 
-        // Vues
+        services.AddSingleton<MainViewModel>();
+
+        // Fenêtre principale
         services.AddSingleton<MainWindow>();
     }
 

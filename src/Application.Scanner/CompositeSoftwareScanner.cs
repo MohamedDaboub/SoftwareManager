@@ -11,7 +11,11 @@ public sealed class CompositeSoftwareScanner : ISoftwareScanner
 {
     private readonly IReadOnlyList<ISoftwareScanner> _scanners;
 
-    public CompositeSoftwareScanner(IEnumerable<ISoftwareScanner>? scanners = null)
+    public CompositeSoftwareScanner() : this(null)
+    {
+    }
+
+    public CompositeSoftwareScanner(IEnumerable<ISoftwareScanner>? scanners)
     {
         _scanners = scanners?.ToList() ?? new List<ISoftwareScanner>
         {
