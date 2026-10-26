@@ -40,7 +40,7 @@ src\Application.UI\bin\Debug\net10.0-windows\Application.UI.exe
 dotnet build
 ```
 
-### Exécuter les 81 tests unitaires et d'intégration
+### Exécuter les 84 tests unitaires et d'intégration
 ```powershell
 dotnet test
 ```
@@ -48,6 +48,8 @@ Tous les tests valident :
 - La détection et classification des outils dev et runtimes (.NET, VS, Git, Node, Python, CMake, etc.).
 - Les garde-fous de sécurité `PathGuard` et `RegistryGuard` (interdiction formelle de toucher à Windows, System32, aux clés système et aux documents utilisateur).
 - L'algorithme du **Nettoyage Intelligent** (les 4 catégories : Probablement inutile, À vérifier, Potentiellement nécessaire, Composant système protégé).
+- L'analyse des volumineux **Caches de Développement** (NuGet, npm, pip, Cargo, Gradle, Yarn) et des programmes au démarrage Windows.
+- L'absence de dépendance circulaire dans le conteneur d'injection de dépendances (DI).
 - La génération des plans de désinstallation (MSI, Win32, AppX/MSStore, Winget, Chocolatey, Scoop, Portables).
 - Le calcul de taille réelle sur le disque (exclusion des dossiers protégés et liens symboliques).
 - L'analyse des résidus post-désinstallation et la persistance des journaux et paramètres.
