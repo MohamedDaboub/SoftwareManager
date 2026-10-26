@@ -158,8 +158,141 @@ public class SnapshotEngineTests
             Assert.Equal(2, result.FilesDeletedCount);
             Assert.False(File.Exists(testFile1));
             Assert.False(File.Exists(testFile2));
-            // Le sous-dossier vidé a dû être supprimé
             Assert.False(Directory.Exists(appSubDir));
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void AnalyzeRemainingResiduals_ClassifiesConfidenceLevelsAndDetectsUninstallString()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), "SoftwareManager_ResidualsTest_" + Guid.NewGuid().ToString("N"));
+        var safeDir = Path.Combine(tempDir, "MyApp", "bin");
+        var tempSubDir = Path.Combine(tempDir, "Temp");
+        var sharedDir = Path.Combine(tempDir, "Common Files", "SharedLib");
+
+        Directory.CreateDirectory(safeDir);
+        Directory.CreateDirectory(tempSubDir);
+        Directory.CreateDirectory(sharedDir);
+
+        var safeFile = Path.Combine(safeDir, "myapp.exe");
+        var tempFile = Path.Combine(tempSubDir, "install.log");
+        var sharedFile = Path.Combine(sharedDir, "shared.dll");
+
+        File.WriteAllText(safeFile, "exe content");
+        File.WriteAllText(tempFile, "log content");
+        File.WriteAllText(sharedFile, "shared dll");
+
+        try
+        {
+            var engine = new SnapshotEngine();
+
+            var diff = new SnapshotDiff
+            {
+                DiffId = "diff-confidence-test",
+                Name = "Installation : MyApp",
+                BeforeSnapshotId = "before",
+                AfterSnapshotId = "after",
+                AddedFiles = new[]
+                {
+                    new SnapshotFileEntry("myapp.exe", safeFile, 100, DateTime.UtcNow),
+                    new SnapshotFileEntry("install.log", tempFile, 50, DateTime.UtcNow),
+                    new SnapshotFileEntry("shared.dll", sharedFile, 200, DateTime.UtcNow)
+                },
+                AddedRegistryKeys = new[]
+                {
+                    new SnapshotRegistryEntry(
+                        @"HKLM\Software\Microsoft\Windows\CurrentVersion\Uninstall\MyApp",
+                        "MyApp Pro", "1.0", "MyPublisher", "C:\\MyApp\\uninstall.exe")
+                }
+            };
+
+            var plan = engine.AnalyzeRemainingResiduals(diff, "MyApp");
+
+            Assert.NotNull(plan);
+            Assert.Equal("MyApp", plan.AppName);
+            Assert.True(plan.HasOfficialUninstaller);
+            Assert.Equal("C:\\MyApp\\uninstall.exe", plan.OfficialUninstallString);
+            Assert.Equal(3, plan.RemainingFiles.Count);
+
+            // Safe file
+            var safeItem = plan.RemainingFiles[0];
+            Assert.Equal(ResidualConfidenceLevel.High, safeItem.Confidence);
+            Assert.True(safeItem.IsSelected); // Cochée par défaut
+
+            // Temp file
+            var tempItem = plan.RemainingFiles[1];
+            Assert.Equal(ResidualConfidenceLevel.Medium, tempItem.Confidence);
+            Assert.True(tempItem.IsSelected); // Cochée par défaut
+
+            // Shared file
+            var sharedItem = plan.RemainingFiles[2];
+            Assert.Equal(ResidualConfidenceLevel.LowRiskWarning, sharedItem.Confidence);
+            Assert.False(sharedItem.IsSelected); // DÉCOCHÉE PAR DÉFAUT pour éviter tout risque de suppression !
+
+            Assert.Equal(1, plan.SafeItemsCount);
+            Assert.Equal(1, plan.ReviewItemsCount);
+            Assert.Equal(1, plan.RiskyItemsCount);
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir))
+            {
+                Directory.Delete(tempDir, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task ExecuteGuidedCleanup_OnlyDeletesSelectedElements()
+    {
+        var tempDir = Path.Combine(Path.GetTempPath(), "SoftwareManager_GuidedCleanupTest_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+
+        var fileToDelete = Path.Combine(tempDir, "to_delete.txt");
+        var fileToKeep = Path.Combine(tempDir, "keep_me.dll");
+
+        await File.WriteAllTextAsync(fileToDelete, "delete me");
+        await File.WriteAllTextAsync(fileToKeep, "keep me");
+
+        try
+        {
+            var pathGuard = new PathGuard(
+                protectedTrees: new[] { @"C:\Windows" },
+                protectedExact: new[] { @"C:\Program Files" });
+
+            var engine = new SnapshotEngine(pathGuard: pathGuard, baseDirectory: tempDir);
+
+            var fileItems = new List<GuidedResidualFileItem>
+            {
+                new()
+                {
+                    File = new SnapshotFileEntry("to_delete.txt", fileToDelete, 10, DateTime.UtcNow),
+                    Confidence = ResidualConfidenceLevel.High,
+                    Reason = "Dédié",
+                    IsSelected = true // sélectionné pour suppression
+                },
+                new()
+                {
+                    File = new SnapshotFileEntry("keep_me.dll", fileToKeep, 20, DateTime.UtcNow),
+                    Confidence = ResidualConfidenceLevel.LowRiskWarning,
+                    Reason = "Partagé",
+                    IsSelected = false // NON sélectionné
+                }
+            };
+
+            var result = await engine.ExecuteGuidedCleanupAsync(fileItems, Array.Empty<GuidedResidualRegistryItem>());
+
+            Assert.True(result.Success);
+            Assert.Equal(1, result.FilesDeletedCount);
+            Assert.False(File.Exists(fileToDelete)); // Supprimé !
+            Assert.True(File.Exists(fileToKeep));    // Préservé intact !
         }
         finally
         {

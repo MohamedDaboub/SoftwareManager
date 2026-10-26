@@ -201,8 +201,339 @@ public sealed class SnapshotEngine
     }
 
     /// <summary>
-    /// Compare deux instantanés et génère le différentiel (fichiers ajoutés/modifiés/supprimés et clés de registre).
+    /// Analyse différentielle guidée : vérifie quels éléments de la trace sont encore présents sur la machine
+    /// (notamment après l'exécution du désinstalleur officiel) et leur assigne un niveau de confiance et de risque.
     /// </summary>
+    public GuidedCleanupPlan AnalyzeRemainingResiduals(SnapshotDiff diff, string? appName = null)
+    {
+        var targetAppName = !string.IsNullOrWhiteSpace(appName)
+            ? appName
+            : diff.Name.Replace("Installation :", "").Trim();
+
+        // 1. Recherche du désinstalleur officiel dans les clés de registre enregistrées
+        string? officialUninstallString = null;
+        foreach (var reg in diff.AddedRegistryKeys)
+        {
+            if (!string.IsNullOrWhiteSpace(reg.UninstallString))
+            {
+                officialUninstallString = reg.UninstallString;
+                break;
+            }
+        }
+
+        var remainingFiles = new List<GuidedResidualFileItem>();
+        long totalRemainingSize = 0;
+        int safeCount = 0;
+        int reviewCount = 0;
+        int riskyCount = 0;
+
+        foreach (var file in diff.AddedFiles)
+        {
+            if (!File.Exists(file.FullPath))
+            {
+                // Déjà nettoyé par le désinstalleur officiel ou l'utilisateur
+                continue;
+            }
+
+            var (confidence, reason) = ClassifyFileConfidence(file.FullPath, targetAppName);
+
+            bool isSelected = confidence switch
+            {
+                ResidualConfidenceLevel.High => true,
+                ResidualConfidenceLevel.Medium => true,
+                _ => false // Risque élevé (partagé) : JAMAIS sélectionné par défaut
+            };
+
+            switch (confidence)
+            {
+                case ResidualConfidenceLevel.High: safeCount++; break;
+                case ResidualConfidenceLevel.Medium: reviewCount++; break;
+                case ResidualConfidenceLevel.LowRiskWarning: riskyCount++; break;
+            }
+
+            var len = SafeFileLength(file.FullPath, file.SizeBytes);
+            totalRemainingSize += len;
+
+            remainingFiles.Add(new GuidedResidualFileItem
+            {
+                File = file with { SizeBytes = len },
+                Confidence = confidence,
+                Reason = reason,
+                IsSelected = isSelected,
+                StillExistsOnDisk = true
+            });
+        }
+
+        var remainingRegistry = new List<GuidedResidualRegistryItem>();
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            foreach (var reg in diff.AddedRegistryKeys)
+            {
+                if (!CheckRegistryKeyExists(reg.KeyPath))
+                {
+                    // Déjà nettoyée par le désinstalleur officiel
+                    continue;
+                }
+
+                var (confidence, reason) = ClassifyRegistryConfidence(reg.KeyPath, targetAppName);
+                bool isSelected = confidence == ResidualConfidenceLevel.High;
+
+                switch (confidence)
+                {
+                    case ResidualConfidenceLevel.High: safeCount++; break;
+                    case ResidualConfidenceLevel.Medium: reviewCount++; break;
+                    case ResidualConfidenceLevel.LowRiskWarning: riskyCount++; break;
+                }
+
+                remainingRegistry.Add(new GuidedResidualRegistryItem
+                {
+                    Entry = reg,
+                    Confidence = confidence,
+                    Reason = reason,
+                    IsSelected = isSelected,
+                    StillExistsInRegistry = true
+                });
+            }
+        }
+
+        return new GuidedCleanupPlan
+        {
+            DiffId = diff.DiffId,
+            AppName = targetAppName,
+            OfficialUninstallString = officialUninstallString,
+            RemainingFiles = remainingFiles,
+            RemainingRegistryKeys = remainingRegistry,
+            TotalRemainingSizeBytes = totalRemainingSize,
+            SafeItemsCount = safeCount,
+            ReviewItemsCount = reviewCount,
+            RiskyItemsCount = riskyCount
+        };
+    }
+
+    /// <summary>
+    /// Exécute le nettoyage guidé sur les seuls éléments expressément sélectionnés par l'utilisateur.
+    /// </summary>
+    public async Task<RollbackResult> ExecuteGuidedCleanupAsync(
+        IReadOnlyList<GuidedResidualFileItem> filesToDelete,
+        IReadOnlyList<GuidedResidualRegistryItem> keysToDelete,
+        IProgress<string>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        return await Task.Run(() =>
+        {
+            var errors = new List<string>();
+            int deletedFiles = 0;
+            int deletedKeys = 0;
+            long freedBytes = 0;
+
+            var affectedDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var item in filesToDelete.Where(f => f.IsSelected))
+            {
+                if (cancellationToken.IsCancellationRequested) break;
+
+                if (_pathGuard.IsProtected(item.File.FullPath))
+                {
+                    errors.Add($"Fichier protégé par sécurité ignoré : {item.File.FullPath}");
+                    continue;
+                }
+
+                try
+                {
+                    if (File.Exists(item.File.FullPath))
+                    {
+                        var fi = new FileInfo(item.File.FullPath);
+                        var len = fi.Length;
+                        File.Delete(item.File.FullPath);
+                        deletedFiles++;
+                        freedBytes += len;
+                        progress?.Report($"[Fichier supprimé] {Path.GetFileName(item.File.FullPath)}");
+
+                        var dir = Path.GetDirectoryName(item.File.FullPath);
+                        if (!string.IsNullOrEmpty(dir)) affectedDirs.Add(dir);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    errors.Add($"Échec de suppression ({item.File.FullPath}) : {ex.Message}");
+                }
+            }
+
+            // Nettoyage des dossiers orphelins vidés
+            foreach (var dir in affectedDirs.OrderByDescending(d => d.Length))
+            {
+                if (cancellationToken.IsCancellationRequested) break;
+                if (_pathGuard.IsProtected(dir)) continue;
+
+                try
+                {
+                    if (Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any())
+                    {
+                        Directory.Delete(dir);
+                        progress?.Report($"[Dossier vidé nettoyé] {dir}");
+                    }
+                }
+                catch
+                {
+                    // Ignorer les dossiers temporairement verrouillés
+                }
+            }
+
+            // Nettoyage des clés de registre sélectionnées
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            {
+                foreach (var item in keysToDelete.Where(k => k.IsSelected))
+                {
+                    if (cancellationToken.IsCancellationRequested) break;
+
+                    try
+                    {
+                        if (DeleteRegistryKey(item.Entry.KeyPath))
+                        {
+                            deletedKeys++;
+                            progress?.Report($"[Clé registre nettoyée] {item.Entry.DisplayName ?? item.Entry.KeyPath}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        errors.Add($"Échec suppression registre ({item.Entry.KeyPath}) : {ex.Message}");
+                    }
+                }
+            }
+
+            progress?.Report($"Nettoyage guidé terminé : {deletedFiles} fichier(s) et {deletedKeys} clé(s) supprimés.");
+
+            return new RollbackResult(
+                Success: errors.Count == 0,
+                FilesDeletedCount: deletedFiles,
+                RegistryKeysDeletedCount: deletedKeys,
+                FreedBytes: freedBytes,
+                Errors: errors);
+        }, cancellationToken);
+    }
+
+    private static (ResidualConfidenceLevel Confidence, string Reason) ClassifyFileConfidence(string fullPath, string appName)
+    {
+        var lower = fullPath.ToLowerInvariant();
+        var appLower = appName.ToLowerInvariant();
+
+        // 1. Composants partagés / système critiques
+        if (lower.Contains(@"\common files\") ||
+            lower.Contains(@"\microsoft shared\") ||
+            lower.Contains(@"\windows\") ||
+            lower.Contains(@"\assembly\") ||
+            lower.Contains(@"\microsoft.net\"))
+        {
+            return (ResidualConfidenceLevel.LowRiskWarning, "Composant partagé ou runtime système susceptible d'être requis par d'autres logiciels.");
+        }
+
+        var ext = Path.GetExtension(fullPath).ToLowerInvariant();
+        if (ext is ".sys" or ".inf" or ".cat" or ".drv" or ".ocx")
+        {
+            return (ResidualConfidenceLevel.LowRiskWarning, "Pilote ou composant noyau partagé.");
+        }
+
+        // 2. Fichier dans le répertoire dédié du logiciel (ex: Program Files\MyApp, Local\Programs\MyApp, ou sous-dossier nommé d'après l'application)
+        if (!string.IsNullOrWhiteSpace(appLower) &&
+            (lower.Contains(@"\" + appLower + @"\") || lower.EndsWith(@"\" + appLower)))
+        {
+            return (ResidualConfidenceLevel.High, "Fichier isolé dans le répertoire exclusif de l'application.");
+        }
+
+        // 3. Fichiers temporaires ou raccourcis
+        if (lower.Contains(@"\temp\") || lower.Contains(@"\appdata\local\temp"))
+        {
+            return (ResidualConfidenceLevel.Medium, "Fichier temporaire généré lors de l'installation ou de l'exécution.");
+        }
+
+        if (ext == ".lnk")
+        {
+            return (ResidualConfidenceLevel.Medium, "Raccourci utilisateur (Menu Démarrer ou Bureau).");
+        }
+
+        return (ResidualConfidenceLevel.High, "Fichier spécifique créé dans l'arborescence de l'application.");
+    }
+
+    private static (ResidualConfidenceLevel Confidence, string Reason) ClassifyRegistryConfidence(string keyPath, string appName)
+    {
+        var lower = keyPath.ToLowerInvariant();
+        var appLower = appName.ToLowerInvariant();
+
+        if (lower.Contains(@"\uninstall\"))
+        {
+            return (ResidualConfidenceLevel.High, "Clé d'enregistrement de désinstallation de l'application.");
+        }
+
+        if (lower.Contains(@"\clsid\") ||
+            lower.Contains(@"\classes\") ||
+            lower.Contains(@"\services\") ||
+            lower.Contains(@"\system\currentcontrolset"))
+        {
+            return (ResidualConfidenceLevel.LowRiskWarning, "Clé de service, extension shell ou COM partagée.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(appLower) && lower.Contains(appLower))
+        {
+            return (ResidualConfidenceLevel.High, "Clé de configuration spécifique à l'application.");
+        }
+
+        return (ResidualConfidenceLevel.Medium, "Clé de configuration secondaire.");
+    }
+
+    private static long SafeFileLength(string path, long fallback)
+    {
+        try
+        {
+            return new FileInfo(path).Length;
+        }
+        catch
+        {
+            return fallback;
+        }
+    }
+
+    [SupportedOSPlatform("windows")]
+    public static bool CheckRegistryKeyExists(string fullKeyPath)
+    {
+        try
+        {
+            var parts = fullKeyPath.Split('\\', 2);
+            if (parts.Length < 2) return false;
+
+            var rootPart = parts[0];
+            var restPart = parts[1];
+
+            RegistryHive hive;
+            RegistryView view = RegistryView.Default;
+
+            if (rootPart.StartsWith("HKLM (x86)", StringComparison.OrdinalIgnoreCase))
+            {
+                hive = RegistryHive.LocalMachine;
+                view = RegistryView.Registry32;
+            }
+            else if (rootPart.StartsWith("HKLM", StringComparison.OrdinalIgnoreCase))
+            {
+                hive = RegistryHive.LocalMachine;
+                view = RegistryView.Registry64;
+            }
+            else if (rootPart.StartsWith("HKCU", StringComparison.OrdinalIgnoreCase))
+            {
+                hive = RegistryHive.CurrentUser;
+            }
+            else
+            {
+                return false;
+            }
+
+            using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+            using var subKey = baseKey.OpenSubKey(restPart);
+            return subKey != null;
+        }
+        catch
+        {
+            return false;
+        }
+    }
     public SnapshotDiff ComputeDiff(SystemSnapshot before, SystemSnapshot after, string diffName)
     {
         var beforeFiles = before.Files.ToDictionary(f => f.FullPath, StringComparer.OrdinalIgnoreCase);

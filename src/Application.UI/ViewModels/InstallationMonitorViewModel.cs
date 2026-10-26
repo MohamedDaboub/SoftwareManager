@@ -1,6 +1,9 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Application.Analysis.Snapshots;
 using Application.UI.Services;
@@ -50,6 +53,19 @@ public partial class InstallationMonitorViewModel : ObservableObject
 
     [ObservableProperty]
     private string _installerArgs = "";
+
+    // --- Mode Désinstallation & Nettoyage Guidé (Version 1.4) ---
+    [ObservableProperty]
+    private bool _isInGuidedCleanupMode;
+
+    [ObservableProperty]
+    private GuidedCleanupPlan? _currentCleanupPlan;
+
+    [ObservableProperty]
+    private ObservableCollection<GuidedResidualFileItem> _guidedRemainingFiles = new();
+
+    [ObservableProperty]
+    private ObservableCollection<GuidedResidualRegistryItem> _guidedRemainingRegistryKeys = new();
 
     public InstallationMonitorViewModel(
         SnapshotEngine snapshotEngine,
@@ -160,7 +176,7 @@ public partial class InstallationMonitorViewModel : ObservableObject
                 $"• Fichiers ajoutés : {diff.TotalAddedFilesCount}\n" +
                 $"• Clés de registre : {diff.TotalAddedRegistryCount}\n" +
                 $"• Taille disque ajoutée : {FormatSize(diff.TotalAddedSizeBytes)}\n\n" +
-                $"Vous pouvez désinstaller proprement ce logiciel à tout moment via l'onglet Traces.");
+                $"Vous pouvez désinstaller ce logiciel proprement via la 'Désinstallation Guidée'.");
         }
         catch (Exception ex)
         {
@@ -271,24 +287,170 @@ public partial class InstallationMonitorViewModel : ObservableObject
         }
     }
 
+    // =========================================================================
+    // NOUVEAU SYSTÈME : DÉSINSTALLATION & NETTOYAGE GUIDÉ (Version 1.4)
+    // =========================================================================
+
     [RelayCommand]
-    public async Task RollbackTraceAsync(SnapshotDiff? trace)
+    public void PrepareGuidedCleanup(SnapshotDiff? trace)
     {
         var target = trace ?? SelectedTrace;
         if (target == null)
         {
-            _dialogService.ShowMessage("Sélection requise", "Veuillez sélectionner une trace d'installation à désinstaller.", isError: true);
+            _dialogService.ShowMessage("Sélection requise", "Veuillez sélectionner une trace d'installation.", isError: true);
             return;
         }
 
+        try
+        {
+            IsBusy = true;
+            StatusMessage = "Analyse différentielle des éléments encore présents...";
+
+            var plan = _snapshotEngine.AnalyzeRemainingResiduals(target);
+            CurrentCleanupPlan = plan;
+            GuidedRemainingFiles = new ObservableCollection<GuidedResidualFileItem>(plan.RemainingFiles);
+            GuidedRemainingRegistryKeys = new ObservableCollection<GuidedResidualRegistryItem>(plan.RemainingRegistryKeys);
+            IsInGuidedCleanupMode = true;
+
+            StatusMessage = $"Analyse terminée : {plan.RemainingFiles.Count} fichier(s) et {plan.RemainingRegistryKeys.Count} clé(s) détectés.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Erreur : {ex.Message}";
+            _dialogService.ShowMessage("Erreur d'analyse", ex.Message, isError: true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task LaunchOfficialUninstallerAsync()
+    {
+        if (CurrentCleanupPlan == null || string.IsNullOrWhiteSpace(CurrentCleanupPlan.OfficialUninstallString))
+        {
+            _dialogService.ShowMessage("Information", "Aucun désinstalleur officiel n'a été enregistré pour cette application.", isError: true);
+            return;
+        }
+
+        var cmd = CurrentCleanupPlan.OfficialUninstallString;
         var confirm = _dialogService.ShowConfirmation(
-            "Désinstallation chirurgicale (Rollback)",
-            $"⚠️ ATTENTION : Vous allez procéder à la désinstallation chirurgicale inversée de '{target.Name}'.\n\n" +
-            $"Cette opération va supprimer exactement :\n" +
-            $"• {target.TotalAddedFilesCount} fichiers installés ({FormatSize(target.TotalAddedSizeBytes)})\n" +
-            $"• {target.TotalAddedRegistryCount} clés de registre ajoutées\n\n" +
-            $"Tous les fichiers système protégés sont automatiquement épargnés par le PathGuard.\n\n" +
-            $"Voulez-vous continuer ?");
+            "Exécution du désinstalleur officiel",
+            $"Le désinstalleur officiel va être exécuté :\n\n{cmd}\n\n" +
+            $"Suivez les instructions du désinstalleur. Une fois la désinstallation terminée, " +
+            $"SoftwareManager ré-analysera automatiquement le système pour détecter les seuls résidus restants.\n\n" +
+            $"Souhaitez-vous lancer le désinstalleur officiel maintenant ?");
+
+        if (!confirm) return;
+
+        try
+        {
+            IsBusy = true;
+            StatusMessage = "Exécution du désinstalleur officiel en cours...";
+
+            var (fileName, args) = ParseUninstallString(cmd);
+            var psi = new ProcessStartInfo
+            {
+                FileName = fileName,
+                Arguments = args,
+                UseShellExecute = true,
+                Verb = "runas"
+            };
+
+            using var process = Process.Start(psi);
+            if (process != null)
+            {
+                await process.WaitForExitAsync();
+                StatusMessage = "Désinstalleur officiel fermé. Stabilisation (2s)...";
+                await Task.Delay(2000);
+            }
+
+            // Ré-analyse automatique post-désinstallation !
+            RefreshGuidedAnalysis();
+
+            _dialogService.ShowMessage(
+                "Désinstallation officielle terminée",
+                $"Le désinstalleur officiel s'est terminé.\n\n" +
+                $"L'analyse différentielle a été automatiquement actualisée pour ne présenter que les éléments non supprimés.");
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Erreur lors de l'exécution : {ex.Message}";
+            _dialogService.ShowMessage("Erreur de désinstallation", ex.Message, isError: true);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    public void RefreshGuidedAnalysis()
+    {
+        if (SelectedTrace == null) return;
+
+        var plan = _snapshotEngine.AnalyzeRemainingResiduals(SelectedTrace);
+        CurrentCleanupPlan = plan;
+        GuidedRemainingFiles = new ObservableCollection<GuidedResidualFileItem>(plan.RemainingFiles);
+        GuidedRemainingRegistryKeys = new ObservableCollection<GuidedResidualRegistryItem>(plan.RemainingRegistryKeys);
+        StatusMessage = $"Actualisé : {plan.RemainingFiles.Count} fichier(s) restant(s) ({FormatSize(plan.TotalRemainingSizeBytes)}).";
+    }
+
+    [RelayCommand]
+    public void SelectResiduals(string? mode)
+    {
+        var onlySafe = string.Equals(mode, "safe", StringComparison.OrdinalIgnoreCase);
+        var selectAll = string.Equals(mode, "all", StringComparison.OrdinalIgnoreCase);
+        var unselectAll = string.Equals(mode, "none", StringComparison.OrdinalIgnoreCase);
+
+        foreach (var f in GuidedRemainingFiles)
+        {
+            if (unselectAll) f.IsSelected = false;
+            else if (selectAll) f.IsSelected = true;
+            else if (onlySafe) f.IsSelected = (f.Confidence == ResidualConfidenceLevel.High);
+        }
+
+        foreach (var k in GuidedRemainingRegistryKeys)
+        {
+            if (unselectAll) k.IsSelected = false;
+            else if (selectAll) k.IsSelected = true;
+            else if (onlySafe) k.IsSelected = (k.Confidence == ResidualConfidenceLevel.High);
+        }
+
+        // Forcer le rafraîchissement de la vue
+        GuidedRemainingFiles = new ObservableCollection<GuidedResidualFileItem>(GuidedRemainingFiles);
+        GuidedRemainingRegistryKeys = new ObservableCollection<GuidedResidualRegistryItem>(GuidedRemainingRegistryKeys);
+    }
+
+    [RelayCommand]
+    public async Task ExecuteGuidedCleanupAsync()
+    {
+        var selectedFiles = GuidedRemainingFiles.Where(f => f.IsSelected).ToList();
+        var selectedKeys = GuidedRemainingRegistryKeys.Where(k => k.IsSelected).ToList();
+
+        if (selectedFiles.Count == 0 && selectedKeys.Count == 0)
+        {
+            _dialogService.ShowMessage("Aucune sélection", "Veuillez cocher au moins un élément restant à nettoyer.", isError: true);
+            return;
+        }
+
+        var hasRisky = selectedFiles.Any(f => f.Confidence == ResidualConfidenceLevel.LowRiskWarning) ||
+                       selectedKeys.Any(k => k.Confidence == ResidualConfidenceLevel.LowRiskWarning);
+
+        var warningMessage = hasRisky
+            ? "⚠️ ATTENTION : Vous avez sélectionné des éléments classés à 'Risque élevé' (composants partagés ou système).\n\n"
+            : "";
+
+        long totalBytes = selectedFiles.Sum(f => f.File.SizeBytes);
+
+        var confirm = _dialogService.ShowConfirmation(
+            "Confirmer le nettoyage guidé",
+            $"{warningMessage}Vous allez nettoyer :\n" +
+            $"• {selectedFiles.Count} fichier(s) ({FormatSize(totalBytes)})\n" +
+            $"• {selectedKeys.Count} clé(s) de registre\n\n" +
+            $"Les fichiers protégés de Windows sont automatiquement préservés par le PathGuard.\n\n" +
+            $"Souhaitez-vous exécuter ce nettoyage ?");
 
         if (!confirm) return;
 
@@ -297,11 +459,14 @@ public partial class InstallationMonitorViewModel : ObservableObject
             IsBusy = true;
             var progress = new Progress<string>(msg => StatusMessage = msg);
 
-            var result = await _snapshotEngine.PerformRollbackUninstallAsync(target, progress);
+            var result = await _snapshotEngine.ExecuteGuidedCleanupAsync(selectedFiles, selectedKeys, progress);
 
-            var summary = $"Résultat du Rollback :\n\n" +
+            // Ré-analyse post-nettoyage
+            RefreshGuidedAnalysis();
+
+            var summary = $"Nettoyage guidé réussi !\n\n" +
                           $"• Fichiers supprimés : {result.FilesDeletedCount}\n" +
-                          $"• Clés de registre nettoyées : {result.RegistryKeysDeletedCount}\n" +
+                          $"• Clés nettoyées : {result.RegistryKeysDeletedCount}\n" +
                           $"• Espace libéré : {FormatSize(result.FreedBytes)}\n";
 
             if (result.Errors.Count > 0)
@@ -309,17 +474,26 @@ public partial class InstallationMonitorViewModel : ObservableObject
                 summary += $"\n{result.Errors.Count} avertissement(s) ou fichier(s) protégés non supprimés.";
             }
 
-            _dialogService.ShowMessage("Rollback terminé", summary, isError: !result.Success && result.FilesDeletedCount == 0);
+            _dialogService.ShowMessage("Nettoyage terminé", summary, isError: !result.Success && result.FilesDeletedCount == 0);
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Erreur lors du rollback : {ex.Message}";
-            _dialogService.ShowMessage("Erreur de Rollback", ex.Message, isError: true);
+            StatusMessage = $"Erreur lors du nettoyage : {ex.Message}";
+            _dialogService.ShowMessage("Erreur", ex.Message, isError: true);
         }
         finally
         {
             IsBusy = false;
         }
+    }
+
+    [RelayCommand]
+    public void ExitGuidedCleanup()
+    {
+        IsInGuidedCleanupMode = false;
+        CurrentCleanupPlan = null;
+        GuidedRemainingFiles.Clear();
+        GuidedRemainingRegistryKeys.Clear();
     }
 
     [RelayCommand]
@@ -334,12 +508,44 @@ public partial class InstallationMonitorViewModel : ObservableObject
         try
         {
             await _snapshotEngine.DeleteDiffAsync(target.DiffId);
+            if (IsInGuidedCleanupMode && CurrentCleanupPlan?.DiffId == target.DiffId)
+            {
+                ExitGuidedCleanup();
+            }
             await LoadDataAsync();
         }
         catch (Exception ex)
         {
             _dialogService.ShowMessage("Erreur", ex.Message, isError: true);
         }
+    }
+
+    private static (string FileName, string Arguments) ParseUninstallString(string raw)
+    {
+        raw = raw.Trim();
+        if (raw.StartsWith("MsiExec.exe /I", StringComparison.OrdinalIgnoreCase))
+        {
+            raw = "MsiExec.exe /X" + raw["MsiExec.exe /I".Length..];
+        }
+
+        if (raw.StartsWith('"'))
+        {
+            var nextQuote = raw.IndexOf('"', 1);
+            if (nextQuote > 1)
+            {
+                var file = raw[1..nextQuote];
+                var args = raw[(nextQuote + 1)..].Trim();
+                return (file, args);
+            }
+        }
+
+        var spaceIdx = raw.IndexOf(' ');
+        if (spaceIdx > 0 && (!raw.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || File.Exists(raw[..spaceIdx])))
+        {
+            return (raw[..spaceIdx], raw[(spaceIdx + 1)..].Trim());
+        }
+
+        return (raw, string.Empty);
     }
 
     private static string FormatSize(long bytes)

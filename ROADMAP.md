@@ -21,7 +21,8 @@ flowchart TD
 ---
 
 ## 📌 Version 1.0 — Socle Opérationnel Initial
-*État : Terminée et validée.*
+
+_État : Terminée et validée._
 
 - [x] **Moteur de détection composite multi-sources** :
   - Registre Windows 32 et 64 bits (`HKLM` & `HKCU`).
@@ -36,7 +37,7 @@ flowchart TD
 - [x] **Mode « Nettoyage intelligent » du PC** :
   - Classification automatique en 4 catégories (Probablement inutile, À vérifier, Potentiellement nécessaire, Composant système protégé).
   - Bouton « Vérifier les dépendances ».
-  - Mode simulation (*Dry Run*) pour tester les actions sans rien altérer.
+  - Mode simulation (_Dry Run_) pour tester les actions sans rien altérer.
   - Récapitulatif avec confirmation explicite avant toute action.
 - [x] **Désinstallation propre et sécurisée** :
   - Privilégie le désinstalleur d'origine, Windows Installer (`msiexec /x`) ou PowerShell `Remove-AppxPackage`.
@@ -55,7 +56,8 @@ flowchart TD
 ---
 
 ## 🤖 Version 1.1 — Agent IA, Icônes, Caches Dev & Design 5px
-*État : Terminée et validée.*
+
+_État : Terminée et validée._
 
 - [x] **Agent IA & Conseiller Logiciel (« À quoi sert cette application ? »)** :
   - Base de connaissances intégrée couvrant plus de 150 logiciels majeurs, outils de dev, navigateurs, runtimes, pilotes et composants.
@@ -82,7 +84,8 @@ flowchart TD
 ---
 
 ## 🛡️ Version 1.2 — Expérience Visuelle Épurée, Tailles Déduites, Orphelins & IA 2026 (Version Actuelle)
-*État : Terminée, 94 tests unitaires au vert (612 ms).*
+
+_État : Terminée, 94 tests unitaires au vert (612 ms)._
 
 - [x] **Barre de Recherche Moderne Redessinée** :
   - Conteneur moderne arrondi avec icône loupe `🔍`, filigrane dynamique (« Rechercher un logiciel, éditeur… ») et bouton d'effacement rapide `✕`.
@@ -110,7 +113,8 @@ flowchart TD
 ---
 
 ## ⚡ Version 1.3 — File d'Attente de Désinstallation & Rapports d'Audit (Version Actuelle)
-*État : Terminée et validée, 97 tests unitaires au vert (214 ms).*
+
+_État : Terminée et validée, 97 tests unitaires au vert (214 ms)._
 
 - [x] **Désinstallation séquentielle par lot (Queue Manager)** :
   - Sélection multiple intuitive avec cases à cocher vectorielles sombres (`CheckBox` customisée avec `CornerRadius="4"` et coche blanche `✓`).
@@ -131,7 +135,8 @@ flowchart TD
 ---
 
 ## 📸 Version 1.4 — Moniteur d'Installation, Snapshot Engine Différentiel & Shaders Cache (Version Actuelle)
-*État : Terminée et validée, 100 tests unitaires au vert (453 ms).*
+
+_État : Terminée et validée, 100 tests unitaires au vert (453 ms)._
 
 - [x] **Fusion Intelligente des Tailles de Disque (« Taille sur disque »)** :
   - Colonne unique et épurée remplaçant les colonnes redondantes (« Taille déclarée » et « Taille mesurée »).
@@ -153,93 +158,284 @@ flowchart TD
 - [x] **Surveillance d'Installation en Direct (Installation Monitor Service)** :
   - Cycle en 4 étapes automatisées : Empreinte initiale -> Exécution de l'installeur officiel -> Stabilisation système -> Empreinte finale et enregistrement de la trace.
   - Prise en charge des installeurs `.exe` et `.msi` avec arguments personnalisés de silence (`/S`, `/silent`, `/qn`).
-- [x] **Désinstallation Chirurgicale Inverse (Rollback Sécurisé)** :
-  - Suppression automatique et chirurgicale de l'ensemble des fichiers déposés et des clés de registres créées.
-  - Nettoyage des dossiers orphelins résiduels vidés par l'opération.
-  - Protection absolue des fichiers système critiques garantie par le `PathGuard`.
+- [x] **Système de Comparaison & Nettoyage Guidé (Désinstalleur Officiel + Niveaux de Confiance)** :
+  - **Priorité au désinstalleur officiel** : Détection et exécution prioritaire de la procédure officielle de désinstallation (`UninstallString` de l'éditeur ou Windows Installer `msiexec /x`) avec arrêt ordonné des services et respect des dépendances.
+  - **Analyse différentielle des résidus réels (Post-Désinstallation)** : Comparaison entre l'état actuel et la trace d'installation pour n'identifier que les éléments qui subsistent réellement sur la machine après passage du désinstalleur officiel.
+  - **Classification du niveau de confiance & analyse des risques** :
+    - 🟢 **Haute confiance / Sûr** : Fichiers isolés dans le répertoire exclusif de l'application, clés de registre propres (`HKLM\...\Uninstall\<App>`). Sélectionnés par défaut.
+    - 🟡 **Confiance moyenne / À vérifier** : Fichiers temporaires (`%TEMP%`), caches et raccourcis utilisateur.
+    - 🔴 **Risque élevé / Partagé** : Composants partagés (`Common Files`, `Windows`, `System32`, `Microsoft Shared`, `GAC`, pilotes `.sys`/`.inf`, extensions shell). **Désélectionnés par défaut avec avertissement pour protéger l'intégrité du système**.
+  - **Nettoyage sélectif et sécurisé** : L'utilisateur coche et valide expressément les résidus à éliminer, avec contrôle d'intégrité par `PathGuard`.
 - [x] **Interface Graphique Dédiée (`InstallationMonitorView`)** :
-  - 3 onglets spécialisés : *Surveillance d'Installation*, *Traces & Désinstallation Chirurgicale*, et *Instantanés & Comparateur*.
-  - Inspecteur détaillé des traces avec arborescence des fichiers et des clés de registre.
+  - 3 onglets spécialisés : _Surveillance d'Installation_, _Traces & Désinstallation Guidée_, et _Instantanés & Comparateur_.
+  - Centre de désinstallation guidée interactif avec badges colorés par niveau de confiance et filtres de sélection rapide.
   - Respect strict du design sombre moderne, boutons d'action et bordures à rayon de 5px (`CornerRadius="5"`).
 
 ---
 
-## 🚀 Version 1.5 — Optimiseur de Démarrage, Services & Tâches Planifiées
-*Objectif : Accélérer le démarrage de Windows et alléger les processus d'arrière-plan.*
+## Version 1.5 — Analyse disque et nettoyage intelligent
 
-- [ ] **Gestionnaire Avancé des Programmes au Démarrage** :
-  - Scan exhaustif des entrées `Run`, `RunOnce`, dossiers de démarrage Startup, services tiers et tâches planifiées Windows.
-- [ ] **Score d'Impact au Démarrage avec Analyse IA** :
-  - Évaluation par l'IA de l'impact de chaque application sur le temps de démarrage (Élevé, Moyen, Faible, Inutile).
-  - Recommandation contextualisée (« Peut être désactivé sans risque pour l'application »).
-- [ ] **Désactivation Réversible en 1-Clic** :
-  - Possibilité de désactiver temporairement un service ou un démarrage automatique sans supprimer sa configuration.
+**Objectif : faire de SoftwareManager un outil de décision fiable pour libérer de l’espace.**
 
----
+### Tableau de bord de l’espace disque
 
-## 📦 Version 1.6 — Magasin GUI Unifié Winget, Scoop & Chocolatey
-*Objectif : Gérer, installer et mettre à jour l'ensemble des logiciels du PC depuis une interface unique.*
+- [ ] Afficher l’occupation par disque et par catégories : applications, caches, données utilisateur, fichiers temporaires et autres gros dossiers identifiés.
+- [ ] Ajouter une vue des plus gros dossiers et fichiers.
+- [ ] Proposer une carte en rectangles (treemap) pour naviguer dans les répertoires volumineux.
+- [ ] Afficher date de scan, durée, erreurs d’accès et niveau de couverture du scan.
+- [ ] Distinguer taille logique, taille allouée quand mesurable, liens et fichiers partagés.
+- [ ] Éviter les doubles comptes entre applications et dossiers communs.
 
-- [ ] **Magasin Universel d'Applications GUI** :
-  - Interface visuelle pour rechercher, explorer et installer des milliers de logiciels sans ouvrir PowerShell ou le terminal.
-  - Fiches descriptives détaillées, captures, versions et licences.
-- [ ] **Mise à Jour Globale en 1-Clic (« Tout Mettre à Jour »)** :
-  - Vérification centralisée des mises à jour pour toutes les applications installées (Win32, Store, Winget, Scoop, Choco).
-  - Mise à niveau en arrière-plan sans interruption.
-- [ ] **Gestion des Sources et Dépôts** :
-  - Ajout et configuration des dépôts personnalisés Scoop buckets ou Chocolatey sources avec vérification des empreintes SHA-256.
+### Nettoyage intelligent
 
----
+- [ ] Classer les éléments en « probablement inutile », « à vérifier », « potentiellement nécessaire » et « composant protégé ».
+- [ ] Expliquer les règles et indices derrière chaque recommandation.
+- [ ] Montrer la taille mesurée, l’espace potentiellement récupérable et l’incertitude.
+- [ ] Permettre de prévisualiser les opérations dans un mode simulation.
+- [ ] Demander une confirmation avant chaque opération réelle.
+- [ ] Garder une liste d’exclusions configurable et réinitialisable.
 
-## 🔗 Version 1.7 — Graphe de Dépendances & Nettoyeur de Runtimes Orphelins
-*Objectif : Clarifier les dépendances partagées et éliminer les composants obsolètes encombrants.*
+### Profils de besoins
 
-- [ ] **Cartographie Visuelle des Dépendances** :
-  - Graphe interactif reliant chaque logiciel à ses runtimes requis (.NET Framework, .NET Core/Desktop, Visual C++ Redistributable, DirectX, Java).
-- [ ] **Détecteur de Runtimes Obsolètes et Inutilisés** :
-  - Identification précise des redistribuables Visual C++ (de 2005 à 2022) qui ne sont plus requis par aucune application présente sur la machine.
-- [ ] **Nettoyage Sécurisé avec Point de Restauration Obligatoire** :
-  - Désinstallation sécurisée des frameworks et SDKs abandonnés avec sauvegarde préalable du registre et des variables système `PATH`.
+- [ ] Proposer des profils de recommandations : utilisateur classique, joueur, développeur .NET, développeur C/C++, développeur web.
+- [ ] Utiliser le profil uniquement pour ajuster les conseils, jamais pour supprimer automatiquement.
+- [ ] Permettre à l’utilisateur de définir les outils qu’il souhaite conserver.
+
+### Critères de validation
+
+- [ ] Comparer les tailles annoncées aux résultats d’outils de référence sur un jeu de dossiers de test.
+- [ ] Tester les annulations, erreurs d’accès et analyses longues.
+- [ ] Vérifier que les éléments partagés ne sont pas comptés plusieurs fois dans le total global.
 
 ---
 
-## 🛡️ Version 1.8 — Sécurité, Signatures Numériques & Réputation VirusTotal
-*Objectif : Vérifier l'authenticité et la sécurité de tous les logiciels installés.*
+## Version 1.6 — Gestionnaires de paquets et mises à jour
 
-- [ ] **Vérificateur de Signatures Numériques Authenticode** :
-  - Contrôle automatique de la validité des certificats de sécurité signant chaque fichier exécutable (`.exe`, `.dll`, `.sys`).
-  - Signalement immédiat des logiciels non signés ou dont le certificat est révoqué / expiré.
-- [ ] **Intégration de l'API VirusTotal & Calcul SHA-256** :
-  - Hachage cryptographique SHA-256 de chaque application et consultation du score de réputation VirusTotal.
-- [ ] **Détecteur de Logiciels Potentiellement Indésirables (PUP / Bloatware)** :
-  - Détection heuristique et par liste communautaire des barres d'outils, adwares et programmes promotionnels préinstallés par les constructeurs PC.
+**Objectif : centraliser la gestion des logiciels en utilisant les outils officiels.**
+
+### Intégration des gestionnaires
+
+- [ ] Détecter la présence et la version de WinGet, Scoop et Chocolatey.
+- [ ] Afficher les paquets installés, leur source et leur identifiant exact lorsqu’ils sont connus.
+- [ ] Permettre une recherche de logiciels disponibles dans les sources configurées.
+- [ ] Afficher l’éditeur, la version, la licence et les informations de provenance lorsqu’elles sont disponibles.
+- [ ] Installer, mettre à jour ou désinstaller via le gestionnaire correspondant.
+- [ ] Afficher les commandes ou actions prévues avant exécution.
+- [ ] Ne pas mélanger les paquets gérés et non gérés sans expliquer le risque de conflit.
+- [ ] Gérer les échecs, les demandes UAC, les redémarrages et les sources indisponibles.
+
+### Mises à jour
+
+- [ ] Vérifier les mises à jour disponibles à la demande.
+- [ ] Montrer la version installée, la version proposée et la source de l’information.
+- [ ] Exiger une confirmation avant une mise à jour ou une opération groupée.
+- [ ] Ne pas promettre une mise à jour universelle : toutes les applications ne sont pas gérées par la même source.
+- [ ] Éviter les mises à jour silencieuses non sollicitées.
+
+### Sécurité des sources
+
+- [ ] Afficher clairement les sources de paquets configurées.
+- [ ] Demander confirmation avant l’ajout d’une source ou d’un dépôt.
+- [ ] Vérifier les signatures et empreintes lorsqu’elles sont fournies par le mécanisme officiel.
+- [ ] Ne pas présenter une empreinte seule comme une preuve de confiance si sa source n’est pas authentifiée.
 
 ---
 
-## 💾 Version 1.9 — Compaction NTFS LZX & Détecteur de Doublons
-*Objectif : Récupérer des dizaines de gigaoctets sans supprimer la moindre application.*
+## Version 1.7 — Dépendances et récupération
 
-- [ ] **Compression Transparente NTFS LZX (CompactOS Engine)** :
-  - Algorithme de compression transparent de Windows appliqué aux répertoires de jeux et logiciels volumineux peu modifiés.
-  - Gain typique de 20% à 50% d'espace disque avec impact nul sur les temps d'accès.
-- [ ] **Détecteur de Fichiers et Bibliothèques en Doublon** :
-  - Scan des exécutables, bibliothèques DLL et ressources multimédias dupliqués entre plusieurs logiciels dans `Program Files`.
-  - Comparaison par taille et hachage SHA-256 pour éviter toute fausse identification.
-- [ ] **Treemap Interactif de l'Occupation Disque** :
-  - Carte visuelle en rectangles proportionnels permettant d'identifier d'un coup d'œil les répertoires et applications les plus gourmands.
+**Objectif : aider à comprendre les composants partagés avant de proposer leur suppression.**
+
+### Graphe de dépendances
+
+- [ ] Relier les logiciels aux dépendances explicitement déclarées ou détectées.
+- [ ] Distinguer dépendances confirmées, probables et inconnues.
+- [ ] Afficher la méthode ayant permis de déduire chaque relation.
+- [ ] Ne pas conclure qu’un composant n’est pas utilisé simplement parce qu’aucune relation n’a été détectée.
+
+### SDK et runtimes de développement
+
+- [ ] Distinguer .NET Framework, .NET SDK et runtimes .NET.
+- [ ] Identifier les installations de CMake, Ninja, MSBuild, Visual Studio Build Tools, Python, Node.js, Java, Rust, Go et autres outils courants.
+- [ ] Détecter les versions multiples et indiquer leurs chemins.
+- [ ] Proposer une recommandation par version selon les dépendances connues, les projets détectés et les préférences de l’utilisateur.
+- [ ] Distinguer outils autonomes et composants gérés par Visual Studio ou un autre installateur.
+
+### Composants partagés
+
+- [ ] Identifier les redistribuables Visual C++ et autres runtimes connus.
+- [ ] Signaler les composants potentiellement partagés.
+- [ ] Ne jamais désinstaller un runtime partagé en se fondant uniquement sur son ancienneté ou sur l’absence de dépendance détectée.
+- [ ] Recommander l’outil de gestion d’origine lorsque le composant est géré par une suite.
+
+### Récupération
+
+- [ ] Conserver un historique détaillé des opérations.
+- [ ] Sauvegarder les paramètres modifiés et les entrées ciblées lorsque cela est possible.
+- [ ] Fournir des instructions de récupération adaptées à chaque opération.
+- [ ] Signaler explicitement lorsqu’une action ne peut pas être annulée.
+- [ ] Ne pas promettre qu’un point de restauration ou une sauvegarde partielle permet de restaurer tous les logiciels.
 
 ---
 
-## 🌐 Version 2.0 — Écosystème Entreprise, CLI Autonome & Déploiement Cloud
-*Objectif : Solution de référence pour les administrateurs système et utilisateurs avancés.*
+## Version 1.8 — Sécurité des fichiers et réputation
 
-- [ ] **CLI Autonome Complet (`softwaremanager.exe --cli`)** :
-  - Support complet des scripts PowerShell, Bash et intégration dans les chaînes CI/CD :
-    - `softwaremanager scan --export json --output inventaire.json`
-    - `softwaremanager cleanup --dry-run --min-confidence High`
-    - `softwaremanager uninstall --id "Git" --silent`
-- [ ] **Intégration Active Directory & Microsoft Intune** :
-  - Exportation de rapports d'inventaire conformes aux exigences de conformité IT (ISO 27001, NIS 2).
-- [ ] **Prise en charge de WSL2 et Docker Desktop** :
-  - Détection des distributions Linux WSL2, gestion des disques virtuels `.vhdx` volumineux et libération de leur espace (*shrink*).
-  - Détection et nettoyage des conteneurs, images orphelines et volumes Docker Desktop.
+**Objectif : aider l’utilisateur à évaluer la provenance des logiciels sans présenter une analyse comme une garantie absolue.**
+
+### Signatures numériques
+
+- [ ] Vérifier les signatures Authenticode des exécutables concernés.
+- [ ] Afficher l’éditeur, l’état de validation et les erreurs de certificat.
+- [ ] Distinguer fichier non signé, signature invalide, certificat expiré et impossibilité de vérifier la chaîne.
+- [ ] Ne pas déclarer un fichier malveillant uniquement parce qu’il n’est pas signé.
+
+### Empreintes et réputation
+
+- [ ] Calculer SHA-256 à la demande ou pendant un scan contrôlé.
+- [ ] Ajouter une intégration facultative à un service de réputation tel que VirusTotal.
+- [ ] Expliquer qu’une consultation externe peut divulguer une empreinte et des métadonnées ; demander le consentement avant tout envoi.
+- [ ] Ne pas téléverser de fichiers automatiquement.
+- [ ] Présenter les résultats comme des indicateurs, pas comme une preuve définitive.
+
+### Logiciels potentiellement indésirables
+
+- [ ] Utiliser des sources et listes identifiées et datées.
+- [ ] Expliquer la règle ayant déclenché une alerte.
+- [ ] Prévoir un moyen de signaler les faux positifs.
+- [ ] Ne jamais supprimer automatiquement un logiciel sur la seule base d’un score de réputation.
+
+---
+
+## Version 1.9 — Analyse avancée et optimisation du disque
+
+**Objectif : proposer des outils avancés sans risque de suppression aveugle.**
+
+### Détection de doublons
+
+- [ ] Détecter les fichiers potentiellement identiques par taille puis empreinte SHA-256.
+- [ ] Distinguer les fichiers identiques des fichiers portant seulement le même nom.
+- [ ] Afficher les chemins, tailles, dates et applications susceptibles d’utiliser les fichiers.
+- [ ] Exclure par défaut les emplacements système et les bibliothèques partagées.
+- [ ] Ne jamais supprimer ou remplacer automatiquement des DLL ou exécutables en doublon.
+
+### Compression facultative
+
+- [ ] Étudier la compatibilité des mécanismes de compression Windows avant implémentation.
+- [ ] Mesurer ou estimer le gain sur les fichiers sélectionnés.
+- [ ] Afficher les compromis possibles en performances et compatibilité.
+- [ ] Exclure par défaut les composants système, les fichiers actifs et les emplacements sensibles.
+- [ ] Proposer une action de décompression lorsque le mécanisme la prend en charge.
+- [ ] Valider les résultats sur des environnements de test ; ne pas garantir un pourcentage fixe de gain.
+
+### Validation
+
+- [ ] Comparer l’occupation avant et après une opération.
+- [ ] Vérifier l’intégrité des fichiers lorsque cela est pertinent.
+- [ ] Permettre l’arrêt des scans sans laisser l’état de l’interface incohérent.
+
+---
+
+## Version 2.0 — CLI, automatisation et environnements avancés
+
+**Objectif : offrir des fonctions avancées aux utilisateurs techniques et aux administrateurs.**
+
+### Interface en ligne de commande
+
+- [ ] Ajouter une CLI distincte ou un mode CLI documenté.
+- [ ] Proposer l’inventaire JSON/CSV et les rapports automatisés.
+- [ ] Ajouter un mode simulation par défaut pour les opérations de nettoyage automatisées.
+- [ ] Exiger des options explicites et une confirmation adaptée avant les désinstallations.
+- [ ] Fournir des codes de sortie stables et une documentation des commandes.
+- [ ] Ne pas exécuter silencieusement des commandes de suppression provenant d’entrées non fiables.
+
+Exemples de commandes à spécifier et tester :
+
+```powershell
+softwaremanager scan --export json --output inventaire.json
+softwaremanager cleanup --dry-run --min-confidence high
+softwaremanager uninstall --id "identifiant-exact"
+```
+
+### WSL2 et Docker
+
+- [ ] Détecter les distributions WSL2, leurs emplacements et leurs disques virtuels lorsque les interfaces disponibles le permettent.
+- [ ] Afficher la taille des images et conteneurs Docker détectés.
+- [ ] Distinguer les données inutilisées des volumes susceptibles de contenir des données importantes.
+- [ ] Proposer les commandes officielles de nettoyage avec aperçu des conséquences.
+- [ ] Ne jamais supprimer automatiquement un volume, une distribution ou un disque virtuel.
+- [ ] Documenter les procédures de sauvegarde et de récupération avant toute opération.
+
+### Administration d’entreprise
+
+- [ ] Produire des rapports d’inventaire et de conformité configurables.
+- [ ] Étudier l’intégration Intune et Active Directory selon les besoins et les interfaces officiellement disponibles.
+- [ ] Gérer les permissions, les journaux et les politiques d’organisation.
+- [ ] Ne pas prétendre à une conformité ISO 27001 ou NIS 2 sans analyse et validation spécifiques.
+- [ ] Prévoir une documentation d’administration, de déploiement et de confidentialité.
+
+---
+
+## Exigences transversales pour toutes les versions
+
+### Sécurité
+
+- [ ] Aucune suppression système automatique.
+- [ ] Aucun effacement de résidus sans aperçu et confirmation.
+- [ ] Aucune décision destructive prise uniquement par l’IA.
+- [ ] Privilèges minimaux ; élévation seulement si nécessaire.
+- [ ] Validation stricte des chemins, des cibles et des arguments.
+- [ ] Journaux détaillés et gestion des erreurs.
+- [ ] Consentement explicite pour les services externes et les données envoyées.
+- [ ] Aucun secret, jeton ou clé API en clair dans les journaux.
+
+### Fiabilité
+
+- [ ] Code organisé en modules indépendants.
+- [ ] MVVM, injection de dépendances et opérations longues asynchrones.
+- [ ] Annulation prise en charge lorsqu’elle est sûre.
+- [ ] Tests unitaires et tests d’intégration.
+- [ ] Tests de régression pour les fonctions de sécurité.
+- [ ] Mesures de performance et de consommation mémoire sur des inventaires de tailles différentes.
+- [ ] Aucune fonctionnalité présentée comme terminée si elle est simulée ou partiellement implémentée.
+
+### Confidentialité
+
+- [ ] Fonctionnement hors ligne par défaut pour les tâches locales.
+- [ ] Explication des données envoyées aux fournisseurs IA ou services de réputation.
+- [ ] Configuration claire des services externes.
+- [ ] Possibilité d’effacer les journaux et l’historique depuis l’application.
+- [ ] Exports transparents sur les chemins et informations qu’ils contiennent.
+
+### Expérience utilisateur
+
+- [ ] Interface en français, accessible et cohérente.
+- [ ] Progression, annulation et erreurs compréhensibles.
+- [ ] Explications accessibles pour les termes techniques.
+- [ ] Taille mesurée, taille estimée et taille déclarée clairement différenciées.
+- [ ] Recommandations justifiées et niveau de confiance visible.
+- [ ] Confirmation claire des actions irréversibles.
+
+---
+
+## Définition de « terminé » pour une version
+
+Une version peut être marquée comme terminée seulement lorsque :
+
+1. Les fonctionnalités annoncées sont présentes dans le code livré.
+2. Les contrôles de l’interface sont reliés aux fonctions réelles.
+3. Les tests unitaires et les tests d’intégration pertinents passent.
+4. Les opérations sensibles ont été vérifiées dans un environnement de test.
+5. Les erreurs, limites et permissions requises sont documentées.
+6. Les rapports et messages ne prétendent pas à une précision supérieure à celle des mesures.
+7. Aucune régression critique n’est connue.
+8. Les instructions de compilation, d’exécution et de test sont à jour.
+
+## Priorités recommandées
+
+1. **Priorité 1 :** fiabilité et sécurité de la désinstallation.
+2. **Priorité 2 :** mesure exacte ou honnêtement estimée de l’espace disque.
+3. **Priorité 3 :** recommandations utiles sur les SDK, runtimes et outils de développement.
+4. **Priorité 4 :** nettoyage des caches et données temporaires.
+5. **Priorité 5 :** gestion des paquets et mises à jour.
+6. **Priorité 6 :** fonctions avancées de compression, réputation, CLI et entreprise.
+
+**Vision finale :** SoftwareManager doit permettre à l’utilisateur de comprendre ce qui est installé, où l’espace est utilisé, ce qui peut raisonnablement être nettoyé, pourquoi cette action est recommandée et quels risques elle présente — tout en gardant la décision finale entre ses mains.
