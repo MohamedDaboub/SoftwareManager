@@ -9,6 +9,7 @@ public interface IDialogService : IConfirmationService
     void ShowMessage(string title, string message, bool isError = false);
     bool ShowConfirmation(string title, string message);
     string? ShowSaveFileDialog(string title, string defaultFileName, string filter);
+    string? ShowOpenFileDialog(string title, string filter);
 }
 
 public sealed class WpfDialogService : IDialogService
@@ -48,6 +49,19 @@ public sealed class WpfDialogService : IDialogService
             {
                 Title = title,
                 FileName = defaultFileName,
+                Filter = filter
+            };
+            return dlg.ShowDialog() == true ? dlg.FileName : null;
+        });
+    }
+
+    public string? ShowOpenFileDialog(string title, string filter)
+    {
+        return System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = title,
                 Filter = filter
             };
             return dlg.ShowDialog() == true ? dlg.FileName : null;

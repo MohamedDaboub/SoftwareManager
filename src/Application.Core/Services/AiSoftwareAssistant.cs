@@ -706,6 +706,33 @@ Donne une réponse structurée, concise, rassurante et professionnelle en franç
                    $"• Recommandation : Recommandé.";
         }
 
+        if (lower.Contains("shader") || lower.Contains("d3d") || lower.Contains("dxcache") || lower.Contains("glcache") || lower.Contains("computecache"))
+        {
+            return $"🎮 Analyse du Cache de Shaders Graphiques ({sizeStr}) :\n\n" +
+                   $"• Rôle : Stocke les micro-programmes graphiques (shaders DirectX 11/12, Vulkan ou OpenGL) précompilés par votre carte graphique pour éliminer les micro-saccades en cours de jeu.\n" +
+                   $"• Conséquence : Libère immédiatement {sizeStr}. Vos jeux et sauvegardes sont 100% intacts ! Les shaders requis se régénèrent automatiquement et silencieusement au fil de vos prochaines parties.\n" +
+                   $"• Sécurité : 100% sûr et sans danger. C'est même fortement recommandé après une mise à jour de pilotes graphiques (NVIDIA GeForce, AMD Radeon, Intel) pour éliminer les artefacts ou shaders corrompus.\n" +
+                   $"• Recommandation : Très conseillé si vous avez besoin d'espace.";
+        }
+
+        if (lower.Contains("unreal") || lower.Contains("deriveddata"))
+        {
+            return $"⚡ Analyse du Cache Dérivé Unreal Engine ({sizeStr}) :\n\n" +
+                   $"• Rôle : Cache de données et de shaders dérivés (DDC) utilisé par l'éditeur Unreal Engine et tous les jeux 3D sous UE4/UE5 (Fortnite, Hogwarts Legacy, etc.).\n" +
+                   $"• Conséquence : Libère {sizeStr} sans altérer vos jeux ni vos fichiers de sauvegarde.\n" +
+                   $"• Sécurité : 100% sans risque. L'ensemble des assets du jeu sont régénérés au besoin.\n" +
+                   $"• Recommandation : Recommandé.";
+        }
+
+        if (lower.Contains("steam") || lower.Contains("epic"))
+        {
+            return $"🚀 Analyse du Cache de Téléchargement & Lanceur ({sizeStr}) :\n\n" +
+                   $"• Rôle : Cache Web, aperçus de jaquettes de jeux, données de navigation et fragments de téléchargement temporaires du lanceur.\n" +
+                   $"• Conséquence : Libère {sizeStr}. Vos jeux installés et vos sauvegardes restent totalement intouchés.\n" +
+                   $"• Sécurité : 100% sûr.\n" +
+                   $"• Recommandation : Conseillé si le dossier a pris beaucoup d'ampleur.";
+        }
+
         return $"ℹ️ Analyse du Cache {cacheName} ({sizeStr}) :\n\n" +
                $"• Rôle : Fichiers temporaires et données intermédiaires de l'outil {toolEnv}.\n" +
                $"• Conséquence : Libère {sizeStr} immédiatement. L'outil régénérera automatiquement ses fichiers si nécessaire.\n" +

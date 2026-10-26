@@ -83,6 +83,12 @@ public sealed record InstalledSoftware : INotifyPropertyChanged
     /// <summary>Taille mesurée si disponible, sinon déclarée, sinon null (« Taille inconnue »).</summary>
     public long? EstimatedSizeBytes => MeasuredSizeBytes ?? DeclaredSizeBytes;
 
+    /// <summary>Indique si la taille affichée provient d'une mesure réelle sur les fichiers du disque.</summary>
+    public bool IsSizeMeasured => MeasuredSizeBytes.HasValue;
+
+    /// <summary>Badge d'origine de la taille ("Mesurée" si mesurée sur le disque, "Déclarée" si registre, ou null si inconnue).</summary>
+    public string? SizeOriginBadge => MeasuredSizeBytes.HasValue ? "Mesurée" : (DeclaredSizeBytes.HasValue ? "Déclarée" : null);
+
     /// <summary>Total de l'espace associé (mesuré + cache + données locales).</summary>
     public long? TotalEstimatedSpaceBytes
     {

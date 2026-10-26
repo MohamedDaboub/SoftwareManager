@@ -1,0 +1,341 @@
+<UserControl x:Class="Application.UI.Views.InstallationMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:InstallationMonitorViewModel}"
+             d:DesignHeight="720" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <converters:FileSizeConverter x:Key="FileSizeConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <!-- En-tête -->
+            <RowDefinition Height="Auto" />
+            <!-- Barre de statut si IsBusy -->
+            <RowDefinition Height="Auto" />
+            <!-- Contenu à onglets -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête principal -->
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="📸 Moniteur d'Installation &amp; Instantanés Différentiels" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Surveillez l'installation des logiciels en temps réel, capturez chaque fichier et clé de registre créés, et réalisez des désinstallations chirurgicales parfaites." 
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="🔄 Actualiser" Command="{Binding LoadDataCommand}" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Barre de statut / progression -->
+        <Border Grid.Row="1" Background="{StaticResource CardHoverBrush}" BorderBrush="{StaticResource AccentBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,12"
+                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <ProgressBar IsIndeterminate="True" Width="120" Height="8" Margin="0,0,12,0" Background="#1E2333" Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="{Binding StatusMessage, FallbackValue='Opération en cours...'}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+            </StackPanel>
+        </Border>
+
+        <!-- Onglets principaux -->
+        <TabControl Grid.Row="2" Background="Transparent" BorderThickness="0">
+
+            <!-- 1. SURVEILLANCE EN DIRECT -->
+            <TabItem Header="⚡ Surveillance d'Installation" FontSize="13">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Formulaire de lancement de surveillance -->
+                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock Text="Lancer et Surveiller un Installeur" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="Choisissez le fichier d'installation (.exe ou .msi). L'application prendra un instantané avant, attendra la fin de l'installation, puis enregistrera l'empreinte exacte." 
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                            <TextBlock Text="Fichier de l'installeur (*.exe, *.msi) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0" Text="{Binding InstallerPath, UpdateSourceTrigger=PropertyChanged}" 
+                                         Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,8,0" />
+                                <Button Grid.Column="1" Content="📁 Parcourir..." Command="{Binding BrowseInstallerCommand}" 
+                                        Style="{StaticResource SecondaryButton}" Padding="14,6" Height="34" />
+                            </Grid>
+
+                            <TextBlock Text="Nom du logiciel :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBox Text="{Binding InstallerAppName, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,0,14" />
+
+                            <TextBlock Text="Arguments de ligne de commande (optionnel, ex: /S ou /qn) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBox Text="{Binding InstallerArgs, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,0,20" />
+
+                            <Button Content="🚀 Démarrer la Surveillance &amp; Installer" 
+                                    Command="{Binding StartMonitoringCommand}" 
+                                    Style="{StaticResource PrimaryButton}" 
+                                    Padding="16,10" FontSize="13" FontWeight="Bold"
+                                    HorizontalAlignment="Left" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Guide & Détails du fonctionnement -->
+                    <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18">
+                        <StackPanel>
+                            <TextBlock Text="Comment fonctionne le Moniteur ?" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,12" />
+
+                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="1️⃣ Empreinte Initiale (Avant)" Foreground="{StaticResource AccentBrush}" FontWeight="Bold" FontSize="12" />
+                                    <TextBlock Text="Le moteur scanne les dossiers système d'applications et les ruches de registre de désinstallation pour établir l'état de référence." 
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="2️⃣ Exécution de l'Installeur" Foreground="#10B981" FontWeight="Bold" FontSize="12" />
+                                    <TextBlock Text="L'assistant exécute l'installeur officiel avec élévation de privilèges si nécessaire et surveille son cycle de vie jusqu'à sa fermeture complète." 
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <TextBlock Text="3️⃣ Empreinte Finale &amp; Calcul Différentiel" Foreground="#F59E0B" FontWeight="Bold" FontSize="12" />
+                                    <TextBlock Text="Dès que l'installation se termine, un second scan capture la différence exacte pour isoler tous les fichiers déposés et clés de registres ajoutées." 
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="4️⃣ Désinstallation Inversée Sécurisée" Foreground="#EC4899" FontWeight="Bold" FontSize="12" />
+                                    <TextBlock Text="Le PathGuard protège vos fichiers critiques de Windows. Tout ce qui a été ajouté par le logiciel peut être supprimé proprement sans résidu." 
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- 2. TRACES D'INSTALLATION & ROLLBACK CHIRURGICAL -->
+            <TabItem Header="🔍 Traces &amp; Désinstallation Chirurgicale" FontSize="13">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <!-- Liste des traces -->
+                        <ColumnDefinition Width="1.1*" />
+                        <!-- Inspecteur de la trace -->
+                        <ColumnDefinition Width="1.3*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Liste des traces -->
+                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,12,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                                <TextBlock Text="Traces d'Installations Enregistrées" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" />
+                                <TextBlock Text="Sélectionnez une trace pour inspecter les fichiers déposés et effectuer un Rollback." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
+                            </StackPanel>
+
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding InstallationTraces}"
+                                      SelectedItem="{Binding SelectedTrace}"
+                                      Style="{StaticResource ModernDataGrid}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Nom de l'installation" Binding="{Binding Name}" Width="1.8*" />
+                                    <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="1.2*" />
+                                    <DataGridTextColumn Header="Fichiers" Binding="{Binding TotalAddedFilesCount}" Width="0.8*" />
+                                    <DataGridTextColumn Header="Clés" Binding="{Binding TotalAddedRegistryCount}" Width="0.7*" />
+                                    <DataGridTextColumn Header="Taille" Binding="{Binding TotalAddedSizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Volet Inspecteur de la trace -->
+                    <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Détails généraux -->
+                            <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding SelectedTrace.Name, FallbackValue='Sélectionnez une trace'}" 
+                                           Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
+                                <TextBlock Text="{Binding SelectedTrace.CreatedAt, StringFormat='{}Enregistré le : {0:dd MMMM yyyy à HH:mm:ss}', FallbackValue='-'}" 
+                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,6" />
+
+                                <WrapPanel Margin="0,4,0,4">
+                                    <Border Background="#1E2333" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                        <TextBlock Text="{Binding SelectedTrace.TotalAddedFilesCount, StringFormat='{}📁 {0} fichiers ajoutés'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" />
+                                    </Border>
+                                    <Border Background="#1E2333" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                        <TextBlock Text="{Binding SelectedTrace.TotalAddedRegistryCount, StringFormat='{}🔑 {0} clés de registre'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" />
+                                    </Border>
+                                    <Border Background="#1E2333" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                        <TextBlock Text="{Binding SelectedTrace.TotalAddedSizeBytes, Converter={StaticResource FileSizeConverter}, StringFormat='{}💾 {0}'}" Foreground="#10B981" FontWeight="SemiBold" FontSize="11" />
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+
+                            <!-- Détails Fichiers & Registres -->
+                            <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0,4,0,10">
+                                <TabItem Header="Fichiers Installés" FontSize="12">
+                                    <DataGrid ItemsSource="{Binding SelectedTrace.AddedFiles}"
+                                              Style="{StaticResource ModernDataGrid}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Fichier / Chemin" Binding="{Binding FullPath}" Width="3*" />
+                                            <DataGridTextColumn Header="Taille" Binding="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </TabItem>
+
+                                <TabItem Header="Clés de Registre" FontSize="12">
+                                    <DataGrid ItemsSource="{Binding SelectedTrace.AddedRegistryKeys}"
+                                              Style="{StaticResource ModernDataGrid}">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Emplacement de la clé" Binding="{Binding KeyPath}" Width="2.5*" />
+                                            <DataGridTextColumn Header="Nom / Éditeur" Binding="{Binding DisplayName}" Width="1.5*" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </TabItem>
+                            </TabControl>
+
+                            <!-- Boutons d'action -->
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="🗑️ Supprimer cette trace" Command="{Binding DeleteTraceCommand}" 
+                                        Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" />
+                                <Button Content="⚡ Désinstallation Chirurgicale (Rollback)" 
+                                        Command="{Binding RollbackTraceCommand}" 
+                                        Style="{StaticResource DangerButton}" 
+                                        Padding="14,7" FontWeight="Bold" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- 3. INSTANTANÉS SYSTÈME & COMPARATEUR -->
+            <TabItem Header="📸 Instantanés &amp; Comparateur" FontSize="13">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <!-- Création rapide d'un instantané -->
+                        <RowDefinition Height="Auto" />
+                        <!-- Contenu : Liste instantanés + Comparateur -->
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Barre de création instantané -->
+                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="Nouvel instantané système :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBox Grid.Column="1" Text="{Binding NewSnapshotName, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource SearchBoxStyle}" Height="32" Margin="0,0,12,0" />
+                            <Button Grid.Column="2" Content="📸 Capturer l'état actuel" Command="{Binding CreateSnapshotCommand}" 
+                                    Style="{StaticResource PrimaryButton}" Padding="14,6" Height="32" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Grille 2 colonnes : Liste instantanés + Outil de comparaison -->
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.2*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Liste des instantanés -->
+                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,12,0">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Grid.Row="0" Text="Instantanés Sauvegardés" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
+
+                                <DataGrid Grid.Row="1" ItemsSource="{Binding Snapshots}"
+                                          SelectedItem="{Binding SelectedSnapshot}"
+                                          Style="{StaticResource ModernDataGrid}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Nom de l'instantané" Binding="{Binding Name}" Width="1.8*" />
+                                        <DataGridTextColumn Header="Date" Binding="{Binding CreatedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="1.2*" />
+                                        <DataGridTextColumn Header="Fichiers" Binding="{Binding TotalFilesCount}" Width="0.9*" />
+                                        <DataGridTextColumn Header="Clés" Binding="{Binding TotalRegistryCount}" Width="0.8*" />
+                                        <DataGridTextColumn Header="Taille" Binding="{Binding TotalSizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
+                                    </DataGrid.Columns>
+                                </DataGrid>
+
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
+                                    <Button Content="🗑️ Supprimer l'instantané sélectionné" Command="{Binding DeleteSnapshotCommand}" 
+                                            Style="{StaticResource SecondaryButton}" Padding="12,6" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Comparateur d'instantanés -->
+                        <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Comparateur d'Instantanés" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,6" />
+                                <TextBlock Text="Sélectionnez deux instantanés de dates différentes pour générer une comparaison différentielle exacte (fichiers apparus, modifiés ou effacés, clés registre ajoutées)." 
+                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                                <TextBlock Text="Instantané 1 (État Avant) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding Snapshots}" 
+                                          SelectedItem="{Binding CompareSnapshot1}" 
+                                          DisplayMemberPath="Name"
+                                          Height="32" Margin="0,0,0,14" Background="#161A26" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                <TextBlock Text="Instantané 2 (État Après) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding Snapshots}" 
+                                          SelectedItem="{Binding CompareSnapshot2}" 
+                                          DisplayMemberPath="Name"
+                                          Height="32" Margin="0,0,0,20" Background="#161A26" Foreground="{StaticResource TextPrimaryBrush}" />
+
+                                <Button Content="⚖️ Calculer les Différences" 
+                                        Command="{Binding CompareSnapshotsCommand}" 
+                                        Style="{StaticResource PrimaryButton}" 
+                                        Padding="16,9" FontWeight="Bold" HorizontalAlignment="Left" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

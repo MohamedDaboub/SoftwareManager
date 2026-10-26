@@ -16,6 +16,7 @@ public enum MainNavigationTab
     SoftwareList,
     SmartCleanup,
     DevTools,
+    Snapshot,
     Residuals,
     History,
     AiAssistant,
@@ -65,6 +66,7 @@ public partial class MainViewModel : ObservableObject
     public SoftwareListViewModel SoftwareListVm { get; }
     public SmartCleanupViewModel SmartCleanupVm { get; }
     public DevToolsViewModel DevToolsVm { get; }
+    public InstallationMonitorViewModel InstallationMonitorVm { get; }
     public ResidualsViewModel ResidualsVm { get; }
     public HistoryViewModel HistoryVm { get; }
     public AiAssistantViewModel AiAssistantVm { get; }
@@ -78,6 +80,7 @@ public partial class MainViewModel : ObservableObject
         SoftwareListViewModel softwareListVm,
         SmartCleanupViewModel smartCleanupVm,
         DevToolsViewModel devToolsVm,
+        InstallationMonitorViewModel installationMonitorVm,
         ResidualsViewModel residualsVm,
         HistoryViewModel historyVm,
         AiAssistantViewModel aiAssistantVm,
@@ -91,6 +94,7 @@ public partial class MainViewModel : ObservableObject
         SoftwareListVm = softwareListVm;
         SmartCleanupVm = smartCleanupVm;
         DevToolsVm = devToolsVm;
+        InstallationMonitorVm = installationMonitorVm;
         ResidualsVm = residualsVm;
         HistoryVm = historyVm;
         AiAssistantVm = aiAssistantVm;
@@ -113,6 +117,10 @@ public partial class MainViewModel : ObservableObject
             if (tab == MainNavigationTab.History)
             {
                 _ = HistoryVm.RefreshLogsAsync();
+            }
+            else if (tab == MainNavigationTab.Snapshot)
+            {
+                _ = InstallationMonitorVm.LoadDataAsync();
             }
         }
     }

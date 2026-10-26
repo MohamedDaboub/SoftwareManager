@@ -105,8 +105,8 @@
                     </Border>
                 </TabItem>
 
-                <!-- 5. Caches de Développement volumineux -->
-                <TabItem Header="Caches de Dev (Espace)" FontSize="13">
+                <!-- 5. Caches volumineux (Développement, Jeux & Shaders) -->
+                <TabItem Header="Caches (Dev &amp; Jeux / Shaders)" FontSize="13">
                     <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14">
                         <Grid>
                             <Grid.RowDefinitions>
@@ -137,6 +137,15 @@
                                       Style="{StaticResource ModernDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Cache" Binding="{Binding Name}" Width="1.8*" />
+                                    <DataGridTemplateColumn Header="Catégorie" Width="1.2*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#252A38" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold" />
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTextColumn Header="Environnement" Binding="{Binding ToolName}" Width="1.2*" />
                                     <DataGridTemplateColumn Header="Taille" Width="1*">
                                         <DataGridTemplateColumn.CellTemplate>
@@ -148,7 +157,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Emplacement" Binding="{Binding Path}" Width="2.5*" />
+                                    <DataGridTextColumn Header="Emplacement" Binding="{Binding Path}" Width="2.2*" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>

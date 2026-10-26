@@ -2,6 +2,7 @@ using System.Windows;
 using Application.Analysis.Cleanup;
 using Application.Analysis.Residuals;
 using Application.Analysis.Size;
+using Application.Analysis.Snapshots;
 using Application.Core;
 using Application.Core.Services;
 using Application.Scanner;
@@ -75,6 +76,10 @@ public partial class App : System.Windows.Application
         services.AddSingleton(sp => new CleanupAnalyzer());
         services.AddSingleton(sp => new Application.Analysis.Caches.DevCacheCleaner(sp.GetRequiredService<PathGuard>()));
 
+        // Instantanés & Moniteur d'Installation (Version 1.4)
+        services.AddSingleton(sp => new SnapshotEngine(sp.GetRequiredService<PathGuard>()));
+        services.AddSingleton(sp => new InstallationMonitorService(sp.GetRequiredService<SnapshotEngine>()));
+
         // Scanner composite instancié explicitement pour éviter toute dépendance circulaire avec IEnumerable<ISoftwareScanner>
         services.AddSingleton<ISoftwareScanner>(sp => new CompositeSoftwareScanner(new ISoftwareScanner[]
         {
@@ -119,6 +124,10 @@ public partial class App : System.Windows.Application
 
         services.AddSingleton<ResidualsViewModel>(sp => new ResidualsViewModel(
             sp.GetRequiredService<ResidualAnalyzer>(),
+            sp.GetRequiredService<IDialogService>()));
+        services.AddSingleton<InstallationMonitorViewModel>(sp => new InstallationMonitorViewModel(
+            sp.GetRequiredService<SnapshotEngine>(),
+            sp.GetRequiredService<InstallationMonitorService>(),
             sp.GetRequiredService<IDialogService>()));
         services.AddSingleton<HistoryViewModel>(sp => new HistoryViewModel(sp.GetRequiredService<ISoftwareStorage>()));
         services.AddSingleton<SettingsViewModel>(sp => new SettingsViewModel(

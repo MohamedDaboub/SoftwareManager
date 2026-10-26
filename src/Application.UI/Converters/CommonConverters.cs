@@ -129,3 +129,45 @@ public sealed class ConfidenceToBadgeConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }
+
+public sealed class MeasuredToBrushConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        bool isMeasured = value is bool b && b;
+        return isMeasured 
+            ? new SolidColorBrush(Color.FromRgb(16, 185, 129))
+            : new SolidColorBrush(Color.FromRgb(201, 209, 217));
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+public sealed class MeasuredToBadgeBgConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        bool isMeasured = value is bool b && b;
+        return isMeasured 
+            ? new SolidColorBrush(Color.FromArgb(45, 16, 185, 129))
+            : new SolidColorBrush(Color.FromArgb(40, 148, 163, 184));
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+public sealed class MeasuredToBadgeFgConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        bool isMeasured = value is bool b && b;
+        return isMeasured 
+            ? new SolidColorBrush(Color.FromRgb(52, 211, 153))
+            : new SolidColorBrush(Color.FromRgb(148, 163, 184));
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

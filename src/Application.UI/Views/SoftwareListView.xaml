@@ -15,6 +15,9 @@
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:SoftwareToIconConverter x:Key="SoftwareToIconConverter" />
+        <converters:MeasuredToBrushConverter x:Key="MeasuredToBrushConverter" />
+        <converters:MeasuredToBadgeBgConverter x:Key="MeasuredToBadgeBgConverter" />
+        <converters:MeasuredToBadgeFgConverter x:Key="MeasuredToBadgeFgConverter" />
     </UserControl.Resources>
 
     <Grid Margin="16">
@@ -261,25 +264,31 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Taille déclarée -->
-                        <DataGridTemplateColumn Header="Taille déclarée" Width="1.1*">
+                        <!-- Taille sur disque (Unique, intelligente : Mesurée en priorité, sinon déclarée) -->
+                        <DataGridTemplateColumn Header="Taille sur disque" Width="1.3*" SortMemberPath="EstimatedSizeBytes">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding DeclaredSizeBytes, Converter={StaticResource FileSizeConverter}}" 
-                                               Foreground="{StaticResource TextSecondaryBrush}" 
-                                               VerticalAlignment="Center" />
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <!-- Affichage de la taille en grand -->
+                                        <TextBlock Text="{Binding EstimatedSizeBytes, Converter={StaticResource FileSizeConverter}}" 
+                                                   Foreground="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBrushConverter}}" 
+                                                   FontSize="13"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
 
-                        <!-- Taille mesurée -->
-                        <DataGridTemplateColumn Header="Taille mesurée" Width="1.1*">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding MeasuredSizeBytes, Converter={StaticResource FileSizeConverter}}" 
-                                               Foreground="{StaticResource SuccessBrush}" 
-                                               FontWeight="SemiBold"
-                                               VerticalAlignment="Center" />
+                                        <!-- Badge d'origine (Mesurée en vert / Déclarée en gris) -->
+                                        <Border Background="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBadgeBgConverter}}" 
+                                                CornerRadius="3" 
+                                                Padding="4,1" 
+                                                Margin="6,0,0,0" 
+                                                VerticalAlignment="Center"
+                                                Visibility="{Binding SizeOriginBadge, Converter={StaticResource NullToVis}}">
+                                            <TextBlock Text="{Binding SizeOriginBadge}" 
+                                                       FontSize="10" 
+                                                       Foreground="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBadgeFgConverter}}" 
+                                                       FontWeight="Medium" />
+                                        </Border>
+                                    </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>

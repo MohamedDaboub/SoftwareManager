@@ -29,17 +29,34 @@ public sealed class DevCacheCleaner
 
         var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
 
-        var cacheDefinitions = _customDefinitions ?? new (string Id, string Name, string Tool, string Path, string Desc)[]
-        {
-            ("nuget", "Cache des paquets NuGet", ".NET / NuGet", Path.Combine(userProfile, ".nuget", "packages"), "Cache local des dépendances et packages NuGet téléchargés."),
-            ("npm", "Cache npm", "Node.js / npm", Path.Combine(localAppData, "npm-cache"), "Archives tarball et métadonnées temporaires de npm."),
-            ("pip", "Cache pip", "Python / pip", Path.Combine(localAppData, "pip", "cache"), "Fichiers .whl et roues téléchargées par l'installateur pip."),
-            ("cargo", "Cache des paquets Cargo", "Rust / Cargo", Path.Combine(userProfile, ".cargo", "registry", "cache"), "Caches compressés des crates Rust téléchargées via crates.io."),
-            ("gradle", "Cache Gradle", "Java / Gradle", Path.Combine(userProfile, ".gradle", "caches"), "Dépendances JAR, artefacts et métadonnées de compilation Gradle."),
-            ("yarn", "Cache Yarn", "Node.js / Yarn", Path.Combine(localAppData, "Yarn", "Cache"), "Cache global des packages JavaScript installés par Yarn."),
-            ("pnpm", "Magasin pnpm", "Node.js / pnpm", Path.Combine(localAppData, "pnpm", "store"), "Magasin de paquets pnpm sur le disque."),
-        };
+        var cacheDefinitions = _customDefinitions != null
+            ? _customDefinitions.Select(d => (d.Id, d.Name, d.Tool, d.Path, d.Desc, Category: "Développement")).ToArray()
+            : new (string Id, string Name, string Tool, string Path, string Desc, string Category)[]
+            {
+                // Caches de Développement
+                ("nuget", "Cache des paquets NuGet", ".NET / NuGet", Path.Combine(userProfile, ".nuget", "packages"), "Cache local des dépendances et packages NuGet téléchargés.", "Développement"),
+                ("npm", "Cache npm", "Node.js / npm", Path.Combine(localAppData, "npm-cache"), "Archives tarball et métadonnées temporaires de npm.", "Développement"),
+                ("pip", "Cache pip", "Python / pip", Path.Combine(localAppData, "pip", "cache"), "Fichiers .whl et roues téléchargées par l'installateur pip.", "Développement"),
+                ("cargo", "Cache des paquets Cargo", "Rust / Cargo", Path.Combine(userProfile, ".cargo", "registry", "cache"), "Caches compressés des crates Rust téléchargées via crates.io.", "Développement"),
+                ("gradle", "Cache Gradle", "Java / Gradle", Path.Combine(userProfile, ".gradle", "caches"), "Dépendances JAR, artefacts et métadonnées de compilation Gradle.", "Développement"),
+                ("yarn", "Cache Yarn", "Node.js / Yarn", Path.Combine(localAppData, "Yarn", "Cache"), "Cache global des packages JavaScript installés par Yarn.", "Développement"),
+                ("pnpm", "Magasin pnpm", "Node.js / pnpm", Path.Combine(localAppData, "pnpm", "store"), "Magasin de paquets pnpm sur le disque.", "Développement"),
+
+                // Caches de Jeux Vidéo & Shaders Graphiques (DirectX, NVIDIA, AMD, Moteurs 3D)
+                ("d3d_shaders", "Cache de shaders DirectX (D3D)", "DirectX / Jeux Vidéo", Path.Combine(localAppData, "D3DSCache"), "Cache universel de shaders DirectX 11/12 compilés pour vos jeux vidéo 3D afin d'éliminer les micro-saccades.", "Jeux & Shaders"),
+                ("nvidia_dxcache", "Cache de shaders NVIDIA (DXCache)", "NVIDIA GeForce / Pilotes", Path.Combine(localAppData, "NVIDIA", "DXCache"), "Cache de shaders DirectX des cartes graphiques NVIDIA GeForce. Peut atteindre plus de 10 Go.", "Jeux & Shaders"),
+                ("nvidia_glcache", "Cache de shaders NVIDIA (GLCache)", "NVIDIA GeForce / Vulkan", Path.Combine(localAppData, "NVIDIA", "GLCache"), "Cache de shaders OpenGL et Vulkan pour les jeux tournant sur GPU NVIDIA.", "Jeux & Shaders"),
+                ("nvidia_computecache", "Cache NVIDIA Compute", "NVIDIA CUDA / Compute", Path.Combine(appData, "NVIDIA", "ComputeCache"), "Cache de calculs graphiques et CUDA NVIDIA.", "Jeux & Shaders"),
+                ("amd_dxcache", "Cache de shaders AMD Radeon", "AMD Software / Radeon", Path.Combine(localAppData, "AMD", "DxCache"), "Cache de shaders DirectX compilés pour cartes graphiques AMD Radeon.", "Jeux & Shaders"),
+                ("amd_glcache", "Cache OpenGL/Vulkan AMD", "AMD Software / Radeon", Path.Combine(localAppData, "AMD", "GLCache"), "Cache de shaders OpenGL et Vulkan pour cartes graphiques AMD.", "Jeux & Shaders"),
+                ("intel_shaders", "Cache de shaders Intel Arc / Iris", "Intel Graphics", Path.Combine(localAppData, "Intel", "ShaderCache"), "Cache de shaders compilés pour cartes graphiques Intel Arc et Iris Xe.", "Jeux & Shaders"),
+                ("unreal_engine", "Cache Dérivé & Shaders Unreal Engine", "Unreal Engine (UE4/UE5)", Path.Combine(localAppData, "UnrealEngine", "Common", "DerivedDataCache"), "Cache volumineux de shaders et textures compilés pour tous les jeux basés sur Unreal Engine (Fortnite, Hogwarts Legacy, etc.).", "Jeux & Shaders"),
+                ("unity_cache", "Cache Shaders & Modules Unity", "Unity Technologies", Path.Combine(localAppData, "Unity", "cache"), "Cache de packages, shaders et ressources graphiques du moteur 3D Unity.", "Jeux & Shaders"),
+                ("steam_htmlcache", "Cache Interface & Navigateur Steam", "Steam / Valve", Path.Combine(localAppData, "Steam", "htmlcache"), "Cache Web, images de jaquettes et données de navigation Steam.", "Jeux & Shaders"),
+                ("epic_webcache", "Cache Epic Games Launcher", "Epic Games Store", Path.Combine(localAppData, "EpicGamesLauncher", "Saved", "webcache"), "Caches de navigation, aperçus de jeux et éléments temporaires Epic Games.", "Jeux & Shaders"),
+            };
 
         foreach (var def in cacheDefinitions)
         {
@@ -59,7 +76,8 @@ public sealed class DevCacheCleaner
                     Description = def.Desc,
                     SizeBytes = sz,
                     Exists = true,
-                    SafeToClean = !_pathGuard.IsProtected(def.Path)
+                    SafeToClean = !_pathGuard.IsProtected(def.Path),
+                    Category = def.Category
                 });
             }
         }

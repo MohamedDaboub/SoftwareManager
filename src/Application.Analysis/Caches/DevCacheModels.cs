@@ -10,6 +10,7 @@ public sealed record DevCacheItem
     public long? SizeBytes { get; init; }
     public bool Exists { get; init; }
     public bool SafeToClean { get; init; } = true;
+    public string Category { get; init; } = "Développement";
 }
 
 public sealed record DevCacheScanResult(

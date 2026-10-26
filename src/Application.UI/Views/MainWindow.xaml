@@ -78,6 +78,13 @@
                                  CommandParameter="DevTools"
                                  Style="{StaticResource NavRadioButtonStyle}" />
 
+                    <!-- Instantanés & Moniteur -->
+                    <RadioButton Content="📸  Moniteur &amp; Instantanés" 
+                                 GroupName="NavTabs"
+                                 Command="{Binding NavigateCommand}" 
+                                 CommandParameter="Snapshot"
+                                 Style="{StaticResource NavRadioButtonStyle}" />
+
                     <!-- Résidus et Traces -->
                     <RadioButton Content="🛡️  Résidus &amp; Traces" 
                                  GroupName="NavTabs"
@@ -211,6 +218,9 @@
 
                 <views:DevToolsView DataContext="{Binding DevToolsVm}" 
                                     Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=DevTools}" />
+
+                <views:InstallationMonitorView DataContext="{Binding InstallationMonitorVm}" 
+                                               Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=Snapshot}" />
 
                 <views:ResidualsView DataContext="{Binding ResidualsVm}" 
                                      Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=Residuals}" />

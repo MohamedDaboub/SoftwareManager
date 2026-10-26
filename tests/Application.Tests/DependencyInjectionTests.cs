@@ -30,6 +30,7 @@ public class DependencyInjectionTests
         Assert.NotNull(mainVm.SoftwareListVm);
         Assert.NotNull(mainVm.SmartCleanupVm);
         Assert.NotNull(mainVm.DevToolsVm);
+        Assert.NotNull(mainVm.InstallationMonitorVm);
         Assert.NotNull(mainVm.ResidualsVm);
         Assert.NotNull(mainVm.HistoryVm);
         Assert.NotNull(mainVm.AiAssistantVm);

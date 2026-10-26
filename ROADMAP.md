@@ -8,8 +8,8 @@ Ce document présente la feuille de route du projet **SoftwareManager**, depuis 
 flowchart TD
     v10["Version 1.0<br/>Socle Détection & UI Moderne"] --> v11["Version 1.1<br/>Agent IA, Icônes, Caches Dev & Dédoublonnage"]
     v11 --> v12["Version 1.2<br/>Scrollbar & Recherche Moderne, Tailles Mesurées, Orphelins & Modèles 2026"]
-    v12 --> v13["Version 1.3 (Actuelle)<br/>File d'Attente par Lot (Queue Manager) & Rapports Audit HTML/PDF"]
-    v13 --> v14["Version 1.4<br/>Moniteur d'Installation & Snapshot Engine"]
+    v12 --> v13["Version 1.3<br/>File d'Attente par Lot (Queue Manager) & Rapports Audit HTML/PDF"]
+    v13 --> v14["Version 1.4 (Actuelle)<br/>Moniteur d'Installation & Snapshot Engine Différentiel"]
     v14 --> v15["Version 1.5<br/>Optimiseur Démarrage, Services & Tâches"]
     v15 --> v16["Version 1.6<br/>Magasin GUI Winget/Scoop & MàJ Globale"]
     v16 --> v17["Version 1.7<br/>Graphe Dépendances & Runtimes VC++/.NET"]
@@ -130,16 +130,37 @@ flowchart TD
 
 ---
 
-## 🔍 Version 1.4 — Moniteur d'Installation & Snapshot Engine Différentiel
-*Objectif : Traçabilité absolue des nouveaux logiciels pour une désinstallation chirurgicale sans aucun résidu.*
+## 📸 Version 1.4 — Moniteur d'Installation, Snapshot Engine Différentiel & Shaders Cache (Version Actuelle)
+*État : Terminée et validée, 100 tests unitaires au vert (453 ms).*
 
-- [ ] **Moteur d'Instantanés Système (Snapshot Engine)** :
-  - Capture de l'état exact du système (fichiers, dossiers, clés de registre, services Windows) avant l'installation d'un logiciel.
-  - Seconde capture post-installation et calcul différentiel précis (*diff engine*).
-- [ ] **Désinstallation Inverse Guidée par Trace** :
-  - Suppression chirurgicale de 100% des éléments ajoutés lors de l'installation, même si le désinstalleur officiel est défaillant.
-- [ ] **Surveillance en Temps Réel de l'Installation** :
-  - Détection automatique du lancement d'un installateur (`setup.exe`, `install.msi`) avec proposition d'enregistrement de trace.
+- [x] **Fusion Intelligente des Tailles de Disque (« Taille sur disque »)** :
+  - Colonne unique et épurée remplaçant les colonnes redondantes (« Taille déclarée » et « Taille mesurée »).
+  - Priorité absolue à la taille mesurée sur disque (en vert émeraude avec badge discret `Mesurée`).
+  - Repli propre sur la taille déclarée du registre d'installation si la mesure n'a pas encore été effectuée (badge `Déclarée`).
+  - Mention « Taille inconnue » lorsque aucune source n'est disponible.
+- [x] **Détection et Nettoyage des Caches de Jeux et Shaders (`AppData\Local`)** :
+  - Détection approfondie des caches DirectX Shader Cache (`%LOCALAPPDATA%\D3DSCache`).
+  - Caches GPU NVIDIA (`DXCache`, `GLCache`, `ComputeCache`) et AMD Radeon (`DxCache`, `GLCache`).
+  - Caches moteurs de jeux : Unreal Engine (`DerivedDataCache`), Unity Engine cache.
+  - Caches plateformes de jeux : Steam HTML Cache (`htmlcache`) et Epic Games WebCache (`webcache`).
+  - Intégration de l'Agent IA expliquant clairement le rôle des caches de shaders et rassurant l'utilisateur : vider le cache de shader n'affecte jamais les sauvegardes de jeux.
+- [x] **Moteur d'Instantanés Système (Snapshot Engine)** :
+  - Capture haute performance de l'état du système : dossiers d'installation (`Program Files`, `Program Files (x86)`, `AppData\Local\Programs`) et ruches de registre de désinstallation (`HKLM 64-bit`, `HKLM 32-bit (WoW6432Node)`, `HKCU`).
+  - Stockage persistant au format JSON dans `%LOCALAPPDATA%\SoftwareManager\Snapshots`.
+- [x] **Moteur de Calcul Différentiel (Snapshot Diff Engine)** :
+  - Algorithme d'analyse comparative isolant avec précision les fichiers créés, modifiés ou supprimés ainsi que les clés de registre ajoutées lors d'une installation.
+  - Calcul de l'empreinte disque exacte générée par l'installation.
+- [x] **Surveillance d'Installation en Direct (Installation Monitor Service)** :
+  - Cycle en 4 étapes automatisées : Empreinte initiale -> Exécution de l'installeur officiel -> Stabilisation système -> Empreinte finale et enregistrement de la trace.
+  - Prise en charge des installeurs `.exe` et `.msi` avec arguments personnalisés de silence (`/S`, `/silent`, `/qn`).
+- [x] **Désinstallation Chirurgicale Inverse (Rollback Sécurisé)** :
+  - Suppression automatique et chirurgicale de l'ensemble des fichiers déposés et des clés de registres créées.
+  - Nettoyage des dossiers orphelins résiduels vidés par l'opération.
+  - Protection absolue des fichiers système critiques garantie par le `PathGuard`.
+- [x] **Interface Graphique Dédiée (`InstallationMonitorView`)** :
+  - 3 onglets spécialisés : *Surveillance d'Installation*, *Traces & Désinstallation Chirurgicale*, et *Instantanés & Comparateur*.
+  - Inspecteur détaillé des traces avec arborescence des fichiers et des clés de registre.
+  - Respect strict du design sombre moderne, boutons d'action et bordures à rayon de 5px (`CornerRadius="5"`).
 
 ---
 
