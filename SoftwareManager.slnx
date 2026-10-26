@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Application.Analysis/Application.Analysis.csproj" />
+    <Project Path="src/Application.Core/Application.Core.csproj" />
+    <Project Path="src/Application.Scanner/Application.Scanner.csproj" />
+    <Project Path="src/Application.Security/Application.Security.csproj" />
+    <Project Path="src/Application.Uninstaller/Application.Uninstaller.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Application.Tests/Application.Tests.csproj" />
+  </Folder>
+</Solution>
