@@ -144,6 +144,12 @@ public partial class SoftwareListViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void ClearSearch() => SearchText = "";
+
+    [RelayCommand]
+    private void ClearSelection() => SelectedSoftware = null;
+
+    [RelayCommand]
     private async Task CalculateSelectedSizeAsync()
     {
         if (SelectedSoftware == null) return;

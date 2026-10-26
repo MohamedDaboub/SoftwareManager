@@ -217,9 +217,7 @@ public partial class MainViewModel : ObservableObject
     {
         var toMeasure = software.Where(s =>
             s.MeasuredSizeBytes == null &&
-            !string.IsNullOrWhiteSpace(s.InstallLocation) &&
-            Directory.Exists(s.InstallLocation) &&
-            !IsGenericSystemRoot(s.InstallLocation)).ToList();
+            !string.IsNullOrWhiteSpace(_sizeCalculator.InferInstallLocation(s))).ToList();
 
         if (toMeasure.Count == 0) return;
 
@@ -230,13 +228,19 @@ public partial class MainViewModel : ObservableObject
             if (ct.IsCancellationRequested) break;
             try
             {
-                var breakdown = await _sizeCalculator.CalculateAsync(s, null, ct);
+                var inferredLoc = _sizeCalculator.InferInstallLocation(s);
+                var softwareToMeasure = s.InstallLocation == null && inferredLoc != null 
+                    ? s with { InstallLocation = inferredLoc } 
+                    : s;
+
+                var breakdown = await _sizeCalculator.CalculateAsync(softwareToMeasure, null, ct);
                 if (breakdown.MeasuredSizeBytes.HasValue)
                 {
                     cacheMap[s.Id] = (breakdown.MeasuredSizeBytes.Value, breakdown.CalculatedAt);
 
                     var updated = s with
                     {
+                        InstallLocation = s.InstallLocation ?? inferredLoc,
                         MeasuredSizeBytes = breakdown.MeasuredSizeBytes,
                         CacheSizeBytes = breakdown.CacheSizeBytes,
                         UserDataSizeBytes = breakdown.UserDataSizeBytes,

@@ -1,15 +1,21 @@
 # 🗺️ Feuille de Route (Roadmap) — SoftwareManager
 
-Ce document présente la feuille de route du projet **SoftwareManager**, depuis la version initiale jusqu'aux évolutions en cours et futures.
+Ce document présente la feuille de route du projet **SoftwareManager**, depuis le socle initial jusqu'aux versions futures planifiées de la version **1.3** à la version **2.0**.
 
 ---
 
 ```mermaid
-flowchart LR
-    v10["Version 1.0<br/>Socle Complet & UI Moderne"] --> v11["Version 1.1<br/>Agent IA, Icônes, Caches Dev & Dédoublonnage"]
-    v11 --> v12["Version 1.2 (Actuelle)<br/>Entrées Orphelines, Caches IA, Opus 5.5 & Rendu"]
-    v12 --> v13["Version 1.3 (Prochaine étape)<br/>Désinstallation séquentielle par lot & Rapports PDF"]
-    v13 --> v20["Version 2.0 (Long terme)<br/>Mode CLI, Snapshot & Entreprise"]
+flowchart TD
+    v10["Version 1.0<br/>Socle Détection & UI Moderne"] --> v11["Version 1.1<br/>Agent IA, Icônes, Caches Dev & Dédoublonnage"]
+    v11 --> v12["Version 1.2 (Actuelle)<br/>Scrollbar & Recherche Moderne, Tailles Mesurées, Orphelins & Modèles 2026"]
+    v12 --> v13["Version 1.3<br/>Désinstallation par lot (Batch Queue) & Rapports PDF/HTML"]
+    v13 --> v14["Version 1.4<br/>Moniteur d'Installation & Snapshot Engine"]
+    v14 --> v15["Version 1.5<br/>Optimiseur Démarrage, Services & Tâches"]
+    v15 --> v16["Version 1.6<br/>Magasin GUI Winget/Scoop & MàJ Globale"]
+    v16 --> v17["Version 1.7<br/>Graphe Dépendances & Runtimes VC++/.NET"]
+    v17 --> v18["Version 1.8<br/>Sécurité, Signatures & Réputation VirusTotal"]
+    v18 --> v19["Version 1.9<br/>Compaction NTFS LZX & Détecteur Doublons"]
+    v19 --> v20["Version 2.0 (Entreprise)<br/>Mode CLI Complet, Intune/AD & WSL2/Docker"]
 ```
 
 ---
@@ -18,14 +24,14 @@ flowchart LR
 *État : Terminée et validée.*
 
 - [x] **Moteur de détection composite multi-sources** :
-  - Registre Windows 32 et 64 bits (HKLM & HKCU).
+  - Registre Windows 32 et 64 bits (`HKLM` & `HKCU`).
   - Applications Microsoft Store et packages MSIX / AppX.
   - Détection des environnements et SDKs de développement (.NET SDK & Runtimes, Visual Studio, CMake, Ninja, MSBuild, GCC, Clang, Python, Node.js, Java, Git, Rust, Go).
   - Gestionnaires de paquets Windows (Winget, Chocolatey, Scoop).
   - Heuristique prudente pour applications portables dans les dossiers d'outils.
 - [x] **Calcul précis et compartimenté de l'espace disque** :
   - Distinction formelle entre taille déclarée et taille réelle mesurée sur les fichiers.
-  - Compartimentation : Répertoire d'installation, Cache local (AppData\Local), Données utilisateur (AppData\Roaming) et Données partagées (ProgramData).
+  - Compartimentation : Répertoire d'installation, Cache local (`AppData\Local`), Données utilisateur (`AppData\Roaming`) et Données partagées (`ProgramData`).
   - Traversée de répertoires sécurisée évitant les points de jonction et les boucles de liens symboliques.
 - [x] **Mode « Nettoyage intelligent » du PC** :
   - Classification automatique en 4 catégories (Probablement inutile, À vérifier, Potentiellement nécessaire, Composant système protégé).
@@ -65,7 +71,6 @@ flowchart LR
   - Application stricte de `CornerRadius="5"` sur l'ensemble des boutons, cartes, badges, champs de saisie, popups et onglets.
   - Style sombre moderne personnalisé pour les `ComboBox` et menus déroulants.
   - Style sombre moderne pour les `TabControl` et `TabItem` sous forme de pilules flottantes.
-  - Scrollbars sombres discrètes intégrées à la palette sombre.
 - [x] **Dédoublonnage Intelligent Multi-Critères (Union-Find)** :
   - Fusion automatique des entrées dupliquées (WoW6432Node 32-bit et registre 64-bit).
   - Élimination des bruits de nom (` (x64)`, ` (x86)`, ` (64-bit)`, préfixes redondants).
@@ -76,61 +81,138 @@ flowchart LR
 
 ---
 
-## 🛡️ Version 1.2 — Entrées Orphelines, Caches IA, Modèles Frontier & Rendu (Version Actuelle)
-*État : Terminée, 94 tests unitaires au vert (223 ms).*
+## 🛡️ Version 1.2 — Expérience Visuelle Épurée, Tailles Déduites, Orphelins & IA 2026 (Version Actuelle)
+*État : Terminée, 94 tests unitaires au vert (612 ms).*
 
+- [x] **Barre de Recherche Moderne Redessinée** :
+  - Conteneur moderne arrondi avec icône loupe `🔍`, filigrane dynamique (« Rechercher un logiciel, éditeur… ») et bouton d'effacement rapide `✕`.
+- [x] **Panneau Latéral Rétractable Intelligent** :
+  - Masquage automatique du panneau lorsque aucun logiciel n'est sélectionné, étendant le tableau sur 100% de la largeur.
+  - Apparition fluide des détails à la sélection d'une ligne avec bouton de fermeture `✕` dans l'en-tête.
+- [x] **Design Global des Barres de Défilement (ScrollBars)** :
+  - Scrollbars sombres ultra-fines (8px), curseur arrondi (`CornerRadius="4"`), piste transparente, suppression des boutons fléchés rétro Windows.
+- [x] **Résolution et Déduction Automatique des Tailles Inconnues** :
+  - Heuristique de déduction d'emplacement d'installation via l'icône (`DisplayIcon`), la chaîne de désinstallation (`UninstallString`), Scoop (`%USERPROFILE%\scoop\apps`), Chocolatey et les sous-dossiers standards de `Program Files`.
+  - Mesure automatique en arrière-plan réduisant drastiquement le nombre de logiciels à « Taille inconnue ».
 - [x] **Suppression Forcée des Entrées Orphelines du Registre** :
-  - Détection intelligente des applications dont le désinstalleur ou le lecteur est absent (ex: jeux ou apps installés sur un lecteur externe `D:\` non connecté, ou désinstalleur supprimé manuellement).
-  - Filtre dédié « Entrées orphelines (Désinstalleur absent) ».
-  - Bannière d'avertissement et bouton « 🧹 Nettoyer l'entrée orpheline (Forcer la suppression) ».
-  - Suppression propre de la sous-clé de registre Windows (`HKLM`/`HKCU`, 32 & 64 bits) avec élévation UAC automatique et suppression des raccourcis brisés du menu Démarrer.
-- [x] **Générateur d'Avatars Vectoriels & Résolution Universelle d'Icônes** :
-  - Résolution multi-sources : `DisplayIcon`, raccourcis `.lnk` du menu Démarrer (y compris pour DaVinci Resolve) et répertoires `Program Files`.
-  - Moteur d'avatars vectoriels dynamiques générant des badges élégants aux initiales avec dégradés colorés adaptés au nom de l'application.
-  - **Garantie Zéro Carré Vide** : 100% des applications affichent une icône ou un avatar stylisé.
-- [x] **Conseiller IA Dédié aux Caches de Développement** :
-  - Panneau inspecteur interactif avec explication instantanée des conséquences et risques avant suppression.
-  - Conseils précis sur la préservation des codes sources et des projets locaux.
-  - Bouton d'analyse IA dédiée « 🤖 Que se passe-t-il si je vide tout ? » et purge sélective par cache.
-- [x] **Intégration des Modèles Frontier LLM 2026** :
-  - **Anthropic Claude** : `claude-sonnet-5-5` (défaut), `claude-opus-5-5` (intelligence maximale), `claude-haiku-5-5`, `claude-fable-5-1`, `claude-3-7-sonnet-latest`.
-  - **OpenAI** : `gpt-4o` (standard), `gpt-5`, `gpt-4.5-preview`, `o3-mini`, `o1`.
-  - **Google Gemini** : `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.0-flash`.
-  - **Ollama (Local)** : `llama3.3`, `deepseek-r1`, `qwen2.5`, `phi4`.
-  - Menu déroulant éditable permettant de choisir ou taper n'importe quel identifiant de modèle.
-- [x] **Sélection Universelle de Texte & Élimination des Tronquages Visuels** :
-  - Style `SelectableTextBox` permettant de sélectionner et copier à la souris et au clavier (`Ctrl+C`) l'ensemble des chemins, commandes, explications, messages de chat et résidus.
-  - Hauteur de ligne dynamique (`MinRowHeight="38"`) et marges confortables dans le Nettoyage intelligent éliminant toute coupure verticale de texte.
-- [x] **Restauration Système & Mises à Jour 1-Click** :
-  - Création de points de restauration système Windows via WMI / PowerShell.
-  - Mise à jour en un clic via Winget pour les applications compatibles.
+  - Détection automatique des applications dont le désinstalleur ou le lecteur est manquant (ex: jeu ou application sur disque `D:\` déconnecté).
+  - Bannière d'avertissement et bouton « 🧹 Nettoyer l'entrée orpheline » avec élévation UAC automatique et suppression des raccourcis brisés.
+- [x] **Résolution Universelle d'Icônes & Avatars Vectoriels Dynamiques** :
+  - Extraction multi-sources (icône enregistrée, raccourcis `.lnk` du menu Démarrer, exécutable principal).
+  - Générateur d'avatars vectoriels dynamiques à initiales et dégradés élégants garantissant 100% de logos affichés (zéro carré vide).
+- [x] **Inspecteur de Caches de Développement Assisté par IA** :
+  - Volet latéral interactif expliquant instantanément le rôle de chaque cache (NuGet, npm, pip, Cargo, Gradle, Yarn, VS).
+  - Bouton « 🤖 Que se passe-t-il si je vide tout ? » pour rassurer l'utilisateur avant toute purge.
+- [x] **Modèles LLM Frontier 2026 & Sélection Universelle** :
+  - Modèles Claude Sonnet 5.5, Opus 5.5, GPT-5, Gemini 2.5 Pro, Ollama (Llama 3.3, DeepSeek R1).
+  - Sélection universelle à la souris et copie (`Ctrl+C`) sur tous les textes, explications et commandes via `SelectableTextBox`.
 
 ---
 
-## 🚀 Version 1.3 — File d'Attente & Rapports d'Audit (Prochaine Étape)
-*Objectif : Automatiser la désinstallation en série et générer des bilans complets.*
+## ⚡ Version 1.3 — File d'Attente de Désinstallation & Rapports d'Audit
+*Objectif : Automatiser la désinstallation en série et générer des bilans imprimables professionnels.*
 
 - [ ] **Désinstallation séquentielle par lot (Queue Manager)** :
-  - Sélection multiple dans la liste principale avec cases à cocher.
-  - File d'attente automatisée séquentielle gérant le mutex MSI 1618 (`ERROR_INSTALL_ALREADY_RUNNING`).
-- [ ] **Génération de Rapports d'Audit PDF & HTML Stylisés** :
-  - Rapport imprimable des logiciels installés, de l'espace occupé et des opérations de nettoyage effectuées.
-- [ ] **Surveillance des Clés de Démarrage en Temps Réel** :
-  - Notification automatique lors de l'ajout d'une application au démarrage de Windows.
+  - Sélection multiple avec cases à cocher dans la table principale.
+  - File d'attente automatisée gérant l'exclusion mutuelle MSI 1618 (`ERROR_INSTALL_ALREADY_RUNNING`).
+  - Déclenchement automatique du mode silencieux lorsque pris en charge, avec barre de progression globale.
+- [ ] **Générateur de Rapports d'Audit PDF & HTML Stylisés** :
+  - Rapport exécutif complet exportable au format HTML responsive ou PDF imprimable.
+  - Graphiques de répartition par catégorie, inventaire complet et journal des opérations de nettoyage.
+- [ ] **Module d'Historique Chronologique Avancé** :
+  - Journal chronologique des installations et suppressions avec filtre par période et export d'attestation de désinstallation.
 
 ---
 
-## 🌐 Version 2.0 — Surveillance Temps Réel & Écosystème Avancé (Long Terme)
-*Objectif : Couverture système intégrale, traçage d'installation et version CLI.*
+## 🔍 Version 1.4 — Moniteur d'Installation & Snapshot Engine Différentiel
+*Objectif : Traçabilité absolue des nouveaux logiciels pour une désinstallation chirurgicale sans aucun résidu.*
 
-- [ ] **Moniteur d'installation en temps réel (Snapshot Engine)** :
-  - Capture de l'état du système avant l'installation d'un logiciel inconnu.
-  - Capture après l'installation pour identifier chaque fichier, dossier et clé de registre créés.
-- [ ] **CLI Autonome (Command Line Interface)** :
-  - `softwaremanager scan --export json`
-  - `softwaremanager cleanup --dry-run`
-- [ ] **Support WSL2 et Conteneurs Docker** :
-  - Détection des distributions WSL2 et disques `.vhdx`.
-  - Nettoyage des images et volumes orphelins Docker Desktop.
-- [ ] **Base de données SQLite embarquée** :
-  - Historique d'évolutions de taille dans le temps et graphiques de tendance.
+- [ ] **Moteur d'Instantanés Système (Snapshot Engine)** :
+  - Capture de l'état exact du système (fichiers, dossiers, clés de registre, services Windows) avant l'installation d'un logiciel.
+  - Seconde capture post-installation et calcul différentiel précis (*diff engine*).
+- [ ] **Désinstallation Inverse Guidée par Trace** :
+  - Suppression chirurgicale de 100% des éléments ajoutés lors de l'installation, même si le désinstalleur officiel est défaillant.
+- [ ] **Surveillance en Temps Réel de l'Installation** :
+  - Détection automatique du lancement d'un installateur (`setup.exe`, `install.msi`) avec proposition d'enregistrement de trace.
+
+---
+
+## 🚀 Version 1.5 — Optimiseur de Démarrage, Services & Tâches Planifiées
+*Objectif : Accélérer le démarrage de Windows et alléger les processus d'arrière-plan.*
+
+- [ ] **Gestionnaire Avancé des Programmes au Démarrage** :
+  - Scan exhaustif des entrées `Run`, `RunOnce`, dossiers de démarrage Startup, services tiers et tâches planifiées Windows.
+- [ ] **Score d'Impact au Démarrage avec Analyse IA** :
+  - Évaluation par l'IA de l'impact de chaque application sur le temps de démarrage (Élevé, Moyen, Faible, Inutile).
+  - Recommandation contextualisée (« Peut être désactivé sans risque pour l'application »).
+- [ ] **Désactivation Réversible en 1-Clic** :
+  - Possibilité de désactiver temporairement un service ou un démarrage automatique sans supprimer sa configuration.
+
+---
+
+## 📦 Version 1.6 — Magasin GUI Unifié Winget, Scoop & Chocolatey
+*Objectif : Gérer, installer et mettre à jour l'ensemble des logiciels du PC depuis une interface unique.*
+
+- [ ] **Magasin Universel d'Applications GUI** :
+  - Interface visuelle pour rechercher, explorer et installer des milliers de logiciels sans ouvrir PowerShell ou le terminal.
+  - Fiches descriptives détaillées, captures, versions et licences.
+- [ ] **Mise à Jour Globale en 1-Clic (« Tout Mettre à Jour »)** :
+  - Vérification centralisée des mises à jour pour toutes les applications installées (Win32, Store, Winget, Scoop, Choco).
+  - Mise à niveau en arrière-plan sans interruption.
+- [ ] **Gestion des Sources et Dépôts** :
+  - Ajout et configuration des dépôts personnalisés Scoop buckets ou Chocolatey sources avec vérification des empreintes SHA-256.
+
+---
+
+## 🔗 Version 1.7 — Graphe de Dépendances & Nettoyeur de Runtimes Orphelins
+*Objectif : Clarifier les dépendances partagées et éliminer les composants obsolètes encombrants.*
+
+- [ ] **Cartographie Visuelle des Dépendances** :
+  - Graphe interactif reliant chaque logiciel à ses runtimes requis (.NET Framework, .NET Core/Desktop, Visual C++ Redistributable, DirectX, Java).
+- [ ] **Détecteur de Runtimes Obsolètes et Inutilisés** :
+  - Identification précise des redistribuables Visual C++ (de 2005 à 2022) qui ne sont plus requis par aucune application présente sur la machine.
+- [ ] **Nettoyage Sécurisé avec Point de Restauration Obligatoire** :
+  - Désinstallation sécurisée des frameworks et SDKs abandonnés avec sauvegarde préalable du registre et des variables système `PATH`.
+
+---
+
+## 🛡️ Version 1.8 — Sécurité, Signatures Numériques & Réputation VirusTotal
+*Objectif : Vérifier l'authenticité et la sécurité de tous les logiciels installés.*
+
+- [ ] **Vérificateur de Signatures Numériques Authenticode** :
+  - Contrôle automatique de la validité des certificats de sécurité signant chaque fichier exécutable (`.exe`, `.dll`, `.sys`).
+  - Signalement immédiat des logiciels non signés ou dont le certificat est révoqué / expiré.
+- [ ] **Intégration de l'API VirusTotal & Calcul SHA-256** :
+  - Hachage cryptographique SHA-256 de chaque application et consultation du score de réputation VirusTotal.
+- [ ] **Détecteur de Logiciels Potentiellement Indésirables (PUP / Bloatware)** :
+  - Détection heuristique et par liste communautaire des barres d'outils, adwares et programmes promotionnels préinstallés par les constructeurs PC.
+
+---
+
+## 💾 Version 1.9 — Compaction NTFS LZX & Détecteur de Doublons
+*Objectif : Récupérer des dizaines de gigaoctets sans supprimer la moindre application.*
+
+- [ ] **Compression Transparente NTFS LZX (CompactOS Engine)** :
+  - Algorithme de compression transparent de Windows appliqué aux répertoires de jeux et logiciels volumineux peu modifiés.
+  - Gain typique de 20% à 50% d'espace disque avec impact nul sur les temps d'accès.
+- [ ] **Détecteur de Fichiers et Bibliothèques en Doublon** :
+  - Scan des exécutables, bibliothèques DLL et ressources multimédias dupliqués entre plusieurs logiciels dans `Program Files`.
+  - Comparaison par taille et hachage SHA-256 pour éviter toute fausse identification.
+- [ ] **Treemap Interactif de l'Occupation Disque** :
+  - Carte visuelle en rectangles proportionnels permettant d'identifier d'un coup d'œil les répertoires et applications les plus gourmands.
+
+---
+
+## 🌐 Version 2.0 — Écosystème Entreprise, CLI Autonome & Déploiement Cloud
+*Objectif : Solution de référence pour les administrateurs système et utilisateurs avancés.*
+
+- [ ] **CLI Autonome Complet (`softwaremanager.exe --cli`)** :
+  - Support complet des scripts PowerShell, Bash et intégration dans les chaînes CI/CD :
+    - `softwaremanager scan --export json --output inventaire.json`
+    - `softwaremanager cleanup --dry-run --min-confidence High`
+    - `softwaremanager uninstall --id "Git" --silent`
+- [ ] **Intégration Active Directory & Microsoft Intune** :
+  - Exportation de rapports d'inventaire conformes aux exigences de conformité IT (ISO 27001, NIS 2).
+- [ ] **Prise en charge de WSL2 et Docker Desktop** :
+  - Détection des distributions Linux WSL2, gestion des disques virtuels `.vhdx` volumineux et libération de leur espace (*shrink*).
+  - Détection et nettoyage des conteneurs, images orphelines et volumes Docker Desktop.

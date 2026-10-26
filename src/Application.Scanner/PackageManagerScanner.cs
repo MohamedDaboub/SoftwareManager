@@ -84,6 +84,8 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                     if (id.StartsWith("ARP\\", StringComparison.OrdinalIgnoreCase))
                         continue;
 
+                    string? wingetLoc = FindStandardLocation(name);
+
                     list.Add(new InstalledSoftware
                     {
                         Id = $"Winget:{id}",
@@ -91,6 +93,7 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                         DisplayVersion = version,
                         AvailableVersion = available,
                         PackageId = id,
+                        InstallLocation = wingetLoc,
                         InstallationKind = InstallationKind.Winget,
                         Source = "Winget",
                         Confidence = DetectionConfidence.High,
@@ -100,6 +103,25 @@ public sealed class PackageManagerScanner : ISoftwareScanner
             }
         }
         catch { }
+    }
+
+    private static string? FindStandardLocation(string name)
+    {
+        var roots = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs")
+        };
+
+        foreach (var r in roots)
+        {
+            if (string.IsNullOrWhiteSpace(r) || !Directory.Exists(r)) continue;
+            var path = Path.Combine(r, name);
+            if (Directory.Exists(path)) return path;
+        }
+
+        return null;
     }
 
     private static async Task ScanChocolateyAsync(List<InstalledSoftware> list, CancellationToken ct)
@@ -121,12 +143,16 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                     if (string.IsNullOrEmpty(id) || id.Equals("chocolatey", StringComparison.OrdinalIgnoreCase))
                         continue;
 
+                    string chocoDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "chocolatey", "lib", id);
+                    string? chocoLoc = Directory.Exists(chocoDir) ? chocoDir : null;
+
                     list.Add(new InstalledSoftware
                     {
                         Id = $"Choco:{id}",
                         Name = id,
                         DisplayVersion = ver,
                         PackageId = id,
+                        InstallLocation = chocoLoc,
                         InstallationKind = InstallationKind.Chocolatey,
                         Source = "Chocolatey",
                         Confidence = DetectionConfidence.High,
@@ -168,12 +194,18 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                 {
                     var name = parts[0];
                     var ver = parts[1];
+
+                    string userScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scoop", "apps", name);
+                    string globalScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "scoop", "apps", name);
+                    string? scoopLoc = Directory.Exists(userScoop) ? userScoop : (Directory.Exists(globalScoop) ? globalScoop : null);
+
                     list.Add(new InstalledSoftware
                     {
                         Id = $"Scoop:{name}",
                         Name = name,
                         DisplayVersion = ver,
                         PackageId = name,
+                        InstallLocation = scoopLoc,
                         InstallationKind = InstallationKind.Scoop,
                         Source = "Scoop",
                         Confidence = DetectionConfidence.High,
@@ -198,6 +230,8 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                 Arguments = args,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
+                StandardOutputEncoding = System.Text.Encoding.UTF8,
+                StandardErrorEncoding = System.Text.Encoding.UTF8,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };

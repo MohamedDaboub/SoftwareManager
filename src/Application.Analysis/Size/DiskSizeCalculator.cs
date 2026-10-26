@@ -37,11 +37,11 @@ public sealed class DiskSizeCalculator
         long? installSize = null;
         var associatedDirs = new List<string>();
 
-        // 1. Calcul du répertoire d'installation
-        var installLoc = software.InstallLocation;
+        // 1. Calcul du répertoire d'installation (ou déduit si non renseigné dans le registre)
+        var installLoc = software.InstallLocation ?? InferInstallLocation(software);
         if (!string.IsNullOrWhiteSpace(installLoc) && Directory.Exists(installLoc))
         {
-            if (!_pathGuard.IsProtected(installLoc))
+            if (!_pathGuard.IsProtected(installLoc) && !IsGenericRoot(installLoc))
             {
                 progress?.Report($"Calcul de la taille pour {installLoc}…");
                 installSize = SafeGetDirectorySize(installLoc, ct);
@@ -160,5 +160,112 @@ public sealed class DiskSizeCalculator
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Déduit l'emplacement d'installation d'une application lorsque la clé de registre InstallLocation est absente.
+    /// Vérifie Scoop, Chocolatey, DisplayIcon, UninstallString et les répertoires standards.
+    /// </summary>
+    public string? InferInstallLocation(InstalledSoftware s)
+    {
+        if (!string.IsNullOrWhiteSpace(s.InstallLocation) && Directory.Exists(s.InstallLocation))
+            return s.InstallLocation;
+
+        // 1. Déduire depuis DisplayIcon
+        if (!string.IsNullOrWhiteSpace(s.DisplayIcon))
+        {
+            var iconPath = CleanPath(s.DisplayIcon);
+            if (File.Exists(iconPath))
+            {
+                var dir = Path.GetDirectoryName(iconPath);
+                if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir) && !IsGenericRoot(dir))
+                    return dir;
+            }
+        }
+
+        // 2. Déduire depuis UninstallString
+        if (!string.IsNullOrWhiteSpace(s.UninstallString))
+        {
+            var exe = ExtractExeFromCommand(s.UninstallString);
+            if (!string.IsNullOrWhiteSpace(exe) && File.Exists(exe))
+            {
+                var dir = Path.GetDirectoryName(exe);
+                if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir) && !IsGenericRoot(dir))
+                    return dir;
+            }
+        }
+
+        // 3. Scoop
+        if (s.InstallationKind == InstallationKind.Scoop || s.Source == "Scoop")
+        {
+            var userScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scoop", "apps", s.Name);
+            if (Directory.Exists(userScoop)) return userScoop;
+            var globalScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "scoop", "apps", s.Name);
+            if (Directory.Exists(globalScoop)) return globalScoop;
+        }
+
+        // 4. Chocolatey
+        if (s.InstallationKind == InstallationKind.Chocolatey || s.Source == "Chocolatey")
+        {
+            var choco = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "chocolatey", "lib", s.Name);
+            if (Directory.Exists(choco)) return choco;
+        }
+
+        // 5. Répertoires d'applications standards (Program Files & Local AppData)
+        var roots = new[]
+        {
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs")
+        };
+
+        foreach (var r in roots)
+        {
+            if (string.IsNullOrWhiteSpace(r) || !Directory.Exists(r)) continue;
+
+            if (!string.IsNullOrWhiteSpace(s.Publisher) && !s.Publisher.StartsWith("Microsoft", StringComparison.OrdinalIgnoreCase))
+            {
+                var pubPath = Path.Combine(r, s.Publisher, s.Name);
+                if (Directory.Exists(pubPath)) return pubPath;
+            }
+
+            var appPath = Path.Combine(r, s.Name);
+            if (Directory.Exists(appPath)) return appPath;
+        }
+
+        return null;
+    }
+
+    public static bool IsGenericRoot(string path)
+    {
+        try
+        {
+            var p = Path.GetFullPath(path).TrimEnd('\\');
+            return p.Length <= 3 ||
+                   p.Equals(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), StringComparison.OrdinalIgnoreCase) ||
+                   p.Equals(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), StringComparison.OrdinalIgnoreCase) ||
+                   p.Equals(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase) ||
+                   p.Equals(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32"), StringComparison.OrdinalIgnoreCase);
+        }
+        catch { return true; }
+    }
+
+    private static string CleanPath(string raw)
+    {
+        var p = raw.Trim().Trim('"');
+        var commaIdx = p.IndexOf(',');
+        if (commaIdx > 0) p = p[..commaIdx].Trim().Trim('"');
+        return p;
+    }
+
+    private static string? ExtractExeFromCommand(string raw)
+    {
+        var s = CleanPath(raw);
+        var exeIdx = s.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+        if (exeIdx > 0)
+        {
+            return s[..(exeIdx + 4)].Trim('"');
+        }
+        return null;
     }
 }
