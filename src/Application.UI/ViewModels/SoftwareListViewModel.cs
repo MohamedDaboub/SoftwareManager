@@ -263,6 +263,17 @@ public partial class SoftwareListViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private void AskAiAssistant()
+    {
+        if (SelectedSoftware != null)
+        {
+            RequestAiConsultation?.Invoke(SelectedSoftware);
+        }
+    }
+
+    public event Action<InstalledSoftware>? RequestAiConsultation;
+
+    [RelayCommand]
     private void OpenLocation()
     {
         if (SelectedSoftware == null || string.IsNullOrWhiteSpace(SelectedSoftware.InstallLocation)) return;

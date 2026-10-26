@@ -12,7 +12,7 @@
         <Grid Margin="16" MaxWidth="900" HorizontalAlignment="Left">
             <StackPanel>
                 <!-- En-tête -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,16">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="⚙️ Paramètres &amp; Sécurité Système" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
                         <TextBlock Text="Configuration de l'application, informations système et garanties de sécurité." 
@@ -21,7 +21,7 @@
                 </Border>
 
                 <!-- Préférences -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="PRÉFÉRENCES" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,14" />
 
@@ -50,8 +50,68 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Configuration de l'Assistant IA -->
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="ASSISTANT IA &amp; CONSEILLER LOGICIEL" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="320" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Mode de fonctionnement IA :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="Hors-ligne ou API externe" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding AiProviders}" SelectedItem="{Binding AiProvider}" Height="34" VerticalContentAlignment="Center" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Clé d'API (Optionnel) :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="Pour Google Gemini ou OpenAI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Text="{Binding AiApiKey, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="URL Endpoint / Ollama :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="Ex: http://localhost:11434/v1" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Text="{Binding AiEndpointUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220" />
+                                <ColumnDefinition Width="260" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="Nom du Modèle :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="Ex: gemini-1.5-flash, llama3" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Text="{Binding AiModelName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
+                        </Grid>
+
+                        <TextBlock Text="ℹ️ En mode 'Offline' (par défaut), l'Agent IA utilise une base de connaissances heuristique intégrée ultra-rapide et 100% hors-ligne, sans envoyer aucune donnée sur Internet."
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+                        <Button Content="💾 Enregistrer la configuration IA" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" />
+                    </StackPanel>
+                </Border>
+
                 <!-- Garanties de sécurité -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,0,16">
                     <StackPanel>
                         <TextBlock Text="SÉCURITÉ ET RESPECT DE LA VIE PRIVÉE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,12" />
 
@@ -94,7 +154,7 @@
                 </Border>
 
                 <!-- Informations système -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18">
                     <StackPanel>
                         <TextBlock Text="ENVIRONNEMENT SYSTÈME" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,12" />
 

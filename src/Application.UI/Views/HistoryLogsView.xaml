@@ -22,7 +22,7 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -41,7 +41,7 @@
         <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
             <!-- Journal des désinstallations -->
             <TabItem Header="Désinstallations" FontSize="13">
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
                     <DataGrid ItemsSource="{Binding UninstallLogs}"
                               Style="{StaticResource ModernDataGrid}">
                         <DataGrid.Columns>
@@ -68,7 +68,7 @@
 
             <!-- Historique des analyses -->
             <TabItem Header="Analyses effectuées" FontSize="13">
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
                     <DataGrid ItemsSource="{Binding ScanHistory}"
                               Style="{StaticResource ModernDataGrid}">
                         <DataGrid.Columns>

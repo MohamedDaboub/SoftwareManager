@@ -20,7 +20,11 @@ public sealed class NullToVisibilityConverter : IValueConverter
             _ => false
         };
 
-        if (Invert) isNullOrEmpty = !isNullOrEmpty;
+        bool invert = Invert || (parameter is string p && p.Equals("invert", StringComparison.OrdinalIgnoreCase));
+        if (invert)
+        {
+            isNullOrEmpty = !isNullOrEmpty;
+        }
 
         return isNullOrEmpty ? Visibility.Collapsed : Visibility.Visible;
     }

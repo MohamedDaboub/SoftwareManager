@@ -30,4 +30,10 @@ public sealed class AppSettings
     public bool CheckUpdatesOnStartup { get; set; } = true;
     public bool ConfirmSensitiveActions { get; set; } = true;
     public string DefaultExportDirectory { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+
+    // Configuration Assistant IA
+    public string AiProvider { get; set; } = "Offline";
+    public string AiApiKey { get; set; } = "";
+    public string AiEndpointUrl { get; set; } = "";
+    public string AiModelName { get; set; } = "";
 }

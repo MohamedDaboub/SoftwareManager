@@ -1,0 +1,282 @@
+<UserControl x:Class="Application.UI.Views.AiAssistantView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:AiAssistantViewModel}"
+             Background="{StaticResource BgDarkBrush}"
+             Foreground="{StaticResource TextPrimaryBrush}">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:SoftwareToIconConverter x:Key="SoftwareToIconConverter" />
+    </UserControl.Resources>
+
+    <Grid Margin="20,16">
+        <Grid.RowDefinitions>
+            <!-- 0. Barre supérieure : Sélecteur et En-tête -->
+            <RowDefinition Height="Auto" />
+            <!-- 1. Contenu principal (Fiches d'analyse à gauche + Chat interactif à droite) -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 0. En-tête & Sélecteur d'application -->
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="380" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Titre section -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,20,0">
+                    <TextBlock Text="🤖" FontSize="26" VerticalAlignment="Center" Margin="0,0,10,0" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Agent IA — Analyseur &amp; Conseiller Logiciel" FontSize="16" FontWeight="Bold" Foreground="White" />
+                        <TextBlock Text="Comprenez le rôle de chaque application et posez vos questions en direct." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Sélecteur de logiciel -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Logiciel :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13" />
+                    <ComboBox ItemsSource="{Binding SoftwareList}"
+                              SelectedItem="{Binding SelectedSoftware}"
+                              Width="300" Height="34"
+                              VerticalContentAlignment="Center">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Border Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
+                                        <Image Source="{Binding Converter={StaticResource SoftwareToIconConverter}}" RenderOptions.BitmapScalingMode="HighQuality" />
+                                    </Border>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="240" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+
+                <!-- Badge sécurité -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0"
+                            Visibility="{Binding CurrentAnalysis, Converter={StaticResource NullToVis}}">
+                    <Border Background="#1C2E3D" CornerRadius="5" Padding="10,4" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding CurrentAnalysis.Category}" FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold" />
+                    </Border>
+                    <Border Background="#1A2820" CornerRadius="5" Padding="10,4">
+                        <TextBlock Text="{Binding CurrentAnalysis.SafetyBadgeText}" FontSize="12" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" />
+                    </Border>
+                </StackPanel>
+
+                <!-- État d'analyse -->
+                <TextBlock Grid.Column="3" Text="{Binding StatusText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+            </Grid>
+        </Border>
+
+        <!-- 1. Contenu principal -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <!-- Volet gauche : Fiche d'analyse détaillée -->
+                <ColumnDefinition Width="460" />
+                <!-- Volet droit : Discussion interactive avec l'Agent IA -->
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- VOLET GAUCHE : Cartes d'analyse IA -->
+            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,12,0">
+                <StackPanel>
+                    <!-- Carte 1 : Résumé & Utilité -->
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="💡" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="À QUOI SERT CETTE APPLICATION ?" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentAnalysis.Summary, TargetNullValue='Sélectionnez un logiciel pour afficher son résumé.'}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="20" />
+
+                            <Separator Background="{StaticResource BorderBrush}" Margin="0,12,0,10" />
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Public cible : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" Text="{Binding CurrentAnalysis.TargetAudience}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Carte 2 : Sécurité de Désinstallation -->
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="🛡️" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="SÉCURITÉ DE DÉSINSTALLATION" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
+                            
+                            <Border Background="#161B26" CornerRadius="5" Padding="10,6" Margin="0,0,0,10">
+                                <TextBlock Text="{Binding CurrentAnalysis.SafetyBadgeText}" FontSize="13" FontWeight="Bold" Foreground="White" />
+                            </Border>
+
+                            <TextBlock Text="{Binding CurrentAnalysis.UninstallAdvice}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="19" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Carte 3 : Impact Système & Démarrage -->
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="⚡" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="IMPACT SYSTÈME &amp; PERFORMANCES" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentAnalysis.SystemImpact}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="19" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Carte 4 : Optimisation Espace Disque & Alternatives -->
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <TextBlock Text="🧹" FontSize="16" Margin="0,0,8,0" />
+                                <TextBlock Text="CONSEILS D'OPTIMISATION &amp; CACHES" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentAnalysis.DiskOptimizationTips}" 
+                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,10" />
+
+                            <TextBlock Text="ALTERNATIVES RECOMMANDÉES :" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,6,0,4" />
+                            <TextBlock Text="{Binding CurrentAnalysis.Alternatives, TargetNullValue='Aucune alternative spécifique.'}" 
+                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- VOLET DROIT : Chat Interactif avec l'Agent IA -->
+            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <!-- En-tête chat + Bouton effacer -->
+                        <RowDefinition Height="Auto" />
+                        <!-- Liste des messages -->
+                        <RowDefinition Height="*" />
+                        <!-- Suggestions de questions rapides -->
+                        <RowDefinition Height="Auto" />
+                        <!-- Champ de saisie utilisateur -->
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- En-tête chat -->
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal">
+                            <TextBlock Text="💬" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <TextBlock Text="Discussion interactive avec l'Agent IA" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Button Grid.Column="1" Content="🔄 Réinitialiser" 
+                                Command="{Binding ClearChatCommand}" 
+                                Style="{StaticResource SecondaryButton}" 
+                                FontSize="11" Padding="8,4" />
+                    </Grid>
+
+                    <Separator Grid.Row="0" VerticalAlignment="Bottom" Background="{StaticResource BorderBrush}" />
+
+                    <!-- Liste des messages du chat -->
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10,0,10">
+                        <ItemsControl ItemsSource="{Binding ChatMessages}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,6">
+                                        <!-- Message Utilisateur (aligné à droite) -->
+                                        <Border HorizontalAlignment="Right" Background="#1D4ED8" CornerRadius="5" Padding="14,10" MaxWidth="520"
+                                                Visibility="{Binding IsAssistant, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                            <StackPanel>
+                                                <TextBlock Text="Vous" FontSize="11" Foreground="#93C5FD" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                                <TextBlock Text="{Binding Message}" Foreground="White" FontSize="13" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <!-- Message Assistant IA (aligné à gauche) -->
+                                        <Border HorizontalAlignment="Left" Background="#181D28" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" MaxWidth="580"
+                                                Visibility="{Binding IsAssistant, Converter={StaticResource BoolToVis}}">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                                    <TextBlock Text="🤖" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Agent IA" FontSize="11" Foreground="#38BDF8" FontWeight="Bold" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding Timestamp, StringFormat=' — {0:HH:mm}'}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Message}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="20" />
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <!-- Suggestions de questions rapides -->
+                    <StackPanel Grid.Row="2" Margin="0,4,0,10">
+                        <TextBlock Text="SUGGESTIONS DE QUESTIONS :" Foreground="{StaticResource TextMutedBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
+                        <WrapPanel>
+                            <ItemsControl ItemsSource="{Binding SuggestedPrompts}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding}" 
+                                                Command="{Binding DataContext.AskSuggestedPromptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                Style="{StaticResource SecondaryButton}" 
+                                                FontSize="11" Padding="8,4" Margin="0,0,6,6" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Barre de saisie de question -->
+                    <Grid Grid.Row="3">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0" 
+                                 Text="{Binding CurrentQuestion, UpdateSourceTrigger=PropertyChanged}" 
+                                 Style="{StaticResource ModernTextBox}"
+                                 Height="38"
+                                 Padding="12,8"
+                                 Margin="0,0,8,0">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SendQuestionCommand}" />
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <Button Grid.Column="1" 
+                                Content="Envoyer ➔" 
+                                Command="{Binding SendQuestionCommand}" 
+                                Style="{StaticResource PrimaryButton}" 
+                                Height="38" Padding="18,8" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

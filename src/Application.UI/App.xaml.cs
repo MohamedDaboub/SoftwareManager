@@ -3,6 +3,7 @@ using Application.Analysis.Cleanup;
 using Application.Analysis.Residuals;
 using Application.Analysis.Size;
 using Application.Core;
+using Application.Core.Services;
 using Application.Scanner;
 using Application.Security;
 using Application.Storage;
@@ -104,13 +105,21 @@ public partial class App : System.Windows.Application
         services.AddSingleton(sp => new DevToolsViewModel(
             sp.GetRequiredService<IDialogService>(),
             sp.GetRequiredService<Application.Analysis.Caches.DevCacheCleaner>()));
-        services.AddSingleton(sp => new ResidualsViewModel(
+        // Assistant IA
+        services.AddSingleton<IAiSoftwareAssistant, Application.Core.Services.AiSoftwareAssistant>();
+        services.AddSingleton<AiAssistantViewModel>(sp => new AiAssistantViewModel(
+            sp.GetRequiredService<IAiSoftwareAssistant>(),
+            sp.GetRequiredService<IDialogService>(),
+            sp.GetRequiredService<UninstallExecutor>()));
+
+        services.AddSingleton<ResidualsViewModel>(sp => new ResidualsViewModel(
             sp.GetRequiredService<ResidualAnalyzer>(),
             sp.GetRequiredService<IDialogService>()));
-        services.AddSingleton(sp => new HistoryViewModel(sp.GetRequiredService<ISoftwareStorage>()));
-        services.AddSingleton(sp => new SettingsViewModel(
+        services.AddSingleton<HistoryViewModel>(sp => new HistoryViewModel(sp.GetRequiredService<ISoftwareStorage>()));
+        services.AddSingleton<SettingsViewModel>(sp => new SettingsViewModel(
             sp.GetRequiredService<ISoftwareStorage>(),
-            sp.GetRequiredService<IDialogService>()));
+            sp.GetRequiredService<IDialogService>(),
+            sp.GetRequiredService<IAiSoftwareAssistant>()));
 
         services.AddSingleton<MainViewModel>();
 

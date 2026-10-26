@@ -25,7 +25,7 @@
         </Grid.RowDefinitions>
 
         <!-- Bandeau de sécurité -->
-        <Border Grid.Row="0" Background="#1D202A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="#1D202A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -41,7 +41,7 @@
         </Border>
 
         <!-- Barre d'actions -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14">
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -50,14 +50,14 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#13161F" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
+                    <Border Background="#13161F" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Résidus détectés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding Residuals.Count}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#13161F" CornerRadius="6" Padding="12,6">
+                    <Border Background="#13161F" CornerRadius="5" Padding="12,6">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Espace sélectionné : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding TotalFreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
@@ -74,7 +74,7 @@
         </Border>
 
         <!-- Tableau des résidus -->
-        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
             <Grid>
                 <!-- Si aucun résidu -->
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
@@ -107,7 +107,7 @@
                         <DataGridTemplateColumn Header="Type" Width="1.2*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Background="#262E3D" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                    <Border Background="#262E3D" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
                                         <TextBlock Text="{Binding Type}" FontSize="11" Foreground="#60A5FA" FontWeight="SemiBold" />
                                     </Border>
                                 </DataTemplate>

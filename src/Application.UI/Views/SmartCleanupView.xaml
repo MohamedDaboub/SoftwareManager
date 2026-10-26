@@ -27,7 +27,7 @@
         </Grid.RowDefinitions>
 
         <!-- Bandeau d'information -->
-        <Border Grid.Row="0" Background="#182338" BorderBrush="#26416D" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="#182338" BorderBrush="#26416D" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -43,7 +43,7 @@
         </Border>
 
         <!-- Barre de synthèse et contrôles d'action -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,14">
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <!-- Statistiques de sélection -->
@@ -56,14 +56,14 @@
 
                 <!-- Résumé de la sélection -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#13161F" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
+                    <Border Background="#13161F" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Sélectionnés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding SelectedCount}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#13161F" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
+                    <Border Background="#13161F" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Espace libérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding FreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
@@ -91,7 +91,7 @@
         </Border>
 
         <!-- Liste des recommandations et explications détaillées -->
-        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
             <DataGrid ItemsSource="{Binding FilteredRecommendations}"
                       SelectedItem="{Binding SelectedItem}"
                       Style="{StaticResource ModernDataGrid}">
@@ -111,7 +111,7 @@
                     <DataGridTemplateColumn Header="Recommandation" Width="1.5*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Border Background="{Binding Category, Converter={StaticResource CategoryBrushConverter}}" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                <Border Background="{Binding Category, Converter={StaticResource CategoryBrushConverter}}" CornerRadius="5" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Category, Converter={StaticResource CategoryBadgeConverter}}" FontSize="11" Foreground="White" FontWeight="Bold" />
                                 </Border>
                             </DataTemplate>

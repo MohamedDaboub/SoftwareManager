@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Application.Core.Services;
 using Application.Storage;
 using Application.UI.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +11,7 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly ISoftwareStorage _storage;
     private readonly IDialogService _dialogService;
+    private readonly IAiSoftwareAssistant _aiAssistant;
 
     [ObservableProperty]
     private bool _autoCalculateSize;
@@ -23,15 +25,40 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _defaultExportDir = "";
 
+    // Assistant IA
+    [ObservableProperty]
+    private string _aiProvider = "Offline";
+
+    [ObservableProperty]
+    private string _aiApiKey = "";
+
+    [ObservableProperty]
+    private string _aiEndpointUrl = "";
+
+    [ObservableProperty]
+    private string _aiModelName = "";
+
+    public IReadOnlyList<string> AiProviders { get; } = new[]
+    {
+        "Offline",
+        "Gemini",
+        "OpenAI",
+        "Ollama"
+    };
+
     public string OsVersion => Environment.OSVersion.ToString();
     public string DotNetVersion => RuntimeInformation.FrameworkDescription;
     public string Architecture => RuntimeInformation.OSArchitecture.ToString();
     public string MachineName => Environment.MachineName;
 
-    public SettingsViewModel(ISoftwareStorage storage, IDialogService dialogService)
+    public SettingsViewModel(
+        ISoftwareStorage storage,
+        IDialogService dialogService,
+        IAiSoftwareAssistant aiAssistant)
     {
         _storage = storage;
         _dialogService = dialogService;
+        _aiAssistant = aiAssistant;
     }
 
     public async Task LoadSettingsAsync()
@@ -41,6 +68,19 @@ public partial class SettingsViewModel : ObservableObject
         ConfirmSensitiveActions = settings.ConfirmSensitiveActions;
         CheckUpdatesOnStartup = settings.CheckUpdatesOnStartup;
         DefaultExportDir = settings.DefaultExportDirectory;
+
+        AiProvider = string.IsNullOrWhiteSpace(settings.AiProvider) ? "Offline" : settings.AiProvider;
+        AiApiKey = settings.AiApiKey;
+        AiEndpointUrl = settings.AiEndpointUrl;
+        AiModelName = settings.AiModelName;
+
+        _aiAssistant.UpdateSettings(new AiSettings
+        {
+            Provider = AiProvider,
+            ApiKey = AiApiKey,
+            EndpointUrl = AiEndpointUrl,
+            ModelName = AiModelName
+        });
     }
 
     [RelayCommand]
@@ -51,9 +91,23 @@ public partial class SettingsViewModel : ObservableObject
             AutoCalculateSizeOnSelection = AutoCalculateSize,
             ConfirmSensitiveActions = ConfirmSensitiveActions,
             CheckUpdatesOnStartup = CheckUpdatesOnStartup,
-            DefaultExportDirectory = DefaultExportDir
+            DefaultExportDirectory = DefaultExportDir,
+            AiProvider = AiProvider,
+            AiApiKey = AiApiKey,
+            AiEndpointUrl = AiEndpointUrl,
+            AiModelName = AiModelName
         };
+
         await _storage.SaveSettingsAsync(settings);
+
+        _aiAssistant.UpdateSettings(new AiSettings
+        {
+            Provider = AiProvider,
+            ApiKey = AiApiKey,
+            EndpointUrl = AiEndpointUrl,
+            ModelName = AiModelName
+        });
+
         _dialogService.ShowMessage("Paramètres enregistrés", "Vos préférences ont été sauvegardées avec succès.");
     }
 }

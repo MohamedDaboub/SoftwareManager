@@ -17,6 +17,7 @@ public enum MainNavigationTab
     DevTools,
     Residuals,
     History,
+    AiAssistant,
     Settings
 }
 
@@ -64,6 +65,7 @@ public partial class MainViewModel : ObservableObject
     public DevToolsViewModel DevToolsVm { get; }
     public ResidualsViewModel ResidualsVm { get; }
     public HistoryViewModel HistoryVm { get; }
+    public AiAssistantViewModel AiAssistantVm { get; }
     public SettingsViewModel SettingsVm { get; }
 
     public MainViewModel(
@@ -75,6 +77,7 @@ public partial class MainViewModel : ObservableObject
         DevToolsViewModel devToolsVm,
         ResidualsViewModel residualsVm,
         HistoryViewModel historyVm,
+        AiAssistantViewModel aiAssistantVm,
         SettingsViewModel settingsVm)
     {
         _scanner = scanner;
@@ -86,7 +89,15 @@ public partial class MainViewModel : ObservableObject
         DevToolsVm = devToolsVm;
         ResidualsVm = residualsVm;
         HistoryVm = historyVm;
+        AiAssistantVm = aiAssistantVm;
         SettingsVm = settingsVm;
+
+        // Lorsque l'utilisateur clique sur "Demander à l'Agent IA" dans la liste
+        SoftwareListVm.RequestAiConsultation += software =>
+        {
+            CurrentTab = MainNavigationTab.AiAssistant;
+            _ = AiAssistantVm.SelectSoftware(software);
+        };
     }
 
     [RelayCommand]
@@ -140,6 +151,7 @@ public partial class MainViewModel : ObservableObject
             SoftwareListVm.LoadSoftware(enriched);
             SmartCleanupVm.LoadFromSoftware(enriched);
             DevToolsVm.LoadFromSoftware(enriched);
+            AiAssistantVm.LoadSoftware(enriched);
 
             // Calculer les statistiques globales
             UpdateGlobalStats(enriched);

@@ -44,7 +44,7 @@
                 <!-- Titre de l'application & Logo moderne -->
                 <Border Grid.Row="0" Padding="16,18" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="42" Height="42" CornerRadius="10" Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1.5" Margin="0,0,12,0" ClipToBounds="True">
+                        <Border Width="42" Height="42" CornerRadius="5" Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1.5" Margin="0,0,12,0" ClipToBounds="True">
                             <Image Source="/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
@@ -90,6 +90,13 @@
                                  GroupName="NavTabs"
                                  Command="{Binding NavigateCommand}" 
                                  CommandParameter="History"
+                                 Style="{StaticResource NavRadioButtonStyle}" />
+
+                    <!-- Assistant IA -->
+                    <RadioButton Content="🤖  Assistant IA" 
+                                 GroupName="NavTabs"
+                                 Command="{Binding NavigateCommand}" 
+                                 CommandParameter="AiAssistant"
                                  Style="{StaticResource NavRadioButtonStyle}" />
 
                     <!-- Paramètres -->
@@ -210,6 +217,9 @@
 
                 <views:HistoryLogsView DataContext="{Binding HistoryVm}" 
                                        Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=History}" />
+
+                <views:AiAssistantView DataContext="{Binding AiAssistantVm}" 
+                                       Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=AiAssistant}" />
 
                 <views:SettingsView DataContext="{Binding SettingsVm}" 
                                     Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=Settings}" />

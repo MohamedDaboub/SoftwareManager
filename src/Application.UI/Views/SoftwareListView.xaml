@@ -25,7 +25,7 @@
         </Grid.RowDefinitions>
 
         <!-- Barre d'outils et filtres -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <!-- Barre de recherche -->
@@ -77,7 +77,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Table des logiciels -->
-            <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,0,12,0" ClipToBounds="True">
+            <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Margin="0,0,12,0" ClipToBounds="True">
                 <DataGrid ItemsSource="{Binding FilteredSoftware}"
                           SelectedItem="{Binding SelectedSoftware}"
                           Style="{StaticResource ModernDataGrid}">
@@ -108,7 +108,7 @@
                         <DataGridTemplateColumn Header="Type" Width="1.1*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Background="#252A38" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                    <Border Background="#252A38" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
                                         <TextBlock Text="{Binding InstallationKind}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                     </Border>
                                 </DataTemplate>
@@ -142,7 +142,7 @@
                         <DataGridTemplateColumn Header="Mise à jour" Width="1*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Background="#1C3829" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left"
+                                    <Border Background="#1C3829" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left"
                                             Visibility="{Binding HasUpdate, Converter={StaticResource NullToVis}}">
                                         <TextBlock Text="{Binding AvailableVersion, StringFormat='v{0}'}" FontSize="11" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" />
                                     </Border>
@@ -154,7 +154,7 @@
             </Border>
 
             <!-- Panneau latéral de détails de l'application sélectionnée -->
-            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
                 <Grid>
                     <!-- Message si aucune sélection -->
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
@@ -176,7 +176,7 @@
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
-                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8" Background="#181D26" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="5" Background="#181D26" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
                                     <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" 
                                            Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
@@ -189,13 +189,13 @@
 
                             <!-- Badges -->
                             <WrapPanel Margin="0,0,0,14">
-                                <Border Background="#252A38" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
+                                <Border Background="#252A38" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
                                     <TextBlock Text="{Binding SelectedSoftware.Architecture}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                 </Border>
-                                <Border Background="#2A2438" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
+                                <Border Background="#2A2438" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
                                     <TextBlock Text="{Binding SelectedSoftware.InstallationKind}" FontSize="11" Foreground="#C084FC" FontWeight="SemiBold" />
                                 </Border>
-                                <Border Background="#1C2E3D" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
+                                <Border Background="#1C2E3D" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
                                     <TextBlock Text="{Binding SelectedSoftware.Confidence, Converter={StaticResource ConfidenceConverter}}" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold" />
                                 </Border>
                             </WrapPanel>
@@ -255,6 +255,13 @@
                                     Command="{Binding UpdateSelectedSoftwareCommand}" 
                                     Style="{StaticResource PrimaryButton}" 
                                     Visibility="{Binding SelectedSoftware.HasUpdate, Converter={StaticResource NullToVis}}"
+                                    Margin="0,0,0,8" />
+
+                            <!-- Bouton Conseil Agent IA -->
+                            <Button Content="🤖 Demander à l'Agent IA (À quoi sert cette app ?)" 
+                                    Command="{Binding AskAiAssistantCommand}" 
+                                    Style="{StaticResource PrimaryButton}" 
+                                    Background="#1D4ED8"
                                     Margin="0,0,0,8" />
 
                             <!-- Boutons d'action sur le logiciel sélectionné -->
