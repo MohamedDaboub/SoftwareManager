@@ -13,6 +13,7 @@
         <converters:FileSizeConverter x:Key="FileSizeConverter" />
         <converters:ConfidenceToBadgeConverter x:Key="ConfidenceConverter" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:SoftwareToIconConverter x:Key="SoftwareToIconConverter" />
     </UserControl.Resources>
 
     <Grid Margin="16">
@@ -72,7 +73,7 @@
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="340" />
+                <ColumnDefinition Width="360" />
             </Grid.ColumnDefinitions>
 
             <!-- Table des logiciels -->
@@ -81,13 +82,17 @@
                           SelectedItem="{Binding SelectedSoftware}"
                           Style="{StaticResource ModernDataGrid}">
                     <DataGrid.Columns>
-                        <!-- Nom -->
-                        <DataGridTemplateColumn Header="Nom du logiciel" Width="2*">
+                        <!-- Nom & Icône réelle -->
+                        <DataGridTemplateColumn Header="Nom du logiciel" Width="2.2*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="📦" Margin="0,0,8,0" FontSize="14" />
-                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <!-- Icône extraite ou fallback -->
+                                        <Border Width="22" Height="22" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <Image Source="{Binding Converter={StaticResource SoftwareToIconConverter}}" 
+                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -164,9 +169,23 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   Visibility="{Binding SelectedSoftware, Converter={StaticResource NullToVis}}">
                         <StackPanel>
-                            <!-- Titre et éditeur -->
-                            <TextBlock Text="{Binding SelectedSoftware.Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="17" FontWeight="Bold" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding SelectedSoftware.Publisher, TargetNullValue='Éditeur inconnu'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,2,0,10" />
+                            <!-- Entête avec Icône grand format -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="8" Background="#181D26" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                    <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" 
+                                           Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedSoftware.Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding SelectedSoftware.Publisher, TargetNullValue='Éditeur inconnu'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </Grid>
 
                             <!-- Badges -->
                             <WrapPanel Margin="0,0,0,14">
@@ -229,7 +248,14 @@
                             <TextBlock Text="{Binding SelectedSoftware.Source}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,8" />
 
                             <TextBlock Text="Commande de désinstallation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Text="{Binding SelectedSoftware.UninstallString, TargetNullValue='Désinstallation automatique indisponible'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,16" FontFamily="Consolas" />
+                            <TextBlock Text="{Binding SelectedSoftware.UninstallString, TargetNullValue='Désinstallation automatique indisponible'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,14" FontFamily="Consolas" />
+
+                            <!-- Bouton Mise à jour si disponible -->
+                            <Button Content="⚡ Mettre à jour (1-Clic via Winget)" 
+                                    Command="{Binding UpdateSelectedSoftwareCommand}" 
+                                    Style="{StaticResource PrimaryButton}" 
+                                    Visibility="{Binding SelectedSoftware.HasUpdate, Converter={StaticResource NullToVis}}"
+                                    Margin="0,0,0,8" />
 
                             <!-- Boutons d'action sur le logiciel sélectionné -->
                             <Button Content="🔍 Calculer la taille réelle" 
@@ -239,6 +265,11 @@
 
                             <Button Content="📂 Ouvrir l'emplacement" 
                                     Command="{Binding OpenLocationCommand}" 
+                                    Style="{StaticResource SecondaryButton}" 
+                                    Margin="0,0,0,8" />
+
+                            <Button Content="🛡️ Créer un point de restauration" 
+                                    Command="{Binding CreateSystemRestorePointCommand}" 
                                     Style="{StaticResource SecondaryButton}" 
                                     Margin="0,0,0,8" />
 

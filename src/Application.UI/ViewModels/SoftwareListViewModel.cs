@@ -310,5 +310,81 @@ public partial class SoftwareListViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private async Task UpdateSelectedSoftwareAsync()
+    {
+        if (SelectedSoftware == null) return;
+        var pkgId = SelectedSoftware.PackageId ?? SelectedSoftware.Name;
+
+        if (!_dialogService.ShowConfirmation(
+            "Mise à jour 1-clic",
+            $"Voulez-vous mettre à jour « {SelectedSoftware.Name} » vers la version {SelectedSoftware.AvailableVersion ?? "la plus récente"} via Winget ?"))
+        {
+            return;
+        }
+
+        IsCalculatingSize = true;
+        CalculationStatus = $"Mise à jour de {SelectedSoftware.Name}…";
+
+        try
+        {
+            var psi = new ProcessStartInfo
+            {
+                FileName = "winget.exe",
+                Arguments = $"upgrade --id \"{pkgId}\" --accept-source-agreements --accept-package-agreements",
+                UseShellExecute = true
+            };
+
+            using var p = Process.Start(psi);
+            if (p != null)
+            {
+                await p.WaitForExitAsync();
+                if (p.ExitCode == 0)
+                {
+                    _dialogService.ShowMessage("Mise à jour réussie", $"« {SelectedSoftware.Name} » a été mis à jour.");
+                    await _refreshParentCallback();
+                }
+                else
+                {
+                    _dialogService.ShowMessage("Résultat de mise à jour", $"Code de sortie : {p.ExitCode}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur de mise à jour", ex.Message, isError: true);
+        }
+        finally
+        {
+            IsCalculatingSize = false;
+            CalculationStatus = "";
+        }
+    }
+
+    [RelayCommand]
+    private async Task CreateSystemRestorePointAsync()
+    {
+        if (SelectedSoftware == null) return;
+
+        IsCalculatingSize = true;
+        CalculationStatus = "Création du point de restauration système Windows…";
+
+        try
+        {
+            var res = await Application.Security.SystemRestoreService.CreateRestorePointAsync(
+                $"SoftwareManager avant désinstallation de {SelectedSoftware.Name}");
+
+            _dialogService.ShowMessage(
+                res.Success ? "Point de restauration créé" : "Information Restauration",
+                res.Message,
+                isError: !res.Success);
+        }
+        finally
+        {
+            IsCalculatingSize = false;
+            CalculationStatus = "";
+        }
+    }
+
     private static string FormatSize(long bytes) => UninstallPlanner.FormatSize(bytes);
 }

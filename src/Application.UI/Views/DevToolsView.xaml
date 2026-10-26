@@ -26,7 +26,7 @@
         <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
             <StackPanel>
                 <TextBlock Text="🛠️ Environnements et Outils de Développement" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
-                <TextBlock Text="Détection approfondie des SDKs, compilateurs, runtimes et suites de développement installés sur votre poste." 
+                <TextBlock Text="Détection approfondie des SDKs, compilateurs, runtimes, caches volumineux et applications configurées au démarrage." 
                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
             </StackPanel>
         </Border>
@@ -103,6 +103,87 @@
                         </DataGrid>
                     </Border>
                 </TabItem>
+
+                <!-- 5. Caches de Développement volumineux -->
+                <TabItem Header="Caches de Dev (Espace)" FontSize="13">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Background="#161B26" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Espace total des caches récupérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                        <TextBlock Text="{Binding TotalCacheSizeFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="🔄 Actualiser" Command="{Binding ScanDevCachesCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
+                                        <Button Content="🧹 Vider tous les caches" Command="{Binding CleanAllCachesCommand}" Style="{StaticResource DangerButton}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding DevCaches}"
+                                      SelectedItem="{Binding SelectedCache}"
+                                      Style="{StaticResource ModernDataGrid}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Cache" Binding="{Binding Name}" Width="1.8*" />
+                                    <DataGridTextColumn Header="Environnement" Binding="{Binding ToolName}" Width="1.2*" />
+                                    <DataGridTemplateColumn Header="Taille" Width="1*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" 
+                                                           Foreground="{StaticResource WarningBrush}" 
+                                                           FontWeight="SemiBold"
+                                                           VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Emplacement" Binding="{Binding Path}" Width="2.5*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </TabItem>
+
+                <!-- 6. Programmes au Démarrage Windows -->
+                <TabItem Header="Démarrage Windows" FontSize="13">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="14">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Background="#161B26" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Applications configurées dans le registre Windows Run (Démarrage automatique) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="🔄 Actualiser" Command="{Binding ScanStartupProgramsCommand}" Style="{StaticResource SecondaryButton}" />
+                                </Grid>
+                            </Border>
+
+                            <DataGrid Grid.Row="1" ItemsSource="{Binding StartupPrograms}"
+                                      Style="{StaticResource ModernDataGrid}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Application" Binding="{Binding Name}" Width="1.8*" />
+                                    <DataGridTextColumn Header="Portée" Binding="{Binding Location}" Width="1.2*" />
+                                    <DataGridTextColumn Header="Ligne de commande exécutée" Binding="{Binding Command}" Width="3.5*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+                    </Border>
+                </TabItem>
             </TabControl>
 
             <!-- Volet droit : Inspecteur et console d'exécution -->
@@ -112,8 +193,8 @@
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                                 Visibility="{Binding SelectedDevTool, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
                         <TextBlock Text="⚡" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10" />
-                        <TextBlock Text="Sélectionnez un outil de dev" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock Text="Pour inspecter ses dépendances et vérifier son bon fonctionnement en direct." 
+                        <TextBlock Text="Inspecteur d'outils" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Text="Sélectionnez un composant dans les onglets pour inspecter ses dépendances ou tester sa commande en direct." 
                                    Foreground="{StaticResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
                     </StackPanel>
 

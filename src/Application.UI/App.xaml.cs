@@ -6,6 +6,7 @@ using Application.Core;
 using Application.Scanner;
 using Application.Security;
 using Application.Storage;
+using Application.UI.Converters;
 using Application.UI.Services;
 using Application.UI.ViewModels;
 using Application.UI.Views;
@@ -49,10 +50,14 @@ public partial class App : System.Windows.Application
         // Stockage
         services.AddSingleton<ISoftwareStorage, JsonFileSoftwareStorage>();
 
-        // Services UI & Confirmation
+        // Services UI, Confirmation & Extraction d'icônes
         services.AddSingleton<WpfDialogService>();
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<WpfDialogService>());
         services.AddSingleton<IConfirmationService>(sp => sp.GetRequiredService<WpfDialogService>());
+
+        var iconService = new IconExtractorService();
+        services.AddSingleton<IIconExtractorService>(iconService);
+        SoftwareToIconConverter.Initialize(iconService);
 
         // Process Runner & Désinstallation
         services.AddSingleton<IProcessRunner, WindowsProcessRunner>();
@@ -62,10 +67,11 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<IConfirmationService>(),
             sp.GetRequiredService<PathGuard>()));
 
-        // Analyse & Taille
+        // Analyse, Taille & Caches
         services.AddSingleton(sp => new DiskSizeCalculator(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new ResidualAnalyzer(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new CleanupAnalyzer());
+        services.AddSingleton(sp => new Application.Analysis.Caches.DevCacheCleaner(sp.GetRequiredService<PathGuard>()));
 
         // Scanner composite instancié explicitement pour éviter toute dépendance circulaire avec IEnumerable<ISoftwareScanner>
         services.AddSingleton<ISoftwareScanner>(sp => new CompositeSoftwareScanner(new ISoftwareScanner[]
@@ -95,7 +101,9 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<ISoftwareStorage>(),
             () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null)));
 
-        services.AddSingleton(sp => new DevToolsViewModel(sp.GetRequiredService<IDialogService>()));
+        services.AddSingleton(sp => new DevToolsViewModel(
+            sp.GetRequiredService<IDialogService>(),
+            sp.GetRequiredService<Application.Analysis.Caches.DevCacheCleaner>()));
         services.AddSingleton(sp => new ResidualsViewModel(
             sp.GetRequiredService<ResidualAnalyzer>(),
             sp.GetRequiredService<IDialogService>()));

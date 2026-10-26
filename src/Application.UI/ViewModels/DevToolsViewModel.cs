@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using Application.Analysis.Caches;
 using Application.Core.Models;
+using Application.Scanner;
 using Application.UI.Services;
 using Application.Uninstaller;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -19,6 +21,7 @@ public sealed record DevToolItemDetails
 public partial class DevToolsViewModel : ObservableObject
 {
     private readonly IDialogService _dialogService;
+    private readonly DevCacheCleaner _cacheCleaner;
 
     [ObservableProperty]
     private ObservableCollection<DevToolItemDetails> _dotNetSdks = new();
@@ -33,14 +36,30 @@ public partial class DevToolsViewModel : ObservableObject
     private ObservableCollection<DevToolItemDetails> _compilersAndCli = new();
 
     [ObservableProperty]
+    private ObservableCollection<DevCacheItem> _devCaches = new();
+
+    [ObservableProperty]
+    private ObservableCollection<StartupProgramItem> _startupPrograms = new();
+
+    [ObservableProperty]
     private DevToolItemDetails? _selectedDevTool;
+
+    [ObservableProperty]
+    private DevCacheItem? _selectedCache;
 
     [ObservableProperty]
     private string _cliTestOutput = "";
 
-    public DevToolsViewModel(IDialogService dialogService)
+    [ObservableProperty]
+    private string _totalCacheSizeFormatted = "0 o";
+
+    [ObservableProperty]
+    private bool _isScanningCaches;
+
+    public DevToolsViewModel(IDialogService dialogService, DevCacheCleaner? cacheCleaner = null)
     {
         _dialogService = dialogService;
+        _cacheCleaner = cacheCleaner ?? new DevCacheCleaner();
     }
 
     public void LoadFromSoftware(IEnumerable<InstalledSoftware> allSoftware)
@@ -77,6 +96,87 @@ public partial class DevToolsViewModel : ObservableObject
         DotNetRuntimes = new ObservableCollection<DevToolItemDetails>(runtimes.OrderByDescending(x => x.Software.DisplayVersion));
         VisualStudioInstances = new ObservableCollection<DevToolItemDetails>(vsList);
         CompilersAndCli = new ObservableCollection<DevToolItemDetails>(cliList.OrderBy(x => x.Software.Name));
+
+        // Lancer également le scan des caches et des programmes au démarrage
+        _ = ScanDevCachesAsync();
+        _ = ScanStartupProgramsAsync();
+    }
+
+    [RelayCommand]
+    public async Task ScanDevCachesAsync()
+    {
+        IsScanningCaches = true;
+        try
+        {
+            var res = await _cacheCleaner.ScanCachesAsync();
+            DevCaches = new ObservableCollection<DevCacheItem>(res.Items.OrderByDescending(x => x.SizeBytes ?? 0));
+            TotalCacheSizeFormatted = UninstallPlanner.FormatSize(res.TotalSizeBytes);
+        }
+        catch { }
+        finally
+        {
+            IsScanningCaches = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task CleanSelectedCacheAsync()
+    {
+        if (SelectedCache == null) return;
+
+        var sizeStr = SelectedCache.SizeBytes.HasValue ? UninstallPlanner.FormatSize(SelectedCache.SizeBytes.Value) : "taille inconnue";
+        if (!_dialogService.ShowConfirmation(
+            "Nettoyage du cache",
+            $"Voulez-vous vider le {SelectedCache.Name} ({sizeStr}) ?\nEmplacement : {SelectedCache.Path}\n\nLes paquets seront re-téléchargés automatiquement si vos projets en ont à nouveau besoin."))
+        {
+            return;
+        }
+
+        bool ok = await _cacheCleaner.CleanCacheAsync(SelectedCache);
+        if (ok)
+        {
+            _dialogService.ShowMessage("Nettoyage effectué", $"{SelectedCache.Name} a été purgé avec succès.");
+            await ScanDevCachesAsync();
+        }
+        else
+        {
+            _dialogService.ShowMessage("Erreur", "Impossible de vider entièrement ce cache (certains fichiers peuvent être verrouillés).", isError: true);
+        }
+    }
+
+    [RelayCommand]
+    public async Task CleanAllCachesAsync()
+    {
+        if (DevCaches.Count == 0) return;
+
+        if (!_dialogService.ShowConfirmation(
+            "Purge globale des caches de développement",
+            $"Attention : Vous êtes sur le point de vider tous les caches détectés ({TotalCacheSizeFormatted}).\n\nSouhaitez-vous continuer ?"))
+        {
+            return;
+        }
+
+        int success = 0;
+        foreach (var c in DevCaches)
+        {
+            if (await _cacheCleaner.CleanCacheAsync(c)) success++;
+        }
+
+        _dialogService.ShowMessage("Nettoyage terminé", $"{success} cache(s) purgé(s).");
+        await ScanDevCachesAsync();
+    }
+
+    [RelayCommand]
+    public Task ScanStartupProgramsAsync()
+    {
+        return Task.Run(() =>
+        {
+            var items = StartupSoftwareScanner.ScanStartupItems();
+            System.Windows.Application.Current?.Dispatcher.Invoke(() =>
+            {
+                StartupPrograms = new ObservableCollection<StartupProgramItem>(items);
+            });
+        });
     }
 
     private static DevToolItemDetails CreateDetails(InstalledSoftware s)
