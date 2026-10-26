@@ -42,9 +42,38 @@ public partial class SettingsViewModel : ObservableObject
     {
         "Offline",
         "Gemini",
+        "Claude",
         "OpenAI",
         "Ollama"
     };
+
+    partial void OnAiProviderChanged(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return;
+        switch (value)
+        {
+            case "Claude":
+                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "claude-3-5-sonnet-latest";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "https://api.anthropic.com/v1/messages";
+                break;
+            case "Gemini":
+                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "gemini-2.5-flash";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+                break;
+            case "OpenAI":
+                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "gpt-4o-mini";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "https://api.openai.com/v1/chat/completions";
+                break;
+            case "Ollama":
+                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "llama3.3";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "http://localhost:11434/v1/chat/completions";
+                break;
+            case "Offline":
+                AiEndpointUrl = "";
+                AiModelName = "";
+                break;
+        }
+    }
 
     public string OsVersion => Environment.OSVersion.ToString();
     public string DotNetVersion => RuntimeInformation.FrameworkDescription;

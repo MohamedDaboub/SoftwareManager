@@ -74,7 +74,7 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock Text="Clé d'API (Optionnel) :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Pour Google Gemini ou OpenAI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                                <TextBlock Text="Pour Gemini, Claude ou OpenAI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                             </StackPanel>
                             <TextBox Grid.Column="1" Text="{Binding AiApiKey, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
                         </Grid>
@@ -85,8 +85,8 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="URL Endpoint / Ollama :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Ex: http://localhost:11434/v1" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                                <TextBlock Text="URL Endpoint / Serveur :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="Ex: http://localhost:11434/v1 ou auto" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                             </StackPanel>
                             <TextBox Grid.Column="1" Text="{Binding AiEndpointUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
                         </Grid>
@@ -94,17 +94,26 @@
                         <Grid Margin="0,0,0,18">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="260" />
+                                <ColumnDefinition Width="320" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock Text="Nom du Modèle :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Ex: gemini-1.5-flash, llama3" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                                <TextBlock Text="Modèle spécifique du fournisseur" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                             </StackPanel>
                             <TextBox Grid.Column="1" Text="{Binding AiModelName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
                         </Grid>
 
-                        <TextBlock Text="ℹ️ En mode 'Offline' (par défaut), l'Agent IA utilise une base de connaissances heuristique intégrée ultra-rapide et 100% hors-ligne, sans envoyer aucune donnée sur Internet."
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" />
+                        <!-- Guide des versions actuelles répertoriées -->
+                        <Border Background="#12151E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="💡 Modèles officiels recommandés par fournisseur :" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
+                                <TextBlock Text="• Google Gemini : gemini-2.5-flash (rapide), gemini-2.0-flash, gemini-2.5-pro" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• Anthropic Claude : claude-3-5-sonnet-latest (recommandé), claude-3-5-haiku-latest, claude-3-7-sonnet-latest" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• OpenAI : gpt-4o-mini (rapide &amp; efficace), gpt-4o, o1-mini, o3-mini" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• Ollama (Local) : llama3.3, llama3.2, mistral, qwen2.5, deepseek-r1, phi4" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• Hors-ligne : Moteur heuristique intégré ultra-rapide 100% autonome sans connexion." Foreground="{StaticResource SuccessBrush}" FontSize="11" Margin="0,3,0,0" />
+                            </StackPanel>
+                        </Border>
 
                         <Button Content="💾 Enregistrer la configuration IA" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" />
                     </StackPanel>

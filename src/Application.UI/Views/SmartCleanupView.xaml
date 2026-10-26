@@ -43,27 +43,18 @@
         </Border>
 
         <!-- Barre de synthèse et contrôles d'action -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,12" Margin="0,0,0,14">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <!-- Statistiques de sélection -->
-                    <ColumnDefinition Width="Auto" />
-                    <!-- Espace flexible -->
-                    <ColumnDefinition Width="*" />
-                    <!-- Boutons d'action -->
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <!-- Résumé de la sélection -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#13161F" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,14">
+            <DockPanel LastChildFill="False">
+                <!-- Résumé de la sélection (à gauche) -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#13161F" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Sélectionnés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding SelectedCount}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#13161F" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
+                    <Border Background="#13161F" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Espace libérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding FreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
@@ -73,21 +64,21 @@
                     <!-- Filtre Catégorie -->
                     <ComboBox ItemsSource="{Binding CategoryFilters}" 
                               SelectedItem="{Binding SelectedCategoryFilter}" 
-                              Width="210" Height="32" VerticalContentAlignment="Center" Margin="10,0,0,0" />
+                              Width="180" Height="32" VerticalContentAlignment="Center" Margin="4,0,0,0" />
                 </StackPanel>
 
-                <!-- Actions et Simulation -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <!-- Actions et Simulation (à droite, jamais tronqué) -->
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <!-- Toggle Simulation -->
-                    <CheckBox IsChecked="{Binding IsDryRun}" VerticalAlignment="Center" Margin="0,0,16,0" Cursor="Hand">
-                        <TextBlock Text="Mode simulation (Dry Run)" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" FontSize="12" />
+                    <CheckBox IsChecked="{Binding IsDryRun}" VerticalAlignment="Center" Margin="0,0,14,0" Cursor="Hand">
+                        <TextBlock Text="Simulation (Dry Run)" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" FontSize="12" />
                     </CheckBox>
 
-                    <Button Content="🔄 Vérifier les dépendances" Command="{Binding CheckDependenciesCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
-                    <Button Content="✅ Recommander (inutiles)" Command="{Binding SelectAllLikelyUnneededCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
-                    <Button Content="🧹 Désinstaller la sélection" Command="{Binding UninstallSelectedCommand}" Style="{StaticResource DangerButton}" />
-                </StackPanel>
-            </Grid>
+                    <Button Content="🔄 Dépendances" Command="{Binding CheckDependenciesCommand}" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,0" />
+                    <Button Content="✅ Recommander" Command="{Binding SelectAllLikelyUnneededCommand}" Style="{StaticResource SecondaryButton}" Padding="10,6" Margin="0,0,6,0" />
+                    <Button Content="🧹 Désinstaller la sélection" Command="{Binding UninstallSelectedCommand}" Style="{StaticResource DangerButton}" Padding="12,6" />
+                </WrapPanel>
+            </DockPanel>
         </Border>
 
         <!-- Liste des recommandations et explications détaillées -->

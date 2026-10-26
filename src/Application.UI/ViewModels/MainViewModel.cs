@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using Application.Core;
 using Application.Core.Models;
 using Application.Scanner;
@@ -26,6 +27,7 @@ public partial class MainViewModel : ObservableObject
     private readonly ISoftwareScanner _scanner;
     private readonly ISoftwareStorage _storage;
     private readonly IDialogService _dialogService;
+    private readonly Application.Analysis.Size.DiskSizeCalculator _sizeCalculator;
     private CancellationTokenSource? _scanCts;
 
     [ObservableProperty]
@@ -72,6 +74,7 @@ public partial class MainViewModel : ObservableObject
         ISoftwareScanner scanner,
         ISoftwareStorage storage,
         IDialogService dialogService,
+        Application.Analysis.Size.DiskSizeCalculator sizeCalculator,
         SoftwareListViewModel softwareListVm,
         SmartCleanupViewModel smartCleanupVm,
         DevToolsViewModel devToolsVm,
@@ -83,6 +86,7 @@ public partial class MainViewModel : ObservableObject
         _scanner = scanner;
         _storage = storage;
         _dialogService = dialogService;
+        _sizeCalculator = sizeCalculator;
 
         SoftwareListVm = softwareListVm;
         SmartCleanupVm = smartCleanupVm;
@@ -156,6 +160,9 @@ public partial class MainViewModel : ObservableObject
             // Calculer les statistiques globales
             UpdateGlobalStats(enriched);
 
+            // Démarrer la détection automatique de la taille mesurée pour les logiciels avec dossier identifié
+            _ = AutoMeasureSizesAsync(enriched, CancellationToken.None);
+
             // Enregistrer dans l'historique
             long totalBytes = enriched.Sum(x => x.TotalEstimatedSpaceBytes ?? x.EstimatedSizeBytes ?? 0);
             await _storage.AddScanHistoryAsync(new ScanHistoryRecord
@@ -204,5 +211,79 @@ public partial class MainViewModel : ObservableObject
 
         long totalBytes = software.Sum(s => s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0);
         TotalDiskSpaceFormatted = totalBytes > 0 ? UninstallPlanner.FormatSize(totalBytes) : "0 o";
+    }
+
+    private async Task AutoMeasureSizesAsync(IReadOnlyList<InstalledSoftware> software, CancellationToken ct)
+    {
+        var toMeasure = software.Where(s =>
+            s.MeasuredSizeBytes == null &&
+            !string.IsNullOrWhiteSpace(s.InstallLocation) &&
+            Directory.Exists(s.InstallLocation) &&
+            !IsGenericSystemRoot(s.InstallLocation)).ToList();
+
+        if (toMeasure.Count == 0) return;
+
+        var cacheMap = await _storage.LoadMeasuredSizesCacheAsync(ct);
+
+        foreach (var s in toMeasure)
+        {
+            if (ct.IsCancellationRequested) break;
+            try
+            {
+                var breakdown = await _sizeCalculator.CalculateAsync(s, null, ct);
+                if (breakdown.MeasuredSizeBytes.HasValue)
+                {
+                    cacheMap[s.Id] = (breakdown.MeasuredSizeBytes.Value, breakdown.CalculatedAt);
+
+                    var updated = s with
+                    {
+                        MeasuredSizeBytes = breakdown.MeasuredSizeBytes,
+                        CacheSizeBytes = breakdown.CacheSizeBytes,
+                        UserDataSizeBytes = breakdown.UserDataSizeBytes,
+                        LastMeasuredDate = breakdown.CalculatedAt
+                    };
+
+                    int idxAll = SoftwareListVm.AllSoftware.IndexOf(s);
+                    if (idxAll >= 0) SoftwareListVm.AllSoftware[idxAll] = updated;
+
+                    int idxFiltered = SoftwareListVm.FilteredSoftware.IndexOf(s);
+                    if (idxFiltered >= 0) SoftwareListVm.FilteredSoftware[idxFiltered] = updated;
+
+                    if (SoftwareListVm.SelectedSoftware?.Id == s.Id)
+                    {
+                        SoftwareListVm.SelectedSoftware = updated;
+                    }
+
+                    UpdateGlobalStats(SoftwareListVm.AllSoftware.ToList());
+                }
+
+                await Task.Delay(35, ct);
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch
+            {
+                // Ignorer et continuer
+            }
+        }
+
+        try
+        {
+            await _storage.CacheMeasuredSizesAsync(cacheMap, CancellationToken.None);
+        }
+        catch { }
+    }
+
+    private static bool IsGenericSystemRoot(string path)
+    {
+        string p = path.TrimEnd('\\', '/').ToLowerInvariant();
+        if (p.Length <= 3) return true;
+        return p.EndsWith(@"program files") ||
+               p.EndsWith(@"program files (x86)") ||
+               p.EndsWith(@"windows") ||
+               p.EndsWith(@"system32") ||
+               p.EndsWith(@"users");
     }
 }

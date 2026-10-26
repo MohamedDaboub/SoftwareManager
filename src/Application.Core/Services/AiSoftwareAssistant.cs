@@ -603,10 +603,17 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
 
     private async Task<string> CallLlmApiAsync(string prompt, CancellationToken ct)
     {
-        // OpenAI / Compatible ou Ollama / Gemini
+        string provider = _settings.Provider?.Trim() ?? "Offline";
+
+        if (provider.Equals("Claude", StringComparison.OrdinalIgnoreCase))
+        {
+            return await CallClaudeApiAsync(prompt, ct);
+        }
+
+        // OpenAI / Compatible, Gemini ou Ollama
         string endpoint = !string.IsNullOrWhiteSpace(_settings.EndpointUrl) 
             ? _settings.EndpointUrl 
-            : (_settings.Provider switch
+            : (provider switch
             {
                 "Gemini" => "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
                 "Ollama" => "http://localhost:11434/v1/chat/completions",
@@ -615,10 +622,10 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
 
         string model = !string.IsNullOrWhiteSpace(_settings.ModelName)
             ? _settings.ModelName
-            : (_settings.Provider switch
+            : (provider switch
             {
-                "Gemini" => "gemini-1.5-flash",
-                "Ollama" => "llama3",
+                "Gemini" => "gemini-2.5-flash",
+                "Ollama" => "llama3.3",
                 _ => "gpt-4o-mini"
             });
 
@@ -649,6 +656,48 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
         if (choices.GetArrayLength() > 0)
         {
             return choices[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+        }
+
+        return "";
+    }
+
+    private async Task<string> CallClaudeApiAsync(string prompt, CancellationToken ct)
+    {
+        string endpoint = !string.IsNullOrWhiteSpace(_settings.EndpointUrl) 
+            ? _settings.EndpointUrl 
+            : "https://api.anthropic.com/v1/messages";
+
+        string model = !string.IsNullOrWhiteSpace(_settings.ModelName)
+            ? _settings.ModelName
+            : "claude-3-5-sonnet-latest";
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
+        if (!string.IsNullOrWhiteSpace(_settings.ApiKey))
+        {
+            request.Headers.Add("x-api-key", _settings.ApiKey);
+        }
+        request.Headers.Add("anthropic-version", "2023-06-01");
+
+        var body = new
+        {
+            model,
+            max_tokens = 1024,
+            messages = new[]
+            {
+                new { role = "user", content = prompt }
+            }
+        };
+
+        request.Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
+
+        using var response = await _httpClient.SendAsync(request, ct);
+        response.EnsureSuccessStatusCode();
+
+        string json = await response.Content.ReadAsStringAsync(ct);
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.TryGetProperty("content", out var contentArray) && contentArray.GetArrayLength() > 0)
+        {
+            return contentArray[0].GetProperty("text").GetString() ?? "";
         }
 
         return "";
