@@ -114,20 +114,27 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                    <TextBlock Text="{Binding Item.DevTool}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBox Text="{Binding Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBox Text="{Binding Item.DevTool, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,2,0,0" />
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <!-- Justification et raison -->
-                    <DataGridTemplateColumn Header="Explication / Dépendances" Width="3.5*">
+                    <!-- Justification et raison (sélectionnable, jamais tronqué) -->
+                    <DataGridTemplateColumn Header="Explication / Dépendances" Width="4.2*">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel VerticalAlignment="Center" Margin="0,2">
-                                    <TextBlock Text="{Binding ReasonsSummary}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding DependentsSummary, StringFormat='Dépendances identifiées : {0}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                <StackPanel VerticalAlignment="Center" Margin="0,4" ToolTip="{Binding ReasonsSummary}">
+                                    <TextBox Text="{Binding ReasonsSummary, Mode=OneWay}" 
+                                             Style="{StaticResource SelectableTextBox}" 
+                                             Foreground="{StaticResource TextPrimaryBrush}" 
+                                             FontSize="12" />
+                                    <TextBox Text="{Binding DependentsSummary, Mode=OneWay, StringFormat='Dépendances identifiées : {0}'}" 
+                                             Style="{StaticResource SelectableTextBox}" 
+                                             FontSize="11" 
+                                             Foreground="{StaticResource TextSecondaryBrush}" 
+                                             Margin="0,4,0,0" />
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

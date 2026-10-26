@@ -67,6 +67,7 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<IProcessRunner>(),
             sp.GetRequiredService<IConfirmationService>(),
             sp.GetRequiredService<PathGuard>()));
+        services.AddSingleton<IOrphanSoftwareCleaner, OrphanSoftwareCleaner>();
 
         // Analyse, Taille & Caches
         services.AddSingleton(sp => new DiskSizeCalculator(sp.GetRequiredService<PathGuard>()));
@@ -92,7 +93,8 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<UninstallExecutor>(),
             sp.GetRequiredService<ResidualAnalyzer>(),
             sp.GetRequiredService<ISoftwareStorage>(),
-            () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null)));
+            () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null),
+            sp.GetRequiredService<IOrphanSoftwareCleaner>()));
 
         services.AddSingleton<SmartCleanupViewModel>(sp => new SmartCleanupViewModel(
             sp.GetRequiredService<CleanupAnalyzer>(),
@@ -102,11 +104,14 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<ISoftwareStorage>(),
             () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null)));
 
-        services.AddSingleton(sp => new DevToolsViewModel(
-            sp.GetRequiredService<IDialogService>(),
-            sp.GetRequiredService<Application.Analysis.Caches.DevCacheCleaner>()));
         // Assistant IA
         services.AddSingleton<IAiSoftwareAssistant, Application.Core.Services.AiSoftwareAssistant>();
+
+        services.AddSingleton(sp => new DevToolsViewModel(
+            sp.GetRequiredService<IDialogService>(),
+            sp.GetRequiredService<Application.Analysis.Caches.DevCacheCleaner>(),
+            sp.GetRequiredService<IAiSoftwareAssistant>()));
+
         services.AddSingleton<AiAssistantViewModel>(sp => new AiAssistantViewModel(
             sp.GetRequiredService<IAiSoftwareAssistant>(),
             sp.GetRequiredService<IDialogService>(),

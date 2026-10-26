@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace Application.Core.Models;
 
 public enum CpuArchitecture { Unknown, X86, X64, Arm64 }
@@ -73,5 +75,94 @@ public sealed record InstalledSoftware
                 return null;
             return (EstimatedSizeBytes ?? 0) + (CacheSizeBytes ?? 0) + (UserDataSizeBytes ?? 0);
         }
+    }
+
+    /// <summary>
+    /// Indique si cette entrée est orpheline (ex: fichier désinstalleur manquant ou lecteur cible absent/non connecté).
+    /// </summary>
+    public bool IsOrphanEntry
+    {
+        get
+        {
+            if (InstallationKind == InstallationKind.Appx || DevTool != DevToolKind.None)
+                return false;
+
+            // Vérifier si le lecteur cible (ex: D:\) existe sur le PC
+            string? target = InstallLocation ?? ExtractExeFromUninstallString(UninstallString);
+            if (!string.IsNullOrWhiteSpace(target) && target.Length >= 2 && target[1] == ':')
+            {
+                char driveLetter = char.ToUpperInvariant(target[0]);
+                try
+                {
+                    if (!Directory.Exists($"{driveLetter}:\\"))
+                        return true;
+                }
+                catch { return true; }
+            }
+
+            // Pour un logiciel Win32 standard avec commande de désinstallation pointant vers un .exe manquant
+            if (InstallationKind == InstallationKind.Win32 && !string.IsNullOrWhiteSpace(UninstallString))
+            {
+                string? exe = ExtractExeFromUninstallString(UninstallString);
+                if (!string.IsNullOrWhiteSpace(exe))
+                {
+                    try
+                    {
+                        if (!File.Exists(exe))
+                            return true;
+                    }
+                    catch { }
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Raison précise expliquant pourquoi l'entrée est orpheline.
+    /// </summary>
+    public string? OrphanReason
+    {
+        get
+        {
+            string? target = InstallLocation ?? ExtractExeFromUninstallString(UninstallString);
+            if (!string.IsNullOrWhiteSpace(target) && target.Length >= 2 && target[1] == ':')
+            {
+                char driveLetter = char.ToUpperInvariant(target[0]);
+                try
+                {
+                    if (!Directory.Exists($"{driveLetter}:\\"))
+                        return $"Lecteur {driveLetter}:\\ absent du système (partition ou disque non connecté)";
+                }
+                catch { }
+            }
+
+            if (!string.IsNullOrWhiteSpace(UninstallString))
+            {
+                string? exe = ExtractExeFromUninstallString(UninstallString);
+                if (!string.IsNullOrWhiteSpace(exe) && !File.Exists(exe))
+                {
+                    return $"Fichier désinstalleur introuvable ({Path.GetFileName(exe)})";
+                }
+            }
+
+            return "Désinstalleur ou fichiers introuvables";
+        }
+    }
+
+    private static string? ExtractExeFromUninstallString(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        string s = raw.Trim().Trim('"');
+        int commaIdx = s.IndexOf(',');
+        if (commaIdx > 0) s = s[..commaIdx].Trim().Trim('"');
+
+        int exeIdx = s.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
+        if (exeIdx > 0)
+        {
+            return s[..(exeIdx + 4)].Trim('"');
+        }
+        return null;
     }
 }

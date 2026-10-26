@@ -38,6 +38,9 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _aiModelName = "";
 
+    [ObservableProperty]
+    private System.Collections.ObjectModel.ObservableCollection<string> _availableModels = new();
+
     public IReadOnlyList<string> AiProviders { get; } = new[]
     {
         "Offline",
@@ -50,24 +53,63 @@ public partial class SettingsViewModel : ObservableObject
     partial void OnAiProviderChanged(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return;
+        AvailableModels.Clear();
+
         switch (value)
         {
             case "Claude":
-                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "claude-3-5-sonnet-latest";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "https://api.anthropic.com/v1/messages";
+                AvailableModels.Add("claude-sonnet-5-5");
+                AvailableModels.Add("claude-opus-5-5");
+                AvailableModels.Add("claude-haiku-5-5");
+                AvailableModels.Add("claude-fable-5-1");
+                AvailableModels.Add("claude-3-7-sonnet-latest");
+                AvailableModels.Add("claude-3-5-sonnet-latest");
+
+                if (string.IsNullOrWhiteSpace(AiModelName) || !AiModelName.StartsWith("claude")) 
+                    AiModelName = "claude-sonnet-5-5";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
+                    AiEndpointUrl = "https://api.anthropic.com/v1/messages";
                 break;
+
             case "Gemini":
-                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "gemini-2.5-flash";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+                AvailableModels.Add("gemini-2.5-flash");
+                AvailableModels.Add("gemini-2.5-pro");
+                AvailableModels.Add("gemini-2.0-flash");
+
+                if (string.IsNullOrWhiteSpace(AiModelName) || !AiModelName.StartsWith("gemini")) 
+                    AiModelName = "gemini-2.5-flash";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
+                    AiEndpointUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
                 break;
+
             case "OpenAI":
-                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "gpt-4o-mini";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "https://api.openai.com/v1/chat/completions";
+                AvailableModels.Add("gpt-4o");
+                AvailableModels.Add("gpt-5");
+                AvailableModels.Add("gpt-4.5-preview");
+                AvailableModels.Add("o3-mini");
+                AvailableModels.Add("o1");
+                AvailableModels.Add("gpt-4o-mini");
+
+                if (string.IsNullOrWhiteSpace(AiModelName) || (!AiModelName.StartsWith("gpt") && !AiModelName.StartsWith("o"))) 
+                    AiModelName = "gpt-4o";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
+                    AiEndpointUrl = "https://api.openai.com/v1/chat/completions";
                 break;
+
             case "Ollama":
-                if (string.IsNullOrWhiteSpace(AiModelName)) AiModelName = "llama3.3";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) AiEndpointUrl = "http://localhost:11434/v1/chat/completions";
+                AvailableModels.Add("llama3.3");
+                AvailableModels.Add("deepseek-r1");
+                AvailableModels.Add("llama3.2");
+                AvailableModels.Add("qwen2.5");
+                AvailableModels.Add("mistral");
+                AvailableModels.Add("phi4");
+
+                if (string.IsNullOrWhiteSpace(AiModelName)) 
+                    AiModelName = "llama3.3";
+                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
+                    AiEndpointUrl = "http://localhost:11434/v1/chat/completions";
                 break;
+
             case "Offline":
                 AiEndpointUrl = "";
                 AiModelName = "";

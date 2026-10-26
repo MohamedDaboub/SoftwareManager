@@ -98,20 +98,25 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <TextBlock Text="Nom du Modèle :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Modèle spécifique du fournisseur" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                                <TextBlock Text="Choisissez dans la liste ou tapez un modèle" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                             </StackPanel>
-                            <TextBox Grid.Column="1" Text="{Binding AiModelName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
+                            <ComboBox Grid.Column="1" 
+                                      ItemsSource="{Binding AvailableModels}"
+                                      IsEditable="True"
+                                      Text="{Binding AiModelName, UpdateSourceTrigger=PropertyChanged}"
+                                      Height="34" 
+                                      VerticalContentAlignment="Center" />
                         </Grid>
 
                         <!-- Guide des versions actuelles répertoriées -->
                         <Border Background="#12151E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,16">
                             <StackPanel>
                                 <TextBlock Text="💡 Modèles officiels recommandés par fournisseur :" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
-                                <TextBlock Text="• Google Gemini : gemini-2.5-flash (rapide), gemini-2.0-flash, gemini-2.5-pro" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• Anthropic Claude : claude-3-5-sonnet-latest (recommandé), claude-3-5-haiku-latest, claude-3-7-sonnet-latest" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• OpenAI : gpt-4o-mini (rapide &amp; efficace), gpt-4o, o1-mini, o3-mini" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• Ollama (Local) : llama3.3, llama3.2, mistral, qwen2.5, deepseek-r1, phi4" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• Hors-ligne : Moteur heuristique intégré ultra-rapide 100% autonome sans connexion." Foreground="{StaticResource SuccessBrush}" FontSize="11" Margin="0,3,0,0" />
+                                <TextBlock Text="• Anthropic Claude : claude-sonnet-5-5 (recommandé), claude-opus-5-5 (intelligence max), claude-haiku-5-5, claude-fable-5-1, claude-3-7-sonnet-latest" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• OpenAI : gpt-4o (standard), gpt-5, gpt-4.5-preview, o3-mini, o1, gpt-4o-mini" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• Google Gemini : gemini-2.5-flash (ultra-rapide), gemini-2.5-pro (complexe), gemini-2.0-flash" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• Ollama (Local) : llama3.3, deepseek-r1, llama3.2, mistral, qwen2.5, phi4" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
+                                <TextBlock Text="• Hors-ligne : Moteur heuristique intégré ultra-rapide 100% autonome et privé sans connexion." Foreground="{StaticResource SuccessBrush}" FontSize="11" Margin="0,3,0,0" />
                             </StackPanel>
                         </Border>
 

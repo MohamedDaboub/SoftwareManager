@@ -6,9 +6,10 @@ Ce document présente la feuille de route du projet **SoftwareManager**, depuis 
 
 ```mermaid
 flowchart LR
-    v10["Version 1.0<br/>Socle Complet & UI Moderne"] --> v11["Version 1.1 (Actuelle)<br/>Agent IA, Icônes, Caches Dev & Dédoublonnage"]
-    v11 --> v12["Version 1.2 (En cours)<br/>Restauration Système & Mises à jour 1-Click"]
-    v12 --> v20["Version 2.0 (Long terme)<br/>Mode CLI, Snapshot & Entreprise"]
+    v10["Version 1.0<br/>Socle Complet & UI Moderne"] --> v11["Version 1.1<br/>Agent IA, Icônes, Caches Dev & Dédoublonnage"]
+    v11 --> v12["Version 1.2 (Actuelle)<br/>Entrées Orphelines, Caches IA, Opus 5.5 & Rendu"]
+    v12 --> v13["Version 1.3 (Prochaine étape)<br/>Désinstallation séquentielle par lot & Rapports PDF"]
+    v13 --> v20["Version 2.0 (Long terme)<br/>Mode CLI, Snapshot & Entreprise"]
 ```
 
 ---
@@ -47,8 +48,8 @@ flowchart LR
 
 ---
 
-## 🤖 Version 1.1 — Agent IA, Icônes, Caches Dev & Design 5px (Version Actuelle)
-*État : Terminée, 90 tests unitaires xUnit au vert (227 ms).*
+## 🤖 Version 1.1 — Agent IA, Icônes, Caches Dev & Design 5px
+*État : Terminée et validée.*
 
 - [x] **Agent IA & Conseiller Logiciel (« À quoi sert cette application ? »)** :
   - Base de connaissances intégrée couvrant plus de 150 logiciels majeurs, outils de dev, navigateurs, runtimes, pilotes et composants.
@@ -58,41 +59,64 @@ flowchart LR
   - Conseils d'optimisation de l'espace disque et suggestions d'alternatives légères / open-source.
   - Chat interactif en direct avec suggestions rapides de questions.
   - Mode 100% Hors-Ligne par défaut (ultra-rapide, respect total de la vie privée).
-  - Support configurable d'APIs LLM externes (Google Gemini, OpenAI, Ollama local) dans les Paramètres.
+  - Support configurable d'APIs LLM externes (Google Gemini, Claude, OpenAI, Ollama local) dans les Paramètres.
   - Bouton d'accès direct « 🤖 Demander à l'Agent IA » depuis le volet de sélection d'un logiciel.
 - [x] **Harmonisation Graphique & Bords Arrondis 5px (`CornerRadius="5"`)** :
   - Application stricte de `CornerRadius="5"` sur l'ensemble des boutons, cartes, badges, champs de saisie, popups et onglets.
-  - Style sombre moderne personnalisé pour les `ComboBox` et menus déroulants (élimination du blanc par défaut de Windows).
-  - Style sombre élégant pour les `TabControl` et `TabItem` (onglets modernes au lieu du rendu Windows classique).
-  - Scrollbars sombres fines et discrètes intégrées à la palette sombre.
-  - Résolution définitive du bogue visuel de superposition de texte (« Sélectionnez un logiciel » superposé aux détails de l'app).
+  - Style sombre moderne personnalisé pour les `ComboBox` et menus déroulants.
+  - Style sombre moderne pour les `TabControl` et `TabItem` sous forme de pilules flottantes.
+  - Scrollbars sombres discrètes intégrées à la palette sombre.
 - [x] **Dédoublonnage Intelligent Multi-Critères (Union-Find)** :
   - Fusion automatique des entrées dupliquées (WoW6432Node 32-bit et registre 64-bit).
-  - Élimination des bruits de nom (` (x64)`, ` (x86)`, ` (64-bit)`, préfixes Microsoft redondants).
+  - Élimination des bruits de nom (` (x64)`, ` (x86)`, ` (64-bit)`, préfixes redondants).
   - Consolidation par chemin d'installation identique sur le disque et code produit MSI.
-  - Affichage propre et unique de logiciels comme Qt, .NET SDK, Brave, etc.
-- [x] **Extraction Réelle des Icônes d'Applications** :
-  - Extraction automatique des icônes réelles des exécutables (`.exe` et `.ico`) via l'API Win32 `SHGetFileInfo`.
-  - Cache en mémoire haute fidélité avec fallback élégant.
 - [x] **Nettoyeur de Caches de Développement Volumineux** :
   - Détection et calcul de la taille des caches : NuGet, npm, pip, Cargo, Gradle, Yarn, Visual Studio.
-  - Purge sélective sécurisée avec récapitulatif d'espace libéré.
+  - Purge globale sécurisée avec récapitulatif d'espace libéré.
 
 ---
 
-## 🛡️ Version 1.2 — Restauration Système & Maintenance Automatisée (Prochaine Étape)
-*Objectif : Maximiser la sécurité avec la restauration Windows et maintenir les outils à jour.*
+## 🛡️ Version 1.2 — Entrées Orphelines, Caches IA, Modèles Frontier & Rendu (Version Actuelle)
+*État : Terminée, 94 tests unitaires au vert (223 ms).*
 
-- [x] **Création de Points de Restauration Système** :
-  - Intégration via PowerShell / WMI SystemRestore avant toute opération sensible.
-- [x] **Mise à jour en 1-Clic via Winget** :
-  - Détection des versions supérieures disponibles et mise à jour directe via `winget upgrade`.
-- [x] **Détection des Programmes au Démarrage (Startup Scanner)** :
-  - Scan des clés de registre `Run`, `RunOnce` et du dossier Démarrage utilisateur/machine.
-- [ ] **Désinstallation séquentielle par lot (File d'attente)** :
-  - Sélection multiple de logiciels et désinstallation à la chaîne avec gestion du verrou MSI 1618.
-- [ ] **Génération de Rapports PDF & HTML Stylisés** :
-  - Exportation d'un audit de nettoyage complet imprimable.
+- [x] **Suppression Forcée des Entrées Orphelines du Registre** :
+  - Détection intelligente des applications dont le désinstalleur ou le lecteur est absent (ex: jeux ou apps installés sur un lecteur externe `D:\` non connecté, ou désinstalleur supprimé manuellement).
+  - Filtre dédié « Entrées orphelines (Désinstalleur absent) ».
+  - Bannière d'avertissement et bouton « 🧹 Nettoyer l'entrée orpheline (Forcer la suppression) ».
+  - Suppression propre de la sous-clé de registre Windows (`HKLM`/`HKCU`, 32 & 64 bits) avec élévation UAC automatique et suppression des raccourcis brisés du menu Démarrer.
+- [x] **Générateur d'Avatars Vectoriels & Résolution Universelle d'Icônes** :
+  - Résolution multi-sources : `DisplayIcon`, raccourcis `.lnk` du menu Démarrer (y compris pour DaVinci Resolve) et répertoires `Program Files`.
+  - Moteur d'avatars vectoriels dynamiques générant des badges élégants aux initiales avec dégradés colorés adaptés au nom de l'application.
+  - **Garantie Zéro Carré Vide** : 100% des applications affichent une icône ou un avatar stylisé.
+- [x] **Conseiller IA Dédié aux Caches de Développement** :
+  - Panneau inspecteur interactif avec explication instantanée des conséquences et risques avant suppression.
+  - Conseils précis sur la préservation des codes sources et des projets locaux.
+  - Bouton d'analyse IA dédiée « 🤖 Que se passe-t-il si je vide tout ? » et purge sélective par cache.
+- [x] **Intégration des Modèles Frontier LLM 2026** :
+  - **Anthropic Claude** : `claude-sonnet-5-5` (défaut), `claude-opus-5-5` (intelligence maximale), `claude-haiku-5-5`, `claude-fable-5-1`, `claude-3-7-sonnet-latest`.
+  - **OpenAI** : `gpt-4o` (standard), `gpt-5`, `gpt-4.5-preview`, `o3-mini`, `o1`.
+  - **Google Gemini** : `gemini-2.5-flash`, `gemini-2.5-pro`, `gemini-2.0-flash`.
+  - **Ollama (Local)** : `llama3.3`, `deepseek-r1`, `qwen2.5`, `phi4`.
+  - Menu déroulant éditable permettant de choisir ou taper n'importe quel identifiant de modèle.
+- [x] **Sélection Universelle de Texte & Élimination des Tronquages Visuels** :
+  - Style `SelectableTextBox` permettant de sélectionner et copier à la souris et au clavier (`Ctrl+C`) l'ensemble des chemins, commandes, explications, messages de chat et résidus.
+  - Hauteur de ligne dynamique (`MinRowHeight="38"`) et marges confortables dans le Nettoyage intelligent éliminant toute coupure verticale de texte.
+- [x] **Restauration Système & Mises à Jour 1-Click** :
+  - Création de points de restauration système Windows via WMI / PowerShell.
+  - Mise à jour en un clic via Winget pour les applications compatibles.
+
+---
+
+## 🚀 Version 1.3 — File d'Attente & Rapports d'Audit (Prochaine Étape)
+*Objectif : Automatiser la désinstallation en série et générer des bilans complets.*
+
+- [ ] **Désinstallation séquentielle par lot (Queue Manager)** :
+  - Sélection multiple dans la liste principale avec cases à cocher.
+  - File d'attente automatisée séquentielle gérant le mutex MSI 1618 (`ERROR_INSTALL_ALREADY_RUNNING`).
+- [ ] **Génération de Rapports d'Audit PDF & HTML Stylisés** :
+  - Rapport imprimable des logiciels installés, de l'espace occupé et des opérations de nettoyage effectuées.
+- [ ] **Surveillance des Clés de Démarrage en Temps Réel** :
+  - Notification automatique lors de l'ajout d'une application au démarrage de Windows.
 
 ---
 

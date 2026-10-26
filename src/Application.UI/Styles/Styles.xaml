@@ -166,6 +166,27 @@
         </Setter>
     </Style>
 
+    <!-- Style Texte Sélectionnable et Copiable (Aspect TextBlock épuré, Sélection active souris/clavier) -->
+    <Style x:Key="SelectableTextBox" TargetType="TextBox">
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="IsReadOnlyCaretVisible" Value="False" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Cursor" Value="IBeam" />
+        <Setter Property="SelectionBrush" Value="{StaticResource PrimaryAccentBrush}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <ScrollViewer x:Name="PART_ContentHost" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" Focusable="False" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Style ComboBox Sombre & Moderne (CornerRadius="5") -->
     <Style TargetType="ComboBoxItem">
         <Setter Property="Background" Value="Transparent" />
@@ -376,7 +397,7 @@
         <Setter Property="IsReadOnly" Value="True" />
         <Setter Property="SelectionMode" Value="Single" />
         <Setter Property="SelectionUnit" Value="FullRow" />
-        <Setter Property="RowHeight" Value="40" />
+        <Setter Property="MinRowHeight" Value="38" />
         <Setter Property="FontSize" Value="13" />
     </Style>
 
@@ -394,7 +415,7 @@
 
     <!-- Style Cellule DataGrid -->
     <Style TargetType="DataGridCell">
-        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Padding" Value="10,6" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="DataGridCell">

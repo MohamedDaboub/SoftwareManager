@@ -46,6 +46,7 @@ public interface IAiSoftwareAssistant
 {
     Task<SoftwareAiAnalysis> AnalyzeSoftwareAsync(InstalledSoftware software, CancellationToken ct = default);
     Task<string> AskQuestionAsync(InstalledSoftware software, string userQuestion, IReadOnlyList<AiChatMessage> history, CancellationToken ct = default);
+    Task<string> AnalyzeCacheRisksAsync(string cacheName, string toolEnvironment, long? sizeBytes, string path, CancellationToken ct = default);
     void UpdateSettings(AiSettings settings);
     AiSettings CurrentSettings { get; }
 }
@@ -601,6 +602,130 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
         return await CallLlmApiAsync(sb.ToString(), ct);
     }
 
+    public async Task<string> AnalyzeCacheRisksAsync(string cacheName, string toolEnvironment, long? sizeBytes, string path, CancellationToken ct = default)
+    {
+        string sizeStr = sizeBytes.HasValue ? FormatSize(sizeBytes.Value) : "taille inconnue";
+
+        // Si l'assistant est en mode Hors-ligne (ou sans clé), fournir une explication heuristique ultra-précise et instantanée
+        if (string.IsNullOrWhiteSpace(_settings.Provider) || _settings.Provider.Equals("Offline", StringComparison.OrdinalIgnoreCase))
+        {
+            return GetOfflineCacheRiskAnalysis(cacheName, toolEnvironment, sizeStr, path);
+        }
+
+        try
+        {
+            var prompt = $@"Tu es un expert senior en développement logiciel Windows et systèmes d'exploitation.
+L'utilisateur s'apprête à vider un cache de développement sur son ordinateur Windows :
+- Nom du cache : {cacheName}
+- Environnement / Outil : {toolEnvironment}
+- Taille occupée sur le disque : {sizeStr}
+- Emplacement : {path}
+
+Donne une réponse structurée, concise, rassurante et professionnelle en français :
+1. Rôle de ce cache : À quoi servent ces fichiers temporaires.
+2. Conséquence de la suppression : Que se passe-t-il exactement quand ce cache est vidé.
+3. Données personnelles et code source : Précise clairement si des projets, codes sources ou configurations risquent d'être supprimés (indique que les projets sont intacts).
+4. Recommandation : Indique s'il est recommandé de le vider pour libérer de l'espace disque.";
+
+            var response = await CallLlmApiAsync(prompt, ct);
+            if (!string.IsNullOrWhiteSpace(response))
+            {
+                return response;
+            }
+        }
+        catch { }
+
+        // Fallback heuristique si l'appel API échoue
+        return GetOfflineCacheRiskAnalysis(cacheName, toolEnvironment, sizeStr, path);
+    }
+
+    private static string GetOfflineCacheRiskAnalysis(string cacheName, string toolEnv, string sizeStr, string path)
+    {
+        string lower = (cacheName + " " + toolEnv).ToLowerInvariant();
+
+        if (lower.Contains("gradle"))
+        {
+            return $"ℹ️ Analyse du Cache Gradle ({sizeStr}) :\n\n" +
+                   $"• Rôle : Stocke les binaires, bibliothèques Java/Kotlin/Android et distributions wrappers téléchargées depuis Maven Central ou Google Maven.\n" +
+                   $"• Conséquence : La suppression libère immédiatement {sizeStr}. Gradle retéléchargera automatiquement ce dont il a besoin lors de la prochaine compilation (`gradle build` ou ouverture sous Android Studio).\n" +
+                   $"• Sécurité : 100% sûr. Aucun code source, projet local ni configuration ne sera supprimé.\n" +
+                   $"• Recommandation : Conseillé sans hésitation si vous manquez d'espace disque.";
+        }
+
+        if (lower.Contains("npm"))
+        {
+            return $"ℹ️ Analyse du Cache npm ({sizeStr}) :\n\n" +
+                   $"• Rôle : Conserve les archives tarball compressées (.tgz) des paquets JavaScript téléchargés depuis le registre npmjs.\n" +
+                   $"• Conséquence : Libère {sizeStr} d'espace. Les paquets seront simplement re-téléchargés depuis Internet lors d'un prochain `npm install`.\n" +
+                   $"• Sécurité : 100% sûr. Vos dossiers `node_modules` actuels et vos projets Node.js existants ne sont absolument pas modifiés.\n" +
+                   $"• Recommandation : Très recommandé pour récupérer de l'espace sur le disque C:.";
+        }
+
+        if (lower.Contains("pip"))
+        {
+            return $"ℹ️ Analyse du Cache pip ({sizeStr}) :\n\n" +
+                   $"• Rôle : Garde une copie des roues (wheels .whl) et sources Python téléchargées depuis PyPI pour éviter de les re-télécharger.\n" +
+                   $"• Conséquence : Libère {sizeStr}. Si vous réinstallez un paquet, pip le téléchargera à nouveau.\n" +
+                   $"• Sécurité : 100% sûr. Vos environnements virtuels (venv, virtualenv, conda) et vos scripts Python ne sont pas altérés.\n" +
+                   $"• Recommandation : Totalement sans risque.";
+        }
+
+        if (lower.Contains("nuget"))
+        {
+            return $"ℹ️ Analyse du Cache NuGet ({sizeStr}) :\n\n" +
+                   $"• Rôle : Emplacement global (.nuget/packages) des bibliothèques C# / .NET téléchargées pour vos projets Visual Studio ou dotnet.\n" +
+                   $"• Conséquence : Libère {sizeStr}. Lors de la compilation suivante d'une solution .NET, `dotnet restore` téléchargera uniquement les packages requis par cette solution.\n" +
+                   $"• Sécurité : 100% sûr. Vos fichiers .csproj et code C# restent intacts.\n" +
+                   $"• Recommandation : Conseillé si vous avez accumulé plusieurs gigaoctets de vieux packages.";
+        }
+
+        if (lower.Contains("cargo"))
+        {
+            return $"ℹ️ Analyse du Cache Cargo ({sizeStr}) :\n\n" +
+                   $"• Rôle : Registre des crates Rust et index Git téléchargés lors des `cargo build`.\n" +
+                   $"• Conséquence : Libère {sizeStr}. Cargo reconstruira son index et retéléchargera les dépendances au prochain build.\n" +
+                   $"• Sécurité : Vos fichiers source `.rs` et `Cargo.toml` ne sont pas touchés.\n" +
+                   $"• Recommandation : Sûr à vider pour optimiser l'espace.";
+        }
+
+        if (lower.Contains("pnpm"))
+        {
+            return $"ℹ️ Analyse du Magasin pnpm ({sizeStr}) :\n\n" +
+                   $"• Rôle : Magasin partagé adressable par contenu des paquets pnpm sur le système.\n" +
+                   $"• Conséquence : Libère {sizeStr}. pnpm ré-instanciera les fichiers lors des futures installations.\n" +
+                   $"• Sécurité : Vos projets restent fonctionnels tant que leurs liens existants sont valides.\n" +
+                   $"• Recommandation : Purge conseillée (`pnpm store prune`).";
+        }
+
+        if (lower.Contains("visual studio") || lower.Contains("componentmodel"))
+        {
+            return $"ℹ️ Analyse du Cache Visual Studio ({sizeStr}) :\n\n" +
+                   $"• Rôle : Cache de composition MEF des extensions et composants d'interface de Visual Studio.\n" +
+                   $"• Conséquence : Visual Studio reconstruira ce cache proprement au prochain démarrage (le premier lancement pourra prendre quelques secondes de plus).\n" +
+                   $"• Sécurité : Très bénéfique pour réparer des extensions qui bloquent ou des erreurs de menu dans Visual Studio.\n" +
+                   $"• Recommandation : Recommandé.";
+        }
+
+        return $"ℹ️ Analyse du Cache {cacheName} ({sizeStr}) :\n\n" +
+               $"• Rôle : Fichiers temporaires et données intermédiaires de l'outil {toolEnv}.\n" +
+               $"• Conséquence : Libère {sizeStr} immédiatement. L'outil régénérera automatiquement ses fichiers si nécessaire.\n" +
+               $"• Sécurité : 100% sûr. Vos codes sources et projets personnels sont préservés.\n" +
+               $"• Recommandation : Suppression sans risque pour optimiser votre espace disque.";
+    }
+
+    private static string FormatSize(long bytes)
+    {
+        string[] units = { "o", "Ko", "Mo", "Go", "To" };
+        double len = bytes;
+        int order = 0;
+        while (len >= 1024 && order < units.Length - 1)
+        {
+            order++;
+            len /= 1024;
+        }
+        return $"{len:0.##} {units[order]}";
+    }
+
     private async Task<string> CallLlmApiAsync(string prompt, CancellationToken ct)
     {
         string provider = _settings.Provider?.Trim() ?? "Offline";
@@ -669,7 +794,7 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
 
         string model = !string.IsNullOrWhiteSpace(_settings.ModelName)
             ? _settings.ModelName
-            : "claude-3-5-sonnet-latest";
+            : "claude-sonnet-5-5";
 
         using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
         if (!string.IsNullOrWhiteSpace(_settings.ApiKey))

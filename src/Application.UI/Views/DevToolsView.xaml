@@ -12,6 +12,7 @@
     <UserControl.Resources>
         <converters:FileSizeConverter x:Key="FileSizeConverter" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
     </UserControl.Resources>
 
     <Grid Margin="16">
@@ -124,6 +125,7 @@
                                         <TextBlock Text="{Binding TotalCacheSizeFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="🤖 Que se passe-t-il si je vide tout ?" Command="{Binding ExplainAllCachesCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
                                         <Button Content="🔄 Actualiser" Command="{Binding ScanDevCachesCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
                                         <Button Content="🧹 Vider tous les caches" Command="{Binding CleanAllCachesCommand}" Style="{StaticResource DangerButton}" />
                                     </StackPanel>
@@ -189,12 +191,12 @@
             <!-- Volet droit : Inspecteur et console d'exécution -->
             <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
                 <Grid>
-                    <!-- Aucun outil sélectionné -->
+                    <!-- Aucun outil ni cache sélectionné -->
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
-                                Visibility="{Binding SelectedDevTool, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
+                                Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                         <TextBlock Text="⚡" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10" />
-                        <TextBlock Text="Inspecteur d'outils" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock Text="Sélectionnez un composant dans les onglets pour inspecter ses dépendances ou tester sa commande en direct." 
+                        <TextBlock Text="Inspecteur &amp; Conseiller IA" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Text="Sélectionnez un composant ou un cache de développement pour inspecter ses risques, ses dépendances ou vider l'espace." 
                                    Foreground="{StaticResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
                     </StackPanel>
 
@@ -202,14 +204,14 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   Visibility="{Binding SelectedDevTool, Converter={StaticResource NullToVis}}">
                         <StackPanel>
-                            <TextBlock Text="{Binding SelectedDevTool.Software.Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBox Text="{Binding SelectedDevTool.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
                             <TextBlock Text="{Binding SelectedDevTool.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,12" />
 
                             <TextBlock Text="DÉPENDANCES ET USAGE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                            <TextBlock Text="{Binding SelectedDevTool.KnownDependencies}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+                            <TextBox Text="{Binding SelectedDevTool.KnownDependencies, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,12" />
 
                             <TextBlock Text="MÉTHODE DE DÉSINSTALLATION CONSEILLÉE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                            <TextBlock Text="{Binding SelectedDevTool.RecommendedUninstallMethod}" Foreground="{StaticResource WarningBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14" />
+                            <TextBox Text="{Binding SelectedDevTool.RecommendedUninstallMethod, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource WarningBrush}" FontSize="12" Margin="0,0,0,14" />
 
                             <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,14" />
 
@@ -217,7 +219,7 @@
                             <TextBlock Text="VÉRIFICATION EN DIRECT" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
                             <TextBlock Text="Commande de test :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <Border Background="#12141A" CornerRadius="5" Padding="8,6" Margin="0,4,0,8">
-                                <TextBlock Text="{Binding SelectedDevTool.VerificationCommand}" Foreground="#38BDF8" FontFamily="Consolas" FontSize="12" />
+                                <TextBox Text="{Binding SelectedDevTool.VerificationCommand, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="#38BDF8" FontFamily="Consolas" FontSize="12" />
                             </Border>
 
                             <Button Content="▶️ Tester la commande" Command="{Binding TestCliCommandCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,0,12" />
@@ -226,10 +228,69 @@
                             <TextBlock Text="Sortie console retournée :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4" />
                             <Border Background="#0C0E14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="100">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                    <TextBlock Text="{Binding CliTestOutput, TargetNullValue='Cliquez sur Tester pour exécuter la commande.'}" 
-                                               Foreground="#4ADE80" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" />
+                                    <TextBox Text="{Binding CliTestOutput, Mode=OneWay, TargetNullValue='Cliquez sur Tester pour exécuter la commande.'}" 
+                                             Style="{StaticResource SelectableTextBox}"
+                                             Foreground="#4ADE80" FontFamily="Consolas" FontSize="11" />
                                 </ScrollViewer>
                             </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Détails & Conseiller IA pour le cache sélectionné -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding SelectedCache, Converter={StaticResource NullToVis}}">
+                        <StackPanel>
+                            <TextBox Text="{Binding SelectedCache.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                            <TextBlock Text="{Binding SelectedCache.ToolName, StringFormat='Environnement : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,10" />
+
+                            <!-- Espace récupérable -->
+                            <Border Background="#1F1B12" BorderBrush="#854D0E" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Espace récupérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding SelectedCache.SizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource WarningBrush}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Emplacement avec sélection du texte -->
+                            <TextBlock Text="EMPLACEMENT DU DOSSIER" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <Border Background="#12141A" CornerRadius="5" Padding="8,6" Margin="0,0,0,12">
+                                <TextBox Text="{Binding SelectedCache.Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
+                            </Border>
+
+                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,12" />
+
+                            <!-- Carte Conseiller IA : Que se passe-t-il si je vide ce cache ? -->
+                            <Border Background="#151A26" BorderBrush="#263A5E" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                        <TextBlock Text="🤖" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="CONSEILLER IA — RISQUES &amp; IMPACT" Foreground="#93C5FD" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <!-- Réponse de l'IA (texte sélectionnable) -->
+                                    <TextBox Text="{Binding CacheAiAdvice, Mode=OneWay}" 
+                                             Style="{StaticResource SelectableTextBox}" 
+                                             Foreground="{StaticResource TextPrimaryBrush}" 
+                                             FontSize="12" 
+                                             Margin="0,0,0,10" />
+
+                                    <!-- Bouton pour réanalyser avec l'IA -->
+                                    <Button Content="🔄 Actualiser l'analyse IA" 
+                                            Command="{Binding LoadCacheAdviceCommand}" 
+                                            Style="{StaticResource SecondaryButton}" 
+                                            FontSize="11" Padding="8,4" HorizontalAlignment="Left" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Boutons d'action -->
+                            <Button Content="📂 Ouvrir le dossier du cache" 
+                                    Command="{Binding OpenSelectedCacheFolderCommand}" 
+                                    Style="{StaticResource SecondaryButton}" 
+                                    Margin="0,0,0,8" />
+
+                            <Button Content="🧹 Vider ce cache maintenant" 
+                                    Command="{Binding CleanSelectedCacheCommand}" 
+                                    Style="{StaticResource DangerButton}" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

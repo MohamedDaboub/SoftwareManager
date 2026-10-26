@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.IO;
 using Application.Analysis.Caches;
 using Application.Core.Models;
 using Application.Scanner;
@@ -22,6 +23,7 @@ public partial class DevToolsViewModel : ObservableObject
 {
     private readonly IDialogService _dialogService;
     private readonly DevCacheCleaner _cacheCleaner;
+    private readonly Application.Core.Services.IAiSoftwareAssistant? _aiAssistant;
 
     [ObservableProperty]
     private ObservableCollection<DevToolItemDetails> _dotNetSdks = new();
@@ -48,6 +50,12 @@ public partial class DevToolsViewModel : ObservableObject
     private DevCacheItem? _selectedCache;
 
     [ObservableProperty]
+    private string _cacheAiAdvice = "";
+
+    [ObservableProperty]
+    private bool _isAiLoadingCacheAdvice;
+
+    [ObservableProperty]
     private string _cliTestOutput = "";
 
     [ObservableProperty]
@@ -56,10 +64,101 @@ public partial class DevToolsViewModel : ObservableObject
     [ObservableProperty]
     private bool _isScanningCaches;
 
-    public DevToolsViewModel(IDialogService dialogService, DevCacheCleaner? cacheCleaner = null)
+    public DevToolsViewModel(
+        IDialogService dialogService, 
+        DevCacheCleaner? cacheCleaner = null,
+        Application.Core.Services.IAiSoftwareAssistant? aiAssistant = null)
     {
         _dialogService = dialogService;
         _cacheCleaner = cacheCleaner ?? new DevCacheCleaner();
+        _aiAssistant = aiAssistant;
+    }
+
+    public bool HasSelection => SelectedDevTool != null || SelectedCache != null;
+
+    partial void OnSelectedCacheChanged(DevCacheItem? value)
+    {
+        if (value != null)
+        {
+            SelectedDevTool = null;
+            CacheAiAdvice = "Chargement des conseils de l'Agent IA...";
+            _ = LoadCacheAdviceAsync(value);
+        }
+        OnPropertyChanged(nameof(HasSelection));
+    }
+
+    partial void OnSelectedDevToolChanged(DevToolItemDetails? value)
+    {
+        if (value != null)
+        {
+            SelectedCache = null;
+        }
+        OnPropertyChanged(nameof(HasSelection));
+    }
+
+    [RelayCommand]
+    public async Task LoadCacheAdviceAsync(DevCacheItem? item)
+    {
+        var cache = item ?? SelectedCache;
+        if (cache == null) return;
+
+        IsAiLoadingCacheAdvice = true;
+        try
+        {
+            if (_aiAssistant != null)
+            {
+                CacheAiAdvice = await _aiAssistant.AnalyzeCacheRisksAsync(
+                    cache.Name,
+                    cache.ToolName,
+                    cache.SizeBytes,
+                    cache.Path);
+            }
+            else
+            {
+                CacheAiAdvice = $"ℹ️ Cache {cache.Name} ({cache.ToolName}) :\nCe cache conserve les paquets et fichiers temporaires téléchargés. Sa suppression est 100% sans danger pour vos codes sources et vos projets personnels.";
+            }
+        }
+        catch (Exception ex)
+        {
+            CacheAiAdvice = $"Analyse indisponible : {ex.Message}";
+        }
+        finally
+        {
+            IsAiLoadingCacheAdvice = false;
+        }
+    }
+
+    [RelayCommand]
+    public void OpenSelectedCacheFolder()
+    {
+        if (SelectedCache == null || string.IsNullOrWhiteSpace(SelectedCache.Path)) return;
+        try
+        {
+            if (Directory.Exists(SelectedCache.Path))
+            {
+                Process.Start("explorer.exe", SelectedCache.Path);
+            }
+            else
+            {
+                _dialogService.ShowMessage("Dossier introuvable", "Le répertoire du cache n'existe pas ou a déjà été vidé.");
+            }
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur", ex.Message, isError: true);
+        }
+    }
+
+    [RelayCommand]
+    public void ExplainAllCaches()
+    {
+        _dialogService.ShowMessage(
+            "Conseil IA — Purge globale des caches",
+            "🤖 Que se passe-t-il si vous videz TOUS les caches de dev ?\n\n" +
+            $"• Espace libéré : Vous récupérerez immédiatement {TotalCacheSizeFormatted} sur votre disque.\n" +
+            "• Préservation des données : 100% sûr. AUCUN projet, code source, dépôt Git ni configuration locale ne sera supprimé.\n" +
+            "• Comportement ultérieur : Lorsque vous ouvrirez ou compilerez à nouveau un projet (Node.js, C#, Android, Python, Rust), l'outil téléchargera automatiquement uniquement ce dont il a besoin.\n\n" +
+            "Recommandation : Une excellente opération de maintenance pour assainir Windows !");
     }
 
     public void LoadFromSoftware(IEnumerable<InstalledSoftware> allSoftware)

@@ -114,13 +114,13 @@
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <!-- Chemin / Clé -->
+                        <!-- Chemin / Clé (sélectionnable avec la souris/clavier) -->
                         <DataGridTemplateColumn Header="Emplacement exact" Width="4*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Path}" Foreground="{StaticResource TextPrimaryBrush}" FontFamily="Consolas" FontSize="11" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Explanation}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,1,0,0" />
+                                    <StackPanel VerticalAlignment="Center" Margin="0,2">
+                                        <TextBox Text="{Binding Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBox Text="{Binding Explanation, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,2,0,0" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

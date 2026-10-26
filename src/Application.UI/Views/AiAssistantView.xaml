@@ -197,7 +197,7 @@
                                                 Visibility="{Binding IsAssistant, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
                                             <StackPanel>
                                                 <TextBlock Text="Vous" FontSize="11" Foreground="#93C5FD" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                                <TextBlock Text="{Binding Message}" Foreground="White" FontSize="13" TextWrapping="Wrap" />
+                                                <TextBox Text="{Binding Message, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="White" FontSize="13" />
                                             </StackPanel>
                                         </Border>
 
@@ -210,7 +210,10 @@
                                                     <TextBlock Text="Agent IA" FontSize="11" Foreground="#38BDF8" FontWeight="Bold" VerticalAlignment="Center" />
                                                     <TextBlock Text="{Binding Timestamp, StringFormat=' — {0:HH:mm}'}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                                                 </StackPanel>
-                                                <TextBlock Text="{Binding Message, Converter={StaticResource MarkdownCleanConverter}}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="20" />
+                                                <TextBox Text="{Binding Message, Mode=OneWay, Converter={StaticResource MarkdownCleanConverter}}" 
+                                                         Style="{StaticResource SelectableTextBox}" 
+                                                         Foreground="{StaticResource TextPrimaryBrush}" 
+                                                         FontSize="13" />
                                             </StackPanel>
                                         </Border>
                                     </Grid>

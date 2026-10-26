@@ -21,6 +21,7 @@ public partial class SoftwareListViewModel : ObservableObject
     private readonly UninstallExecutor _uninstallerExecutor;
     private readonly ResidualAnalyzer _residualAnalyzer;
     private readonly ISoftwareStorage _storage;
+    private readonly IOrphanSoftwareCleaner _orphanCleaner;
     private readonly Func<Task> _refreshParentCallback;
 
     [ObservableProperty]
@@ -56,6 +57,7 @@ public partial class SoftwareListViewModel : ObservableObject
         "Gestionnaires de paquets (Winget/Choco/Scoop)",
         "Applications portables",
         "Désinstallation disponible",
+        "Entrées orphelines (Désinstalleur absent)",
         "Mise à jour disponible",
         "Taille inconnue"
     };
@@ -76,7 +78,8 @@ public partial class SoftwareListViewModel : ObservableObject
         UninstallExecutor uninstallerExecutor,
         ResidualAnalyzer residualAnalyzer,
         ISoftwareStorage storage,
-        Func<Task> refreshParentCallback)
+        Func<Task> refreshParentCallback,
+        IOrphanSoftwareCleaner? orphanCleaner = null)
     {
         _dialogService = dialogService;
         _sizeCalculator = sizeCalculator;
@@ -85,6 +88,7 @@ public partial class SoftwareListViewModel : ObservableObject
         _residualAnalyzer = residualAnalyzer;
         _storage = storage;
         _refreshParentCallback = refreshParentCallback;
+        _orphanCleaner = orphanCleaner ?? new OrphanSoftwareCleaner();
     }
 
     public void LoadSoftware(IEnumerable<InstalledSoftware> software)
@@ -120,6 +124,7 @@ public partial class SoftwareListViewModel : ObservableObject
             "Gestionnaires de paquets (Winget/Choco/Scoop)" => query.Where(s => s.InstallationKind is InstallationKind.Winget or InstallationKind.Chocolatey or InstallationKind.Scoop),
             "Applications portables" => query.Where(s => s.InstallationKind == InstallationKind.Portable),
             "Désinstallation disponible" => query.Where(s => s.HasUninstaller),
+            "Entrées orphelines (Désinstalleur absent)" => query.Where(s => s.IsOrphanEntry),
             "Mise à jour disponible" => query.Where(s => s.HasUpdate == true),
             "Taille inconnue" => query.Where(s => s.EstimatedSizeBytes == null),
             _ => query
@@ -200,6 +205,13 @@ public partial class SoftwareListViewModel : ObservableObject
     {
         if (SelectedSoftware == null) return;
 
+        // Si le désinstalleur ou le lecteur est absent (ex: Hogwarts Legacy sur lecteur D:)
+        if (SelectedSoftware.IsOrphanEntry)
+        {
+            await CleanOrphanEntryAsync();
+            return;
+        }
+
         var plan = _uninstallerPlanner.PlanSoftware(new[] { SelectedSoftware }, dryRun: false);
         if (plan.Operations.Count == 0 && plan.Skipped.Count > 0)
         {
@@ -259,6 +271,41 @@ public partial class SoftwareListViewModel : ObservableObject
             {
                 _dialogService.ShowMessage("Résultat de désinstallation", $"{res.Message} (Statut : {res.Status})", isError: true);
             }
+        }
+    }
+
+    [RelayCommand]
+    public async Task CleanOrphanEntryAsync()
+    {
+        if (SelectedSoftware == null) return;
+        var s = SelectedSoftware;
+
+        string reason = s.OrphanReason ?? "Désinstalleur introuvable ou lecteur absent";
+        if (!_dialogService.ShowConfirmation(
+            "Suppression forcée de l'entrée orpheline",
+            $"Le logiciel « {s.Name} » est une entrée orpheline :\n{reason}\n\n" +
+            "Voulez-vous supprimer définitivement cette entrée du registre Windows ainsi que ses raccourcis du menu Démarrer ?\n\n" +
+            "Cette action nécessite l'élévation administrateur (UAC)."))
+        {
+            return;
+        }
+
+        bool success = await _orphanCleaner.CleanOrphanSoftwareAsync(s);
+        if (success)
+        {
+            AllSoftware.Remove(s);
+            FilteredSoftware.Remove(s);
+            SelectedSoftware = null;
+            _dialogService.ShowMessage(
+                "Entrée supprimée",
+                $"L'entrée orpheline « {s.Name} » a été supprimée avec succès du registre Windows.");
+        }
+        else
+        {
+            _dialogService.ShowMessage(
+                "Échec de la suppression",
+                "Impossible de supprimer l'entrée de registre. Vérifiez que vous avez validé la demande d'élévation Administrateur (UAC).",
+                isError: true);
         }
     }
 
