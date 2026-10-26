@@ -12,5 +12,7 @@
     <ProjectReference Include="..\..\src\Application.Security\Application.Security.csproj" />
     <ProjectReference Include="..\..\src\Application.Analysis\Application.Analysis.csproj" />
     <ProjectReference Include="..\..\src\Application.Uninstaller\Application.Uninstaller.csproj" />
+    <ProjectReference Include="..\..\src\Application.Storage\Application.Storage.csproj" />
+    <ProjectReference Include="..\..\src\Application.Scanner\Application.Scanner.csproj" />
   </ItemGroup>
 </Project>

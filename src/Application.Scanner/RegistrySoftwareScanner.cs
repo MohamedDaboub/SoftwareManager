@@ -80,6 +80,7 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
         var version = (key.GetValue("DisplayVersion") as string)?.Trim();
         var uninstall = (key.GetValue("UninstallString") as string)?.Trim();
         var quiet = (key.GetValue("QuietUninstallString") as string)?.Trim();
+        var icon = (key.GetValue("DisplayIcon") as string)?.Trim().Trim('"');
         var location = (key.GetValue("InstallLocation") as string)?.Trim().Trim('"');
         if (!string.IsNullOrEmpty(location) && !(location.Length > 2 && (location[1] == ':' || location.StartsWith(@"\\"))))
             location = null;
@@ -111,8 +112,10 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
             DisplayVersion = version,
             InstallDate = ParseDate(key.GetValue("InstallDate") as string),
             Architecture = arch,
+            InstallationKind = productCode is not null ? InstallationKind.Msi : InstallationKind.Win32,
             DeclaredSizeBytes = sizeKb is > 0 ? sizeKb * 1024 : null,
             InstallLocation = location,
+            DisplayIcon = icon,
             Source = $"Registre ({label})",
             UninstallString = uninstall,
             QuietUninstallString = quiet,

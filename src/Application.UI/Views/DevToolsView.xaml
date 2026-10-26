@@ -1,0 +1,158 @@
+<UserControl x:Class="Application.UI.Views.DevToolsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:DevToolsViewModel}"
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <converters:FileSizeConverter x:Key="FileSizeConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <!-- En-tête -->
+            <RowDefinition Height="Auto" />
+            <!-- Contenu : colonnes catégories + panneau console test -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+            <StackPanel>
+                <TextBlock Text="🛠️ Environnements et Outils de Développement" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                <TextBlock Text="Détection approfondie des SDKs, compilateurs, runtimes et suites de développement installés sur votre poste." 
+                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+            </StackPanel>
+        </Border>
+
+        <!-- Contenu divisé en deux volets -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <!-- Liste des outils par onglets / sections -->
+                <ColumnDefinition Width="*" />
+                <!-- Inspecteur et terminal de test -->
+                <ColumnDefinition Width="380" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Volet gauche : Onglets d'outils -->
+            <TabControl Grid.Column="0" Background="Transparent" BorderThickness="0" Margin="0,0,12,0">
+                <!-- 1. SDKs .NET -->
+                <TabItem Header=".NET SDKs" FontSize="13">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                        <DataGrid ItemsSource="{Binding DotNetSdks}"
+                                  SelectedItem="{Binding SelectedDevTool}"
+                                  Style="{StaticResource ModernDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="SDK" Binding="{Binding Software.Name}" Width="2*" />
+                                <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.2*" />
+                                <DataGridTextColumn Header="Emplacement" Binding="{Binding Software.InstallLocation}" Width="3*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </TabItem>
+
+                <!-- 2. Runtimes .NET -->
+                <TabItem Header=".NET Runtimes" FontSize="13">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                        <DataGrid ItemsSource="{Binding DotNetRuntimes}"
+                                  SelectedItem="{Binding SelectedDevTool}"
+                                  Style="{StaticResource ModernDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Runtime" Binding="{Binding Software.Name}" Width="2*" />
+                                <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.2*" />
+                                <DataGridTextColumn Header="Source" Binding="{Binding Software.Source}" Width="1.5*" />
+                                <DataGridTextColumn Header="Emplacement" Binding="{Binding Software.InstallLocation}" Width="2.5*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </TabItem>
+
+                <!-- 3. Visual Studio -->
+                <TabItem Header="Visual Studio" FontSize="13">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                        <DataGrid ItemsSource="{Binding VisualStudioInstances}"
+                                  SelectedItem="{Binding SelectedDevTool}"
+                                  Style="{StaticResource ModernDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Produit" Binding="{Binding Software.Name}" Width="2.5*" />
+                                <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.5*" />
+                                <DataGridTextColumn Header="Emplacement" Binding="{Binding Software.InstallLocation}" Width="3*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </TabItem>
+
+                <!-- 4. Compilateurs & CLI -->
+                <TabItem Header="Compilateurs &amp; CLI" FontSize="13">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                        <DataGrid ItemsSource="{Binding CompilersAndCli}"
+                                  SelectedItem="{Binding SelectedDevTool}"
+                                  Style="{StaticResource ModernDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Outil" Binding="{Binding Software.Name}" Width="2*" />
+                                <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.2*" />
+                                <DataGridTextColumn Header="Éditeur / Projet" Binding="{Binding Software.Publisher}" Width="2*" />
+                                <DataGridTextColumn Header="Source" Binding="{Binding Software.Source}" Width="1.5*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </TabItem>
+            </TabControl>
+
+            <!-- Volet droit : Inspecteur et console d'exécution -->
+            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <Grid>
+                    <!-- Aucun outil sélectionné -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding SelectedDevTool, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
+                        <TextBlock Text="⚡" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                        <TextBlock Text="Sélectionnez un outil de dev" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Text="Pour inspecter ses dépendances et vérifier son bon fonctionnement en direct." 
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <!-- Détails de l'outil sélectionné -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding SelectedDevTool, Converter={StaticResource NullToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedDevTool.Software.Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SelectedDevTool.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,12" />
+
+                            <TextBlock Text="DÉPENDANCES ET USAGE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding SelectedDevTool.KnownDependencies}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                            <TextBlock Text="MÉTHODE DE DÉSINSTALLATION CONSEILLÉE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{Binding SelectedDevTool.RecommendedUninstallMethod}" Foreground="{StaticResource WarningBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,14" />
+
+                            <!-- Vérification en direct par CLI -->
+                            <TextBlock Text="VÉRIFICATION EN DIRECT" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="Commande de test :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <Border Background="#12141A" CornerRadius="4" Padding="8,6" Margin="0,4,0,8">
+                                <TextBlock Text="{Binding SelectedDevTool.VerificationCommand}" Foreground="#38BDF8" FontFamily="Consolas" FontSize="12" />
+                            </Border>
+
+                            <Button Content="▶️ Tester la commande" Command="{Binding TestCliCommandCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,0,12" />
+
+                            <!-- Sortie console -->
+                            <TextBlock Text="Sortie console retournée :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4" />
+                            <Border Background="#0C0E14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" MinHeight="100">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <TextBlock Text="{Binding CliTestOutput, TargetNullValue='Cliquez sur Tester pour exécuter la commande.'}" 
+                                               Foreground="#4ADE80" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" />
+                                </ScrollViewer>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

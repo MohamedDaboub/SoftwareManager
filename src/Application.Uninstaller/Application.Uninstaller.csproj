@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Application.Core\Application.Core.csproj" />
     <ProjectReference Include="..\Application.Analysis\Application.Analysis.csproj" />
+    <ProjectReference Include="..\Application.Security\Application.Security.csproj" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.*" />
   </ItemGroup>
 </Project>

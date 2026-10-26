@@ -1,10 +1,18 @@
 namespace Application.Uninstaller;
 
-public enum OperationKind { RunUninstaller, OpenVisualStudioInstaller }
+public enum OperationKind
+{
+    RunUninstaller,
+    OpenVisualStudioInstaller,
+    RemoveAppxPackage,
+    RunPackageManager,
+    DeletePortableFolder
+}
 
 public sealed record UninstallOperation(
     string ItemId, string DisplayName, string? Publisher, OperationKind Kind,
-    string FileName, string Arguments, string Summary, long? EstimatedSizeBytes);
+    string FileName, string Arguments, string Summary, long? EstimatedSizeBytes,
+    string? TargetFolderPath = null);
 
 public sealed record SkippedItem(string ItemId, string DisplayName, string Reason);
 

@@ -4,6 +4,8 @@
     <Project Path="src/Application.Core/Application.Core.csproj" />
     <Project Path="src/Application.Scanner/Application.Scanner.csproj" />
     <Project Path="src/Application.Security/Application.Security.csproj" />
+    <Project Path="src/Application.Storage/Application.Storage.csproj" />
+    <Project Path="src/Application.UI/Application.UI.csproj" />
     <Project Path="src/Application.Uninstaller/Application.Uninstaller.csproj" />
   </Folder>
   <Folder Name="/tests/">

@@ -1,0 +1,254 @@
+<UserControl x:Class="Application.UI.Views.SoftwareListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:SoftwareListViewModel}"
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <converters:FileSizeConverter x:Key="FileSizeConverter" />
+        <converters:ConfidenceToBadgeConverter x:Key="ConfidenceConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <!-- Barre d'outils, filtres et recherche -->
+            <RowDefinition Height="Auto" />
+            <!-- Contenu principal : tableau + panneau latéral de détails -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Barre d'outils et filtres -->
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <!-- Barre de recherche -->
+                    <ColumnDefinition Width="260" />
+                    <!-- Filtres -->
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <!-- Espace flexible -->
+                    <ColumnDefinition Width="*" />
+                    <!-- Boutons d'action -->
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Recherche instantanée -->
+                <TextBox Grid.Column="0" 
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" 
+                         Style="{StaticResource ModernTextBox}" 
+                         ToolTip="Recherche instantanée par nom ou éditeur…" />
+
+                <!-- Filtre Catégorie -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <TextBlock Text="Filtre :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="13" />
+                    <ComboBox ItemsSource="{Binding FilterOptions}" 
+                              SelectedItem="{Binding SelectedFilter}" 
+                              Width="210" Height="32" VerticalContentAlignment="Center" />
+                </StackPanel>
+
+                <!-- Tri -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <TextBlock Text="Tri :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="13" />
+                    <ComboBox ItemsSource="{Binding SortOptions}" 
+                              SelectedItem="{Binding SelectedSort}" 
+                              Width="180" Height="32" VerticalContentAlignment="Center" />
+                </StackPanel>
+
+                <!-- Actions globales (Exportation) -->
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="📊 Exporter CSV" Command="{Binding ExportCsvCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
+                    <Button Content="📄 Exporter JSON" Command="{Binding ExportJsonCommand}" Style="{StaticResource SecondaryButton}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Grille principale + Panneau détails -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Table des logiciels -->
+            <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,0,12,0" ClipToBounds="True">
+                <DataGrid ItemsSource="{Binding FilteredSoftware}"
+                          SelectedItem="{Binding SelectedSoftware}"
+                          Style="{StaticResource ModernDataGrid}">
+                    <DataGrid.Columns>
+                        <!-- Nom -->
+                        <DataGridTemplateColumn Header="Nom du logiciel" Width="2*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="📦" Margin="0,0,8,0" FontSize="14" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Éditeur -->
+                        <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="1.4*" />
+
+                        <!-- Version -->
+                        <DataGridTextColumn Header="Version" Binding="{Binding DisplayVersion}" Width="1*" />
+
+                        <!-- Type & Architecture -->
+                        <DataGridTemplateColumn Header="Type" Width="1.1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="#252A38" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding InstallationKind}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Taille déclarée -->
+                        <DataGridTemplateColumn Header="Taille déclarée" Width="1.1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DeclaredSizeBytes, Converter={StaticResource FileSizeConverter}}" 
+                                               Foreground="{StaticResource TextSecondaryBrush}" 
+                                               VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Taille mesurée -->
+                        <DataGridTemplateColumn Header="Taille mesurée" Width="1.1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding MeasuredSizeBytes, Converter={StaticResource FileSizeConverter}}" 
+                                               Foreground="{StaticResource SuccessBrush}" 
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+
+                        <!-- Statut / MàJ -->
+                        <DataGridTemplateColumn Header="Mise à jour" Width="1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1C3829" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left"
+                                            Visibility="{Binding HasUpdate, Converter={StaticResource NullToVis}}">
+                                        <TextBlock Text="{Binding AvailableVersion, StringFormat='v{0}'}" FontSize="11" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" />
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- Panneau latéral de détails de l'application sélectionnée -->
+            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <Grid>
+                    <!-- Message si aucune sélection -->
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding SelectedSoftware, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
+                        <TextBlock Text="ℹ️" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                        <TextBlock Text="Sélectionnez un logiciel" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                        <TextBlock Text="Pour afficher ses détails, calculer sa taille réelle ou le désinstaller." 
+                                   Foreground="{StaticResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
+                    </StackPanel>
+
+                    <!-- Détails complets si sélectionné -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                  Visibility="{Binding SelectedSoftware, Converter={StaticResource NullToVis}}">
+                        <StackPanel>
+                            <!-- Titre et éditeur -->
+                            <TextBlock Text="{Binding SelectedSoftware.Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="17" FontWeight="Bold" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding SelectedSoftware.Publisher, TargetNullValue='Éditeur inconnu'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" Margin="0,2,0,10" />
+
+                            <!-- Badges -->
+                            <WrapPanel Margin="0,0,0,14">
+                                <Border Background="#252A38" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
+                                    <TextBlock Text="{Binding SelectedSoftware.Architecture}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
+                                </Border>
+                                <Border Background="#2A2438" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
+                                    <TextBlock Text="{Binding SelectedSoftware.InstallationKind}" FontSize="11" Foreground="#C084FC" FontWeight="SemiBold" />
+                                </Border>
+                                <Border Background="#1C2E3D" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
+                                    <TextBlock Text="{Binding SelectedSoftware.Confidence, Converter={StaticResource ConfidenceConverter}}" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold" />
+                                </Border>
+                            </WrapPanel>
+
+                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,12" />
+
+                            <!-- Tailles de stockage détaillées -->
+                            <TextBlock Text="ESPACE DISQUE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Taille déclarée (registre) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.DeclaredSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                            </Grid>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Taille mesurée (fichiers) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.MeasuredSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource SuccessBrush}" FontSize="12" FontWeight="SemiBold" />
+                            </Grid>
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Cache &amp; temporaires :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.CacheSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource WarningBrush}" FontSize="12" FontWeight="SemiBold" />
+                            </Grid>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Données utilisateur (AppData) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.UserDataSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                            </Grid>
+
+                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,12" />
+
+                            <!-- Informations système -->
+                            <TextBlock Text="INFORMATIONS SYSTÈME" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="Emplacement d'installation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <TextBlock Text="{Binding SelectedSoftware.InstallLocation, TargetNullValue='Non renseigné'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,8" />
+
+                            <TextBlock Text="Source de détection :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <TextBlock Text="{Binding SelectedSoftware.Source}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,8" />
+
+                            <TextBlock Text="Commande de désinstallation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <TextBlock Text="{Binding SelectedSoftware.UninstallString, TargetNullValue='Désinstallation automatique indisponible'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,16" FontFamily="Consolas" />
+
+                            <!-- Boutons d'action sur le logiciel sélectionné -->
+                            <Button Content="🔍 Calculer la taille réelle" 
+                                    Command="{Binding CalculateSelectedSizeCommand}" 
+                                    Style="{StaticResource SecondaryButton}" 
+                                    Margin="0,0,0,8" />
+
+                            <Button Content="📂 Ouvrir l'emplacement" 
+                                    Command="{Binding OpenLocationCommand}" 
+                                    Style="{StaticResource SecondaryButton}" 
+                                    Margin="0,0,0,8" />
+
+                            <Button Content="🗑️ Désinstaller ce logiciel" 
+                                    Command="{Binding UninstallSelectedCommand}" 
+                                    Style="{StaticResource DangerButton}" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

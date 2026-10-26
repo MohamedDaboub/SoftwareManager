@@ -1,0 +1,94 @@
+<UserControl x:Class="Application.UI.Views.HistoryLogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:HistoryViewModel}"
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <converters:FileSizeConverter x:Key="FileSizeConverter" />
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <!-- En-tête -->
+            <RowDefinition Height="Auto" />
+            <!-- Onglets Historique / Journaux -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- En-tête -->
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="📜 Historique &amp; Journal des Opérations" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Consultez les journaux des désinstallations effectuées, les codes de sortie retournés par Windows et l'historique des analyses." 
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
+                <Button Grid.Column="1" Content="🔄 Actualiser" Command="{Binding RefreshLogsCommand}" Style="{StaticResource SecondaryButton}" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+
+        <!-- Onglets -->
+        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+            <!-- Journal des désinstallations -->
+            <TabItem Header="Désinstallations" FontSize="13">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                    <DataGrid ItemsSource="{Binding UninstallLogs}"
+                              Style="{StaticResource ModernDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Date &amp; Heure" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="1.4*" />
+                            <DataGridTextColumn Header="Logiciel" Binding="{Binding SoftwareName}" Width="2*" />
+                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="1.5*" />
+                            <DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="1.2*" />
+                            <DataGridTextColumn Header="Code sortie" Binding="{Binding ExitCode}" Width="0.9*" />
+                            <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="3*" />
+                            <DataGridTemplateColumn Header="Espace libéré" Width="1.1*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding FreedBytes, Converter={StaticResource FileSizeConverter}}" 
+                                                   Foreground="{StaticResource SuccessBrush}" 
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+
+            <!-- Historique des analyses -->
+            <TabItem Header="Analyses effectuées" FontSize="13">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="0,8,8,8" Padding="12">
+                    <DataGrid ItemsSource="{Binding ScanHistory}"
+                              Style="{StaticResource ModernDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Date &amp; Heure" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="2*" />
+                            <DataGridTextColumn Header="Logiciels détectés" Binding="{Binding SoftwareCount}" Width="1.5*" />
+                            <DataGridTemplateColumn Header="Espace disque total estimé" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding TotalEstimatedBytes, Converter={StaticResource FileSizeConverter}}" 
+                                                   Foreground="{StaticResource PrimaryAccentBrush}" 
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Outils de développement" Binding="{Binding DevToolCount}" Width="2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

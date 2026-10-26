@@ -1,0 +1,95 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Data;
+using System.Windows.Media;
+using Application.Analysis.Cleanup;
+using Application.Core.Models;
+
+namespace Application.UI.Converters;
+
+public sealed class NullToVisibilityConverter : IValueConverter
+{
+    public bool Invert { get; set; }
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        bool isNullOrEmpty = value switch
+        {
+            null => true,
+            string s => string.IsNullOrWhiteSpace(s),
+            _ => false
+        };
+
+        if (Invert) isNullOrEmpty = !isNullOrEmpty;
+
+        return isNullOrEmpty ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+public sealed class CategoryToBrushConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is CleanupCategory cat)
+        {
+            return cat switch
+            {
+                CleanupCategory.LikelyUnneeded => new SolidColorBrush(Color.FromRgb(16, 185, 129)),     // Émeraude / Vert
+                CleanupCategory.NeedsReview => new SolidColorBrush(Color.FromRgb(245, 158, 11)),       // Ambre / Jaune
+                CleanupCategory.PotentiallyRequired => new SolidColorBrush(Color.FromRgb(59, 130, 246)), // Bleu
+                CleanupCategory.ProtectedSystem => new SolidColorBrush(Color.FromRgb(156, 163, 175)),   // Gris discret
+                _ => new SolidColorBrush(Colors.Gray)
+            };
+        }
+        return new SolidColorBrush(Colors.Gray);
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+public sealed class CategoryToBadgeConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is CleanupCategory cat)
+        {
+            return cat switch
+            {
+                CleanupCategory.LikelyUnneeded => "Probablement inutile",
+                CleanupCategory.NeedsReview => "À vérifier",
+                CleanupCategory.PotentiallyRequired => "Potentiellement nécessaire",
+                CleanupCategory.ProtectedSystem => "Système protégé",
+                _ => "Inconnu"
+            };
+        }
+        return "";
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+public sealed class ConfidenceToBadgeConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is DetectionConfidence conf)
+        {
+            return conf switch
+            {
+                DetectionConfidence.High => "Fiabilité haute",
+                DetectionConfidence.Medium => "Fiabilité moyenne",
+                DetectionConfidence.Low => "Fiabilité faible",
+                _ => ""
+            };
+        }
+        return "";
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}

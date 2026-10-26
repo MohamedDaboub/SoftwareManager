@@ -1,0 +1,33 @@
+using Application.Core.Models;
+
+namespace Application.Storage;
+
+public sealed record ScanHistoryRecord
+{
+    public DateTime Timestamp { get; init; } = DateTime.UtcNow;
+    public int SoftwareCount { get; init; }
+    public long TotalEstimatedBytes { get; init; }
+    public int DevToolCount { get; init; }
+}
+
+public sealed record UninstallLogRecord
+{
+    public DateTime Timestamp { get; init; } = DateTime.UtcNow;
+    public required string SoftwareId { get; init; }
+    public required string SoftwareName { get; init; }
+    public string? Publisher { get; init; }
+    public string? Version { get; init; }
+    public string Status { get; init; } = "";
+    public int? ExitCode { get; init; }
+    public string Message { get; init; } = "";
+    public long? FreedBytes { get; init; }
+}
+
+public sealed class AppSettings
+{
+    public bool DarkMode { get; set; } = true;
+    public bool AutoCalculateSizeOnSelection { get; set; } = false;
+    public bool CheckUpdatesOnStartup { get; set; } = true;
+    public bool ConfirmSensitiveActions { get; set; } = true;
+    public string DefaultExportDirectory { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+}

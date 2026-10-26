@@ -1,7 +1,6 @@
 <Project>
   <PropertyGroup>
-    <!-- Si le SDK .NET 10 n'est pas installé, remplacez par net8.0 (et net8.0-windows dans Application.Scanner). -->
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>

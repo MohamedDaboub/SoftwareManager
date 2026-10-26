@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon></ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Application.Core\Application.Core.csproj" />
+    <ProjectReference Include="..\Application.Scanner\Application.Scanner.csproj" />
+    <ProjectReference Include="..\Application.Analysis\Application.Analysis.csproj" />
+    <ProjectReference Include="..\Application.Uninstaller\Application.Uninstaller.csproj" />
+    <ProjectReference Include="..\Application.Security\Application.Security.csproj" />
+    <ProjectReference Include="..\Application.Storage\Application.Storage.csproj" />
+  </ItemGroup>
+</Project>

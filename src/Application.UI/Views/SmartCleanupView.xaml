@@ -1,0 +1,162 @@
+<UserControl x:Class="Application.UI.Views.SmartCleanupView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:SmartCleanupViewModel}"
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <converters:FileSizeConverter x:Key="FileSizeConverter" />
+        <converters:CategoryToBrushConverter x:Key="CategoryBrushConverter" />
+        <converters:CategoryToBadgeConverter x:Key="CategoryBadgeConverter" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+    </UserControl.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <!-- Bandeau explicatif -->
+            <RowDefinition Height="Auto" />
+            <!-- Barre de synthèse et actions -->
+            <RowDefinition Height="Auto" />
+            <!-- Liste et détails -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Bandeau d'information -->
+        <Border Grid.Row="0" Background="#182338" BorderBrush="#26416D" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="🧠" FontSize="26" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="Mode de nettoyage intelligent du PC" Foreground="White" FontSize="15" FontWeight="Bold" />
+                    <TextBlock Text="Analyse vos environnements de développement, .NET SDKs, runtimes, compilateurs et dépendances. Distingue les correctifs obsolètes des versions indispensables et protège systématiquement vos composants critiques."
+                               Foreground="#93C5FD" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Barre de synthèse et contrôles d'action -->
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,14">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <!-- Statistiques de sélection -->
+                    <ColumnDefinition Width="Auto" />
+                    <!-- Espace flexible -->
+                    <ColumnDefinition Width="*" />
+                    <!-- Boutons d'action -->
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Résumé de la sélection -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#13161F" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Sélectionnés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <TextBlock Text="{Binding SelectedCount}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Background="#13161F" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Espace libérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <TextBlock Text="{Binding FreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Filtre Catégorie -->
+                    <ComboBox ItemsSource="{Binding CategoryFilters}" 
+                              SelectedItem="{Binding SelectedCategoryFilter}" 
+                              Width="210" Height="32" VerticalContentAlignment="Center" Margin="10,0,0,0" />
+                </StackPanel>
+
+                <!-- Actions et Simulation -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Toggle Simulation -->
+                    <CheckBox IsChecked="{Binding IsDryRun}" VerticalAlignment="Center" Margin="0,0,16,0" Cursor="Hand">
+                        <TextBlock Text="Mode simulation (Dry Run)" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" FontSize="12" />
+                    </CheckBox>
+
+                    <Button Content="🔄 Vérifier les dépendances" Command="{Binding CheckDependenciesCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                    <Button Content="✅ Recommander (inutiles)" Command="{Binding SelectAllLikelyUnneededCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
+                    <Button Content="🧹 Désinstaller la sélection" Command="{Binding UninstallSelectedCommand}" Style="{StaticResource DangerButton}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Liste des recommandations et explications détaillées -->
+        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+            <DataGrid ItemsSource="{Binding FilteredRecommendations}"
+                      SelectedItem="{Binding SelectedItem}"
+                      Style="{StaticResource ModernDataGrid}">
+                <DataGrid.Columns>
+                    <!-- Case à cocher -->
+                    <DataGridTemplateColumn Width="50">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" 
+                                          IsEnabled="{Binding CanBeSelected}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Statut Catégorie -->
+                    <DataGridTemplateColumn Header="Recommandation" Width="1.5*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="{Binding Category, Converter={StaticResource CategoryBrushConverter}}" CornerRadius="4" Padding="8,3" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Category, Converter={StaticResource CategoryBadgeConverter}}" FontSize="11" Foreground="White" FontWeight="Bold" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Composant -->
+                    <DataGridTemplateColumn Header="Composant &amp; Version" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="{Binding Item.DevTool}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Justification et raison -->
+                    <DataGridTemplateColumn Header="Explication / Dépendances" Width="3.5*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Center" Margin="0,2">
+                                    <TextBlock Text="{Binding ReasonsSummary}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding DependentsSummary, StringFormat='Dépendances identifiées : {0}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Taille estimée -->
+                    <DataGridTemplateColumn Header="Taille estimée" Width="1.1*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding EstimatedSizeBytes, Converter={StaticResource FileSizeConverter}}" 
+                                           Foreground="{StaticResource TextSecondaryBrush}" 
+                                           VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <!-- Conseil d'action -->
+                    <DataGridTextColumn Header="Action conseillée" Binding="{Binding Advice}" Width="2*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>
