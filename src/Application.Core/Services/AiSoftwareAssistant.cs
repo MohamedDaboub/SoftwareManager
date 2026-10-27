@@ -1,6 +1,9 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using Application.Core.Models;
+using Application.Core.Services.Llm;
 
 namespace Application.Core.Services;
 
@@ -24,6 +27,15 @@ public sealed record SoftwareAiAnalysis
     public required string SystemImpact { get; init; }
     public required string DiskOptimizationTips { get; init; }
     public string? Alternatives { get; init; }
+
+    /// <summary>Origine de l'analyse : « Ollama · llama3.2 », « Moteur hors-ligne »…</summary>
+    public string Source { get; init; } = "Moteur hors-ligne";
+
+    /// <summary>Vrai si un modèle d'IA a rédigé l'analyse (sinon : base de connaissances intégrée).</summary>
+    public bool IsFromModel { get; init; }
+
+    /// <summary>Si l'IA configurée a échoué, la raison (affichée à l'utilisateur).</summary>
+    public string? FallbackReason { get; init; }
 }
 
 public sealed record AiChatMessage
@@ -32,23 +44,76 @@ public sealed record AiChatMessage
     public required string Message { get; init; }
     public DateTime Timestamp { get; init; } = DateTime.Now;
     public bool IsAssistant { get; init; }
+    public bool IsError { get; init; }
+    public string? Source { get; init; }
 }
 
 public sealed class AiSettings
 {
-    public string Provider { get; set; } = "Offline"; // "Offline", "Gemini", "OpenAI", "Ollama"
+    public string Provider { get; set; } = "Offline"; // "Offline", "Ollama", "Claude", "OpenAI", "Gemini"
     public string ApiKey { get; set; } = "";
     public string EndpointUrl { get; set; } = "";
     public string ModelName { get; set; } = "";
+
+    public AiSettings Clone() => new()
+    {
+        Provider = Provider,
+        ApiKey = ApiKey,
+        EndpointUrl = EndpointUrl,
+        ModelName = ModelName
+    };
+}
+
+/// <summary>Informations sur la dernière requête IA (qui a répondu, et pourquoi on est éventuellement retombé en hors-ligne).</summary>
+public sealed record AiRunInfo
+{
+    public required string Provider { get; init; }
+    public string Model { get; init; } = "";
+    public bool UsedModel { get; init; }
+    public string? FallbackReason { get; init; }
+    public TimeSpan Elapsed { get; init; }
+
+    public string Label => UsedModel
+        ? (string.IsNullOrWhiteSpace(Model) ? Provider : $"{Provider} · {Model}")
+        : "Moteur hors-ligne";
+}
+
+/// <summary>Fragment d'une réponse en flux. Le dernier élément porte <see cref="Run"/>.</summary>
+public sealed record AiStreamChunk
+{
+    public string Text { get; init; } = "";
+
+    /// <summary>Si vrai, <see cref="Text"/> remplace tout ce qui a été reçu jusque-là (ex. repli hors-ligne).</summary>
+    public bool ReplaceAll { get; init; }
+
+    public AiRunInfo? Run { get; init; }
+}
+
+public sealed record AiConnectionStatus
+{
+    public bool IsReachable { get; init; }
+    public bool IsReady { get; init; }
+    public string Message { get; init; } = "";
+    public string? ServerVersion { get; init; }
+    public IReadOnlyList<string> Models { get; init; } = Array.Empty<string>();
 }
 
 public interface IAiSoftwareAssistant
 {
     Task<SoftwareAiAnalysis> AnalyzeSoftwareAsync(InstalledSoftware software, CancellationToken ct = default);
     Task<string> AskQuestionAsync(InstalledSoftware software, string userQuestion, IReadOnlyList<AiChatMessage> history, CancellationToken ct = default);
+
+    /// <summary>Réponse en flux (mot à mot). <paramref name="history"/> contient les messages précédant la question.</summary>
+    IAsyncEnumerable<AiStreamChunk> StreamAnswerAsync(InstalledSoftware software, string userQuestion, IReadOnlyList<AiChatMessage> history, CancellationToken ct = default);
+
     Task<string> AnalyzeCacheRisksAsync(string cacheName, string toolEnvironment, long? sizeBytes, string path, CancellationToken ct = default);
+
+    /// <summary>Teste la configuration (celle passée en paramètre, ou l'actuelle) : serveur joignable, modèle prêt.</summary>
+    Task<AiConnectionStatus> TestConnectionAsync(AiSettings? settings = null, CancellationToken ct = default);
+
     void UpdateSettings(AiSettings settings);
     AiSettings CurrentSettings { get; }
+    AiRunInfo? LastRun { get; }
 }
 
 public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
@@ -57,57 +122,431 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
     private AiSettings _settings = new();
 
     public AiSettings CurrentSettings => _settings;
+    public AiRunInfo? LastRun { get; private set; }
 
     public AiSoftwareAssistant(HttpClient? httpClient = null)
     {
-        _httpClient = httpClient ?? new HttpClient();
+        // Les délais sont gérés requête par requête (chargement d'un modèle local = plusieurs dizaines de secondes).
+        _httpClient = httpClient ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
     }
 
     public void UpdateSettings(AiSettings settings)
     {
-        _settings = settings ?? new AiSettings();
+        _settings = settings?.Clone() ?? new AiSettings();
     }
+
+    private ILlmClient? CreateClient() => AiProviderInfo.CreateClient(_settings, _httpClient);
+
+    // ───────────────────────── Analyse d'un logiciel ─────────────────────────
 
     public async Task<SoftwareAiAnalysis> AnalyzeSoftwareAsync(InstalledSoftware software, CancellationToken ct = default)
     {
-        // 1. Si une API externe est configurée et active, tenter l'appel
-        if (_settings.Provider is not "Offline" && !string.IsNullOrWhiteSpace(_settings.ApiKey))
+        var offline = AnalyzeOffline(software);
+
+        var client = CreateClient();
+        if (client is null)
         {
-            try
-            {
-                var onlineResult = await AnalyzeWithOnlineLlmAsync(software, ct);
-                if (onlineResult != null) return onlineResult;
-            }
-            catch
-            {
-                // Fallback transparent vers le moteur hors-ligne si l'API échoue ou n'est pas joignable
-            }
+            LastRun = OfflineRun(null);
+            return offline;
         }
 
-        // 2. Moteur d'analyse hors-ligne intelligent
-        return AnalyzeOffline(software);
+        var clock = Stopwatch.StartNew();
+        string? failure;
+        try
+        {
+            var request = new LlmRequest
+            {
+                Messages = new[]
+                {
+                    new LlmMessage("system", AiPrompts.AnalysisSystem),
+                    new LlmMessage("user", AiPrompts.BuildAnalysisRequest(software))
+                },
+                Temperature = 0.2,
+                MaxTokens = 1500,
+                JsonOutput = true,
+                JsonSchema = AiProviderInfo.Is(_settings.Provider, AiProviderInfo.Ollama) ? AiPrompts.AnalysisJsonSchema : null
+            };
+
+            string raw = await CompleteAsync(client, request, ct);
+            string source = $"{client.ProviderName} · {client.ActiveModel}";
+            var merged = SoftwareAnalysisParser.ParseAndMerge(raw, software, offline, source);
+            if (merged is not null)
+            {
+                LastRun = new AiRunInfo
+                {
+                    Provider = client.ProviderName,
+                    Model = client.ActiveModel,
+                    UsedModel = true,
+                    Elapsed = clock.Elapsed
+                };
+                return merged;
+            }
+
+            failure = "Le modèle a répondu dans un format inexploitable. Essayez un modèle plus grand ou relancez l'analyse.";
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            failure = ex.Message;
+        }
+
+        LastRun = OfflineRun(failure, clock.Elapsed);
+        return offline with { FallbackReason = failure };
     }
+
+    // ───────────────────────── Questions / réponses ─────────────────────────
 
     public async Task<string> AskQuestionAsync(InstalledSoftware software, string userQuestion, IReadOnlyList<AiChatMessage> history, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(userQuestion))
-            return "Veuillez poser une question sur cette application.";
-
-        if (_settings.Provider is not "Offline" && !string.IsNullOrWhiteSpace(_settings.ApiKey))
+        var sb = new StringBuilder();
+        await foreach (var chunk in StreamAnswerAsync(software, userQuestion, history, ct))
         {
-            try
-            {
-                var answer = await AskOnlineLlmAsync(software, userQuestion, history, ct);
-                if (!string.IsNullOrWhiteSpace(answer)) return answer;
-            }
-            catch
-            {
-                // Fallback transparent
-            }
+            if (chunk.ReplaceAll) sb.Clear();
+            sb.Append(chunk.Text);
         }
 
-        return AnswerQuestionOffline(software, userQuestion);
+        return sb.ToString();
     }
+
+    public async IAsyncEnumerable<AiStreamChunk> StreamAnswerAsync(
+        InstalledSoftware software,
+        string userQuestion,
+        IReadOnlyList<AiChatMessage> history,
+        [EnumeratorCancellation] CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(userQuestion))
+        {
+            yield return new AiStreamChunk { Text = "Veuillez poser une question sur cette application.", Run = OfflineRun(null) };
+            yield break;
+        }
+
+        var client = CreateClient();
+        if (client is null)
+        {
+            var run = OfflineRun(null);
+            LastRun = run;
+            yield return new AiStreamChunk { Text = AnswerQuestionOffline(software, userQuestion), Run = run };
+            yield break;
+        }
+
+        var clock = Stopwatch.StartNew();
+        var request = new LlmRequest
+        {
+            Messages = BuildChatMessages(software, userQuestion, history),
+            Temperature = 0.4,
+            MaxTokens = 1500
+        };
+
+        var raw = new StringBuilder();
+        string shown = "";
+        string? failure = null;
+
+        await using var enumerator = client.StreamAsync(request, ct).GetAsyncEnumerator(ct);
+        while (true)
+        {
+            string? piece = null;
+            bool hasNext;
+            try
+            {
+                hasNext = await enumerator.MoveNextAsync();
+                if (hasNext) piece = enumerator.Current;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                failure = ex.Message;
+                break;
+            }
+
+            if (!hasNext) break;
+
+            raw.Append(piece);
+            string visible = ThinkTagFilter.Strip(raw.ToString(), final: false);
+            if (visible.Length == 0) continue;
+
+            if (visible.StartsWith(shown, StringComparison.Ordinal))
+            {
+                if (visible.Length > shown.Length)
+                    yield return new AiStreamChunk { Text = visible[shown.Length..] };
+            }
+            else
+            {
+                yield return new AiStreamChunk { Text = visible, ReplaceAll = true };
+            }
+
+            shown = visible;
+        }
+
+        string finalText = ThinkTagFilter.Strip(raw.ToString(), final: true);
+
+        if (failure is null && finalText.Length == 0)
+            failure = "Le modèle n'a renvoyé aucune réponse (il a peut-être seulement « réfléchi »). Réessayez ou choisissez un autre modèle.";
+
+        if (failure is null)
+        {
+            // Le flux a pu se terminer par des espaces retirés : on aligne l'affichage sur le texte final.
+            var ok = new AiRunInfo { Provider = client.ProviderName, Model = client.ActiveModel, UsedModel = true, Elapsed = clock.Elapsed };
+            LastRun = ok;
+            yield return new AiStreamChunk
+            {
+                Text = finalText == shown ? "" : finalText,
+                ReplaceAll = finalText != shown,
+                Run = ok
+            };
+            yield break;
+        }
+
+        if (finalText.Length == 0)
+        {
+            // Rien reçu : repli transparent sur le moteur hors-ligne, en expliquant pourquoi.
+            var run = OfflineRun(failure, clock.Elapsed);
+            LastRun = run;
+            yield return new AiStreamChunk
+            {
+                Text = AnswerQuestionOffline(software, userQuestion),
+                ReplaceAll = true,
+                Run = run
+            };
+        }
+        else
+        {
+            // Réponse partielle puis coupure : on garde ce qui a été reçu et on signale l'interruption.
+            var run = new AiRunInfo
+            {
+                Provider = client.ProviderName,
+                Model = client.ActiveModel,
+                UsedModel = true,
+                FallbackReason = failure,
+                Elapsed = clock.Elapsed
+            };
+            LastRun = run;
+            yield return new AiStreamChunk { Text = $"\n\n*Réponse interrompue : {failure}*", Run = run };
+        }
+    }
+
+    private static List<LlmMessage> BuildChatMessages(InstalledSoftware software, string question, IReadOnlyList<AiChatMessage> history)
+    {
+        var messages = new List<LlmMessage>
+        {
+            new("system", AiPrompts.ChatSystem + "\n\n" + AiPrompts.DescribeSoftware(software))
+        };
+
+        var past = history.Where(m => !m.IsError && !string.IsNullOrWhiteSpace(m.Message)).ToList();
+
+        // L'appelant peut avoir déjà ajouté la question en fin d'historique : on évite le doublon.
+        if (past.Count > 0 && !past[^1].IsAssistant &&
+            string.Equals(past[^1].Message.Trim(), question.Trim(), StringComparison.Ordinal))
+        {
+            past.RemoveAt(past.Count - 1);
+        }
+
+        foreach (var m in past.TakeLast(10))
+        {
+            string text = m.Message.Length > 1500 ? m.Message[..1500] + "…" : m.Message;
+            messages.Add(new LlmMessage(m.IsAssistant ? "assistant" : "user", text));
+        }
+
+        messages.Add(new LlmMessage("user", question.Trim()));
+        return messages;
+    }
+
+    private static async Task<string> CompleteAsync(ILlmClient client, LlmRequest request, CancellationToken ct)
+    {
+        var sb = new StringBuilder();
+        await foreach (var piece in client.StreamAsync(request, ct))
+            sb.Append(piece);
+        return sb.ToString();
+    }
+
+    private static AiRunInfo OfflineRun(string? reason, TimeSpan elapsed = default) => new()
+    {
+        Provider = "Offline",
+        UsedModel = false,
+        FallbackReason = reason,
+        Elapsed = elapsed
+    };
+
+    // ───────────────────────── Test de connexion ─────────────────────────
+
+    public async Task<AiConnectionStatus> TestConnectionAsync(AiSettings? settings = null, CancellationToken ct = default)
+    {
+        var s = settings ?? _settings;
+
+        if (AiProviderInfo.IsOffline(s.Provider))
+        {
+            return new AiConnectionStatus
+            {
+                IsReachable = true,
+                IsReady = true,
+                Message = "Mode hors-ligne : la base de connaissances intégrée répond, aucune donnée ne quitte votre PC."
+            };
+        }
+
+        if (AiProviderInfo.Is(s.Provider, AiProviderInfo.Ollama))
+            return await TestOllamaAsync(s, ct);
+
+        if (!AiProviderInfo.IsOnlineConfigured(s))
+        {
+            return new AiConnectionStatus
+            {
+                Message = $"Il manque la clé d'API {s.Provider}. Collez-la dans le champ ci-dessus."
+            };
+        }
+
+        var client = AiProviderInfo.CreateClient(s, _httpClient)!;
+        try
+        {
+            var request = new LlmRequest
+            {
+                Messages = new[] { new LlmMessage("user", "Réponds uniquement par le mot OK.") },
+                Temperature = 0,
+                MaxTokens = 32
+            };
+
+            string answer = await CompleteAsync(client, request, ct);
+            return new AiConnectionStatus
+            {
+                IsReachable = true,
+                IsReady = true,
+                Message = $"Connexion réussie à {client.ProviderName} avec le modèle {client.ActiveModel}."
+            };
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (AiProviderException ex)
+        {
+            return new AiConnectionStatus
+            {
+                IsReachable = ex.Kind is not (AiErrorKind.Unreachable or AiErrorKind.Timeout),
+                Message = ex.Message
+            };
+        }
+        catch (Exception ex)
+        {
+            return new AiConnectionStatus { Message = ex.Message };
+        }
+    }
+
+    private async Task<AiConnectionStatus> TestOllamaAsync(AiSettings s, CancellationToken ct)
+    {
+        var client = new OllamaClient(_httpClient, s.EndpointUrl, s.ModelName);
+
+        string? version = await client.GetVersionAsync(ct);
+        if (version is null)
+        {
+            return new AiConnectionStatus
+            {
+                Message = $"Ollama ne répond pas sur {client.BaseUrl}. Lancez l'application Ollama (ou « ollama serve »), " +
+                          "ou téléchargez-la sur ollama.com si elle n'est pas installée."
+            };
+        }
+
+        IReadOnlyList<OllamaModelInfo> installed;
+        try
+        {
+            installed = await client.ListModelsAsync(ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return new AiConnectionStatus { IsReachable = true, ServerVersion = version, Message = ex.Message };
+        }
+
+        var names = installed.Select(m => m.Name).ToList();
+
+        if (installed.Count == 0)
+        {
+            return new AiConnectionStatus
+            {
+                IsReachable = true,
+                ServerVersion = version,
+                Message = $"Ollama {version} fonctionne, mais aucun modèle n'est installé. Dans un terminal : ollama pull llama3.2"
+            };
+        }
+
+        if (string.IsNullOrWhiteSpace(s.ModelName))
+        {
+            return new AiConnectionStatus
+            {
+                IsReachable = true,
+                IsReady = true,
+                ServerVersion = version,
+                Models = names,
+                Message = $"Ollama {version} est prêt. Le modèle « {names[0]} » sera utilisé automatiquement."
+            };
+        }
+
+        if (!OllamaClient.IsInstalled(s.ModelName, installed))
+        {
+            return new AiConnectionStatus
+            {
+                IsReachable = true,
+                ServerVersion = version,
+                Models = names,
+                Message = $"Le modèle « {s.ModelName} » n'est pas installé. Installez-le avec : ollama pull {s.ModelName} — ou choisissez un modèle installé ({string.Join(", ", names.Take(4))})."
+            };
+        }
+
+        return new AiConnectionStatus
+        {
+            IsReachable = true,
+            IsReady = true,
+            ServerVersion = version,
+            Models = names,
+            Message = $"Ollama {version} est prêt avec le modèle « {s.ModelName} »."
+        };
+    }
+
+    // ───────────────────────── Analyse des caches ─────────────────────────
+
+    public async Task<string> AnalyzeCacheRisksAsync(string cacheName, string toolEnvironment, long? sizeBytes, string path, CancellationToken ct = default)
+    {
+        string sizeStr = sizeBytes.HasValue ? AiPrompts.FormatSize(sizeBytes.Value) : "taille inconnue";
+
+        var client = CreateClient();
+        if (client is null)
+            return GetOfflineCacheRiskAnalysis(cacheName, toolEnvironment, sizeStr, path);
+
+        try
+        {
+            var request = new LlmRequest
+            {
+                Messages = new[]
+                {
+                    new LlmMessage("system", AiPrompts.CacheSystem),
+                    new LlmMessage("user", AiPrompts.BuildCacheRequest(cacheName, toolEnvironment, sizeStr, path))
+                },
+                Temperature = 0.3,
+                MaxTokens = 900
+            };
+
+            string text = ThinkTagFilter.Strip(await CompleteAsync(client, request, ct));
+            if (!string.IsNullOrWhiteSpace(text)) return text;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch
+        {
+            // Repli sur l'analyse hors-ligne ci-dessous.
+        }
+
+        return GetOfflineCacheRiskAnalysis(cacheName, toolEnvironment, sizeStr, path);
+    }
+
+    // ───────────────────────── Base de connaissances hors-ligne ─────────────────────────
 
     private static SoftwareAiAnalysis AnalyzeOffline(InstalledSoftware s)
     {
@@ -242,7 +681,7 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
             return true;
         }
 
-        if (name.Contains("git"))
+        if (System.Text.RegularExpressions.Regex.IsMatch(name, @"\bgit\b"))
         {
             analysis = new SoftwareAiAnalysis
             {
@@ -502,7 +941,7 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
             return $"**Sécurité de désinstallation pour {s.Name} :**\n\n**Statut :** {analysis.SafetyBadgeText}\n\n**Recommandation de l'Agent IA :**\n{analysis.UninstallAdvice}\n\n*Méthode conseillée : Utilisez le bouton « Désinstaller » de SoftwareManager pour invoquer le désinstalleur officiel, puis analysez les résidus pour un nettoyage parfait.*";
         }
 
-        if (normQ.Contains("lent") || normQ.Contains("démarrage") || normQ.Contains("performance") || normQ.Contains("impact") || normQ.Contains("ram") || normQ.Contains("cpu"))
+        if (normQ.Contains("lent") || normQ.Contains("démarrage") || normQ.Contains("performance") || normQ.Contains("impact") || System.Text.RegularExpressions.Regex.IsMatch(normQ, @"\bram\b") || normQ.Contains("cpu"))
         {
             return $"**Impact système et performances de {s.Name} :**\n\n{analysis.SystemImpact}\n\n• **Taille occupée :** {s.EstimatedSizeBytes switch { long b => b / (1024 * 1024) + " Mo", _ => "Non déterminée" }}\n• **Composant système :** {(s.IsSystemComponent ? "Oui (protégé)" : "Non (application utilisateur)")}\n• **Conseil :** Si vous remarquez un démarrage lent, désactivez son lancement automatique dans l'onglet Démarrage du Gestionnaire des tâches.";
         }
@@ -523,120 +962,6 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
                $"• **Sécurité :** {analysis.SafetyBadgeText} — {analysis.UninstallAdvice}\n\n" +
                $"• **Impact système :** {analysis.SystemImpact}\n\n" +
                $"• **Conseil de gestion :** {analysis.DiskOptimizationTips}";
-    }
-
-    private async Task<SoftwareAiAnalysis?> AnalyzeWithOnlineLlmAsync(InstalledSoftware s, CancellationToken ct)
-    {
-        string prompt = $"Tu es un expert senior Windows et sécurité informatique. Analyse ce logiciel installé sur un PC Windows et réponds STRICTEMENT au format JSON avec les clés suivantes :\n" +
-            $"- summary (description claire en français de 2-3 phrases)\n" +
-            $"- category (catégorie ex: Navigateur Web, Outil Dev, etc.)\n" +
-            $"- targetAudience (public cible)\n" +
-            $"- safetyLevel (une valeur parmi: SafeToUninstall, ReviewNeeded, SharedDependency, CriticalComponent)\n" +
-            $"- uninstallAdvice (conseil précis de désinstallation)\n" +
-            $"- systemImpact (impact RAM, CPU et démarrage)\n" +
-            $"- diskOptimizationTips (comment nettoyer ses caches ou libérer de la place)\n\n" +
-            $"Informations sur le logiciel :\n" +
-            $"Nom: {s.Name}\nÉditeur: {s.Publisher}\nVersion: {s.DisplayVersion}\nEmplacement: {s.InstallLocation}\nType: {s.InstallationKind}\nArchitecture: {s.Architecture}\nComposant système: {s.IsSystemComponent}";
-
-        string responseText = await CallLlmApiAsync(prompt, ct);
-        if (string.IsNullOrWhiteSpace(responseText)) return null;
-
-        // Extraire le bloc JSON si présent
-        int start = responseText.IndexOf('{');
-        int end = responseText.LastIndexOf('}');
-        if (start >= 0 && end > start)
-        {
-            string json = responseText.Substring(start, end - start + 1);
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-
-            string summary = root.GetProperty("summary").GetString() ?? "";
-            string category = root.GetProperty("category").GetString() ?? "Application";
-            string targetAudience = root.GetProperty("targetAudience").GetString() ?? "Tous publics";
-            string safetyStr = root.GetProperty("safetyLevel").GetString() ?? "SafeToUninstall";
-            string uninstallAdvice = root.GetProperty("uninstallAdvice").GetString() ?? "";
-            string systemImpact = root.GetProperty("systemImpact").GetString() ?? "";
-            string diskTips = root.GetProperty("diskOptimizationTips").GetString() ?? "";
-
-            var safety = Enum.TryParse<UninstallSafetyLevel>(safetyStr, true, out var lvl) ? lvl : UninstallSafetyLevel.SafeToUninstall;
-            string badge = safety switch
-            {
-                UninstallSafetyLevel.SafeToUninstall => "🟢 Sûr à désinstaller",
-                UninstallSafetyLevel.ReviewNeeded => "🟡 À vérifier selon usage",
-                UninstallSafetyLevel.SharedDependency => "🟠 Dépendance Partagée",
-                UninstallSafetyLevel.CriticalComponent => "🔴 Composant Critique",
-                _ => "⚪ Statut Inconnu"
-            };
-
-            return new SoftwareAiAnalysis
-            {
-                SoftwareName = s.Name,
-                Summary = summary,
-                Category = category,
-                TargetAudience = targetAudience,
-                SafetyLevel = safety,
-                SafetyBadgeText = badge,
-                UninstallAdvice = uninstallAdvice,
-                SystemImpact = systemImpact,
-                DiskOptimizationTips = diskTips
-            };
-        }
-
-        return null;
-    }
-
-    private async Task<string> AskOnlineLlmAsync(InstalledSoftware s, string question, IReadOnlyList<AiChatMessage> history, CancellationToken ct)
-    {
-        var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"Tu es un assistant IA spécialisé dans la gestion système Windows pour l'application SoftwareManager.");
-        sb.AppendLine($"Le logiciel actuellement sélectionné par l'utilisateur est : {s.Name} (Éditeur: {s.Publisher}, Version: {s.DisplayVersion}, Emplacement: {s.InstallLocation}, Type: {s.InstallationKind}).");
-        sb.AppendLine($"Réponds de façon experte, concise, pédagogue et en français.");
-        sb.AppendLine();
-        sb.AppendLine($"Historique récent :");
-        foreach (var msg in history.TakeLast(4))
-        {
-            sb.AppendLine($"{(msg.IsAssistant ? "Assistant" : "Utilisateur")}: {msg.Message}");
-        }
-        sb.AppendLine($"Utilisateur: {question}");
-
-        return await CallLlmApiAsync(sb.ToString(), ct);
-    }
-
-    public async Task<string> AnalyzeCacheRisksAsync(string cacheName, string toolEnvironment, long? sizeBytes, string path, CancellationToken ct = default)
-    {
-        string sizeStr = sizeBytes.HasValue ? FormatSize(sizeBytes.Value) : "taille inconnue";
-
-        // Si l'assistant est en mode Hors-ligne (ou sans clé), fournir une explication heuristique ultra-précise et instantanée
-        if (string.IsNullOrWhiteSpace(_settings.Provider) || _settings.Provider.Equals("Offline", StringComparison.OrdinalIgnoreCase))
-        {
-            return GetOfflineCacheRiskAnalysis(cacheName, toolEnvironment, sizeStr, path);
-        }
-
-        try
-        {
-            var prompt = $@"Tu es un expert senior en développement logiciel Windows et systèmes d'exploitation.
-L'utilisateur s'apprête à vider un cache de développement sur son ordinateur Windows :
-- Nom du cache : {cacheName}
-- Environnement / Outil : {toolEnvironment}
-- Taille occupée sur le disque : {sizeStr}
-- Emplacement : {path}
-
-Donne une réponse structurée, concise, rassurante et professionnelle en français :
-1. Rôle de ce cache : À quoi servent ces fichiers temporaires.
-2. Conséquence de la suppression : Que se passe-t-il exactement quand ce cache est vidé.
-3. Données personnelles et code source : Précise clairement si des projets, codes sources ou configurations risquent d'être supprimés (indique que les projets sont intacts).
-4. Recommandation : Indique s'il est recommandé de le vider pour libérer de l'espace disque.";
-
-            var response = await CallLlmApiAsync(prompt, ct);
-            if (!string.IsNullOrWhiteSpace(response))
-            {
-                return response;
-            }
-        }
-        catch { }
-
-        // Fallback heuristique si l'appel API échoue
-        return GetOfflineCacheRiskAnalysis(cacheName, toolEnvironment, sizeStr, path);
     }
 
     private static string GetOfflineCacheRiskAnalysis(string cacheName, string toolEnv, string sizeStr, string path)
@@ -740,118 +1065,4 @@ Donne une réponse structurée, concise, rassurante et professionnelle en franç
                $"• Recommandation : Suppression sans risque pour optimiser votre espace disque.";
     }
 
-    private static string FormatSize(long bytes)
-    {
-        string[] units = { "o", "Ko", "Mo", "Go", "To" };
-        double len = bytes;
-        int order = 0;
-        while (len >= 1024 && order < units.Length - 1)
-        {
-            order++;
-            len /= 1024;
-        }
-        return $"{len:0.##} {units[order]}";
-    }
-
-    private async Task<string> CallLlmApiAsync(string prompt, CancellationToken ct)
-    {
-        string provider = _settings.Provider?.Trim() ?? "Offline";
-
-        if (provider.Equals("Claude", StringComparison.OrdinalIgnoreCase))
-        {
-            return await CallClaudeApiAsync(prompt, ct);
-        }
-
-        // OpenAI / Compatible, Gemini ou Ollama
-        string endpoint = !string.IsNullOrWhiteSpace(_settings.EndpointUrl) 
-            ? _settings.EndpointUrl 
-            : (provider switch
-            {
-                "Gemini" => "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                "Ollama" => "http://localhost:11434/v1/chat/completions",
-                _ => "https://api.openai.com/v1/chat/completions"
-            });
-
-        string model = !string.IsNullOrWhiteSpace(_settings.ModelName)
-            ? _settings.ModelName
-            : (provider switch
-            {
-                "Gemini" => "gemini-2.5-flash",
-                "Ollama" => "llama3.3",
-                _ => "gpt-4o-mini"
-            });
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
-        if (!string.IsNullOrWhiteSpace(_settings.ApiKey))
-        {
-            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _settings.ApiKey);
-        }
-
-        var body = new
-        {
-            model,
-            messages = new[]
-            {
-                new { role = "user", content = prompt }
-            },
-            temperature = 0.3
-        };
-
-        request.Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
-
-        using var response = await _httpClient.SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
-
-        string json = await response.Content.ReadAsStringAsync(ct);
-        using var doc = JsonDocument.Parse(json);
-        var choices = doc.RootElement.GetProperty("choices");
-        if (choices.GetArrayLength() > 0)
-        {
-            return choices[0].GetProperty("message").GetProperty("content").GetString() ?? "";
-        }
-
-        return "";
-    }
-
-    private async Task<string> CallClaudeApiAsync(string prompt, CancellationToken ct)
-    {
-        string endpoint = !string.IsNullOrWhiteSpace(_settings.EndpointUrl) 
-            ? _settings.EndpointUrl 
-            : "https://api.anthropic.com/v1/messages";
-
-        string model = !string.IsNullOrWhiteSpace(_settings.ModelName)
-            ? _settings.ModelName
-            : "claude-sonnet-5-5";
-
-        using var request = new HttpRequestMessage(HttpMethod.Post, endpoint);
-        if (!string.IsNullOrWhiteSpace(_settings.ApiKey))
-        {
-            request.Headers.Add("x-api-key", _settings.ApiKey);
-        }
-        request.Headers.Add("anthropic-version", "2023-06-01");
-
-        var body = new
-        {
-            model,
-            max_tokens = 1024,
-            messages = new[]
-            {
-                new { role = "user", content = prompt }
-            }
-        };
-
-        request.Content = new StringContent(JsonSerializer.Serialize(body), System.Text.Encoding.UTF8, "application/json");
-
-        using var response = await _httpClient.SendAsync(request, ct);
-        response.EnsureSuccessStatusCode();
-
-        string json = await response.Content.ReadAsStringAsync(ct);
-        using var doc = JsonDocument.Parse(json);
-        if (doc.RootElement.TryGetProperty("content", out var contentArray) && contentArray.GetArrayLength() > 0)
-        {
-            return contentArray[0].GetProperty("text").GetString() ?? "";
-        }
-
-        return "";
-    }
 }

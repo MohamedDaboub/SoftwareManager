@@ -1,5 +1,8 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Application.Core.Services;
+using Application.Core.Services.Llm;
 using Application.Storage;
 using Application.UI.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -13,6 +16,13 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly IAiSoftwareAssistant _aiAssistant;
 
+    private readonly Dictionary<string, string> _keysByProvider = new(StringComparer.OrdinalIgnoreCase);
+    private CancellationTokenSource? _testCts;
+    private bool _isLoading;
+
+    /// <summary>Levé après chargement ou enregistrement : la configuration IA active a changé.</summary>
+    public event Action? AiSettingsApplied;
+
     [ObservableProperty]
     private bool _autoCalculateSize;
 
@@ -25,8 +35,10 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _defaultExportDir = "";
 
-    // Assistant IA
+    // ───────────────────────── Assistant IA ─────────────────────────
+
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsOllama), nameof(IsOfflineMode), nameof(NeedsApiKey), nameof(ShowEndpoint), nameof(ProviderHint))]
     private string _aiProvider = "Offline";
 
     [ObservableProperty]
@@ -38,82 +50,153 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _aiModelName = "";
 
+    /// <summary>Modèles proposés dans la liste (installés pour Ollama, suggestions pour les autres).</summary>
     [ObservableProperty]
-    private System.Collections.ObjectModel.ObservableCollection<string> _availableModels = new();
+    private ObservableCollection<string> _availableModels = new();
 
-    public IReadOnlyList<string> AiProviders { get; } = new[]
+    /// <summary>Modèles réellement installés dans Ollama (détectés au test de connexion).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasInstalledModels))]
+    private ObservableCollection<string> _installedModels = new();
+
+    public bool HasInstalledModels => InstalledModels.Count > 0;
+
+    /// <summary>« idle », « testing », « ok » ou « error » — pilote la couleur du voyant.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTesting))]
+    private string _connectionState = "idle";
+
+    [ObservableProperty]
+    private string _connectionMessage = "";
+
+    [ObservableProperty]
+    private bool _showApiKey;
+
+    public bool IsTesting => ConnectionState == "testing";
+    public bool IsOllama => AiProviderInfo.Is(AiProvider, AiProviderInfo.Ollama);
+    public bool IsOfflineMode => AiProviderInfo.IsOffline(AiProvider);
+    public bool NeedsApiKey => !IsOfflineMode && !IsOllama;
+    public bool ShowEndpoint => !IsOfflineMode;
+
+    public string ProviderHint => AiProvider switch
     {
-        "Offline",
-        "Gemini",
-        "Claude",
-        "OpenAI",
-        "Ollama"
+        "Ollama" => "Modèles exécutés sur votre PC : gratuit, privé, sans clé d'API. Ollama doit être lancé.",
+        "Claude" => "API Anthropic. Les fiches de logiciel sont envoyées à Anthropic pour être analysées.",
+        "OpenAI" => "API OpenAI, ou tout serveur compatible (LM Studio, vLLM…) en changeant l'adresse.",
+        "Gemini" => "API Google Gemini. Les fiches de logiciel sont envoyées à Google pour être analysées.",
+        _ => "Base de connaissances intégrée : instantanée, 100 % privée, sans aucune connexion."
     };
 
-    partial void OnAiProviderChanged(string value)
+    public IReadOnlyList<string> AiProviders => AiProviderInfo.All;
+
+    partial void OnAiProviderChanged(string? oldValue, string newValue)
     {
-        if (string.IsNullOrWhiteSpace(value)) return;
-        AvailableModels.Clear();
+        if (_isLoading) return;
 
-        switch (value)
+        // Chaque fournisseur garde sa propre clé pendant la session.
+        if (!string.IsNullOrEmpty(oldValue)) _keysByProvider[oldValue] = AiApiKey;
+        AiApiKey = _keysByProvider.TryGetValue(newValue, out var key) ? key : "";
+
+        AiEndpointUrl = AiProviderInfo.DefaultEndpoint(newValue);
+        AiModelName = AiProviderInfo.DefaultModel(newValue);
+        RefreshModelSuggestions();
+
+        ConnectionState = "idle";
+        ConnectionMessage = "";
+
+        if (AiProviderInfo.Is(newValue, AiProviderInfo.Ollama))
+            _ = TestConnectionAsync(); // détecte tout de suite Ollama et les modèles installés
+    }
+
+    private void RefreshModelSuggestions()
+    {
+        string[] suggestions = AiProvider switch
         {
-            case "Claude":
-                AvailableModels.Add("claude-sonnet-5-5");
-                AvailableModels.Add("claude-opus-5-5");
-                AvailableModels.Add("claude-haiku-5-5");
-                AvailableModels.Add("claude-fable-5-1");
-                AvailableModels.Add("claude-3-7-sonnet-latest");
-                AvailableModels.Add("claude-3-5-sonnet-latest");
+            "Claude" => new[] { "claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5" },
+            "OpenAI" => new[] { "gpt-4o", "gpt-4o-mini", "gpt-5", "o3-mini" },
+            "Gemini" => new[] { "gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash" },
+            "Ollama" => InstalledModels.ToArray(),
+            _ => Array.Empty<string>()
+        };
 
-                if (string.IsNullOrWhiteSpace(AiModelName) || !AiModelName.StartsWith("claude")) 
-                    AiModelName = "claude-sonnet-5-5";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
-                    AiEndpointUrl = "https://api.anthropic.com/v1/messages";
-                break;
+        AvailableModels = new ObservableCollection<string>(suggestions);
+    }
 
-            case "Gemini":
-                AvailableModels.Add("gemini-2.5-flash");
-                AvailableModels.Add("gemini-2.5-pro");
-                AvailableModels.Add("gemini-2.0-flash");
+    // ───────────────────────── Actions IA ─────────────────────────
 
-                if (string.IsNullOrWhiteSpace(AiModelName) || !AiModelName.StartsWith("gemini")) 
-                    AiModelName = "gemini-2.5-flash";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
-                    AiEndpointUrl = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-                break;
+    private AiSettings CurrentFormSettings() => new()
+    {
+        Provider = AiProvider,
+        ApiKey = AiApiKey,
+        EndpointUrl = AiEndpointUrl,
+        ModelName = AiModelName
+    };
 
-            case "OpenAI":
-                AvailableModels.Add("gpt-4o");
-                AvailableModels.Add("gpt-5");
-                AvailableModels.Add("gpt-4.5-preview");
-                AvailableModels.Add("o3-mini");
-                AvailableModels.Add("o1");
-                AvailableModels.Add("gpt-4o-mini");
+    [RelayCommand]
+    public async Task TestConnectionAsync()
+    {
+        _testCts?.Cancel();
+        var cts = _testCts = new CancellationTokenSource();
 
-                if (string.IsNullOrWhiteSpace(AiModelName) || (!AiModelName.StartsWith("gpt") && !AiModelName.StartsWith("o"))) 
-                    AiModelName = "gpt-4o";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
-                    AiEndpointUrl = "https://api.openai.com/v1/chat/completions";
-                break;
+        ConnectionState = "testing";
+        ConnectionMessage = "Test de la connexion…";
 
-            case "Ollama":
-                AvailableModels.Add("llama3.3");
-                AvailableModels.Add("deepseek-r1");
-                AvailableModels.Add("llama3.2");
-                AvailableModels.Add("qwen2.5");
-                AvailableModels.Add("mistral");
-                AvailableModels.Add("phi4");
+        try
+        {
+            var status = await _aiAssistant.TestConnectionAsync(CurrentFormSettings(), cts.Token);
+            if (cts.IsCancellationRequested) return;
 
-                if (string.IsNullOrWhiteSpace(AiModelName)) 
-                    AiModelName = "llama3.3";
-                if (string.IsNullOrWhiteSpace(AiEndpointUrl)) 
-                    AiEndpointUrl = "http://localhost:11434/v1/chat/completions";
-                break;
+            ConnectionState = status.IsReady ? "ok" : "error";
+            ConnectionMessage = status.Message;
 
-            case "Offline":
-                AiEndpointUrl = "";
-                AiModelName = "";
-                break;
+            if (IsOllama && status.Models.Count > 0)
+            {
+                InstalledModels = new ObservableCollection<string>(status.Models);
+                RefreshModelSuggestions();
+            }
+            else if (IsOllama)
+            {
+                InstalledModels = new ObservableCollection<string>();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Un autre test a été lancé entre-temps.
+        }
+        catch (Exception ex)
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                ConnectionState = "error";
+                ConnectionMessage = ex.Message;
+            }
+        }
+    }
+
+    [RelayCommand]
+    public void UseModel(string? model)
+    {
+        if (!string.IsNullOrWhiteSpace(model)) AiModelName = model;
+    }
+
+    [RelayCommand]
+    public void ToggleApiKeyVisibility() => ShowApiKey = !ShowApiKey;
+
+    [RelayCommand]
+    public void OpenOllamaDownload() => OpenUrl("https://ollama.com/download");
+
+    [RelayCommand]
+    public void OpenOllamaLibrary() => OpenUrl("https://ollama.com/library");
+
+    private static void OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception)
+        {
+            // Aucun navigateur par défaut : rien d'utile à faire.
         }
     }
 
@@ -135,23 +218,30 @@ public partial class SettingsViewModel : ObservableObject
     public async Task LoadSettingsAsync()
     {
         var settings = await _storage.LoadSettingsAsync();
-        AutoCalculateSize = settings.AutoCalculateSizeOnSelection;
-        ConfirmSensitiveActions = settings.ConfirmSensitiveActions;
-        CheckUpdatesOnStartup = settings.CheckUpdatesOnStartup;
-        DefaultExportDir = settings.DefaultExportDirectory;
 
-        AiProvider = string.IsNullOrWhiteSpace(settings.AiProvider) ? "Offline" : settings.AiProvider;
-        AiApiKey = settings.AiApiKey;
-        AiEndpointUrl = settings.AiEndpointUrl;
-        AiModelName = settings.AiModelName;
-
-        _aiAssistant.UpdateSettings(new AiSettings
+        _isLoading = true;
+        try
         {
-            Provider = AiProvider,
-            ApiKey = AiApiKey,
-            EndpointUrl = AiEndpointUrl,
-            ModelName = AiModelName
-        });
+            AutoCalculateSize = settings.AutoCalculateSizeOnSelection;
+            ConfirmSensitiveActions = settings.ConfirmSensitiveActions;
+            CheckUpdatesOnStartup = settings.CheckUpdatesOnStartup;
+            DefaultExportDir = settings.DefaultExportDirectory;
+
+            AiProvider = string.IsNullOrWhiteSpace(settings.AiProvider) ? "Offline" : settings.AiProvider;
+            AiApiKey = settings.AiApiKey;
+            AiEndpointUrl = settings.AiEndpointUrl;
+            AiModelName = settings.AiModelName;
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+
+        RefreshModelSuggestions();
+        _aiAssistant.UpdateSettings(CurrentFormSettings());
+        AiSettingsApplied?.Invoke();
+
+        if (IsOllama) _ = TestConnectionAsync();
     }
 
     [RelayCommand]
@@ -171,13 +261,16 @@ public partial class SettingsViewModel : ObservableObject
 
         await _storage.SaveSettingsAsync(settings);
 
-        _aiAssistant.UpdateSettings(new AiSettings
+        var ai = CurrentFormSettings();
+        _aiAssistant.UpdateSettings(ai);
+        AiSettingsApplied?.Invoke();
+
+        if (!AiProviderInfo.IsOffline(ai.Provider) && !AiProviderInfo.IsOnlineConfigured(ai))
         {
-            Provider = AiProvider,
-            ApiKey = AiApiKey,
-            EndpointUrl = AiEndpointUrl,
-            ModelName = AiModelName
-        });
+            _dialogService.ShowMessage("Paramètres enregistrés",
+                $"Il manque la clé d'API {ai.Provider} : l'assistant utilisera le moteur hors-ligne tant qu'elle n'est pas renseignée.");
+            return;
+        }
 
         _dialogService.ShowMessage("Paramètres enregistrés", "Vos préférences ont été sauvegardées avec succès.");
     }

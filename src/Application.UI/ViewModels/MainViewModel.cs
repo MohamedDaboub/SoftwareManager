@@ -100,6 +100,10 @@ public partial class MainViewModel : ObservableObject
         AiAssistantVm = aiAssistantVm;
         SettingsVm = settingsVm;
 
+        // Le voyant IA suit la configuration ; un clic dessus ouvre les paramètres.
+        AiAssistantVm.OpenSettingsRequested += () => CurrentTab = MainNavigationTab.Settings;
+        SettingsVm.AiSettingsApplied += AiAssistantVm.RefreshProviderBadge;
+
         // Lorsque l'utilisateur clique sur "Demander à l'Agent IA" dans la liste
         SoftwareListVm.RequestAiConsultation += software =>
         {

@@ -44,7 +44,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Barre de recherche moderne avec icône, filigrane et bouton d'effacement -->
-                <Border Grid.Column="0" Background="#141822" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Height="34">
+                <Border Grid.Column="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Height="34">
                     <Grid VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32" />
@@ -114,7 +114,7 @@
                                         </DataTrigger>
                                         <Trigger Property="IsMouseOver" Value="True">
                                             <Setter Property="Foreground" Value="White" />
-                                            <Setter Property="Background" Value="#252C3D" />
+                                            <Setter Property="Background" Value="#232B3D" />
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
@@ -165,7 +165,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Barre d'actions flottante de sélection par lot (Queue Manager) -->
-                <Border Grid.Row="0" Background="#161E2E" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="6" 
+                <Border Grid.Row="0" Background="#1A2030" BorderBrush="#5B8CFF" BorderThickness="1.5" CornerRadius="6" 
                         Padding="14,8" Margin="0,0,0,10"
                         Visibility="{Binding HasBatchSelection, Converter={StaticResource BoolToVis}}">
                     <Grid>
@@ -176,8 +176,8 @@
 
                         <!-- Indicateur et Compteur -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="#1E3A8A" CornerRadius="4" Padding="6,2" Margin="0,0,10,0">
-                                <TextBlock Text="🎯 SÉLECTION PAR LOT" FontSize="11" FontWeight="Bold" Foreground="#93C5FD" />
+                            <Border Background="#1B2A55" CornerRadius="4" Padding="6,2" Margin="0,0,10,0">
+                                <TextBlock Text="🎯 SÉLECTION PAR LOT" FontSize="11" FontWeight="Bold" Foreground="#A5BEFF" />
                             </Border>
                             <TextBlock Text="{Binding SelectedBatchCount, StringFormat='{}{0} logiciel(s) sélectionné(s)'}" 
                                        Foreground="White" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -257,7 +257,7 @@
                         <DataGridTemplateColumn Header="Type" Width="1.1*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Background="#252A38" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
+                                    <Border Background="#232B3D" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
                                         <TextBlock Text="{Binding InstallationKind}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                     </Border>
                                 </DataTemplate>
@@ -331,7 +331,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="5" Background="#181D26" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="5" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
                                     <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" 
                                            Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
@@ -351,7 +351,7 @@
 
                             <!-- Badges -->
                             <WrapPanel Margin="0,0,0,14">
-                                <Border Background="#252A38" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
+                                <Border Background="#232B3D" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
                                     <TextBlock Text="{Binding SelectedSoftware.Architecture}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                 </Border>
                                 <Border Background="#2A2438" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
@@ -439,7 +439,7 @@
                             <Button Content="🤖 Demander à l'Agent IA (À quoi sert cette app ?)" 
                                     Command="{Binding AskAiAssistantCommand}" 
                                     Style="{StaticResource PrimaryButton}" 
-                                    Background="#1D4ED8"
+                                    Background="#4673E6"
                                     Margin="0,0,0,8" />
 
                             <!-- Boutons d'action sur le logiciel sélectionné -->
@@ -472,7 +472,7 @@
               Background="#E00B0E14" 
               Grid.Row="0" Grid.RowSpan="2" 
               Panel.ZIndex="1000">
-            <Border Width="680" MaxHeight="540" Background="{StaticResource CardBgBrush}" BorderBrush="#3B82F6" BorderThickness="1.5" CornerRadius="8" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border Width="680" MaxHeight="540" Background="{StaticResource CardBgBrush}" BorderBrush="#5B8CFF" BorderThickness="1.5" CornerRadius="8" Padding="24" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -503,11 +503,11 @@
                                 <Run Text=" traité(s)" />
                             </TextBlock>
                         </Grid>
-                        <ProgressBar Value="{Binding BatchCurrentIndex}" Maximum="{Binding BatchTotalCount}" Height="8" Foreground="{StaticResource PrimaryAccentBrush}" Background="#1F2430" BorderThickness="0" />
+                        <ProgressBar Value="{Binding BatchCurrentIndex}" Maximum="{Binding BatchTotalCount}" Height="8" Foreground="{StaticResource PrimaryAccentBrush}" Background="#1A2030" BorderThickness="0" />
                     </StackPanel>
 
                     <!-- Journal d'exécution en direct -->
-                    <Border Grid.Row="2" Background="#0F1219" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,16" MinHeight="180">
+                    <Border Grid.Row="2" Background="#0F131C" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,16" MinHeight="180">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding BatchExecutionLogs}">
                                 <ItemsControl.ItemTemplate>

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Application.Core.Models;
 using Application.Core.Services;
+using Application.Core.Services.Llm;
 using Application.UI.Services;
 using Application.Uninstaller;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -14,34 +15,77 @@ public partial class AiAssistantViewModel : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly UninstallExecutor _executor;
 
+    private CancellationTokenSource? _analysisCts;
+    private CancellationTokenSource? _chatCts;
+    private List<InstalledSoftware> _allSoftware = new();
+
+    /// <summary>Demandé quand l'utilisateur veut ouvrir les paramètres de l'IA (la fenêtre principale navigue).</summary>
+    public event Action? OpenSettingsRequested;
+
+    // ───── Liste et sélection ─────
+
     [ObservableProperty]
     private ObservableCollection<InstalledSoftware> _softwareList = new();
 
     [ObservableProperty]
+    private string _searchText = "";
+
+    [ObservableProperty]
+    private bool _isPickerOpen;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSoftware))]
     private InstalledSoftware? _selectedSoftware;
+
+    public bool HasSoftware => SelectedSoftware is not null;
+
+    // ───── Analyse ─────
 
     [ObservableProperty]
     private SoftwareAiAnalysis? _currentAnalysis;
 
     [ObservableProperty]
-    private ObservableCollection<AiChatMessage> _chatMessages = new();
+    private bool _isAnalyzing;
+
+    /// <summary>Si le modèle configuré n'a pas répondu : pourquoi (bandeau d'avertissement).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWarning))]
+    private string _warningText = "";
+
+    public bool HasWarning => !string.IsNullOrWhiteSpace(WarningText);
+
+    // ───── Conversation ─────
+
+    public ObservableCollection<ChatMessageViewModel> Messages { get; } = new();
 
     [ObservableProperty]
     private string _currentQuestion = "";
 
     [ObservableProperty]
-    private bool _isBusy;
+    [NotifyPropertyChangedFor(nameof(CanSend))]
+    private bool _isResponding;
+
+    public bool CanSend => !IsResponding;
 
     [ObservableProperty]
-    private string _statusText = "Sélectionnez un logiciel pour démarrer l'analyse de l'Agent IA.";
+    private string _statusText = "";
+
+    // ───── Voyant de connexion ─────
+
+    /// <summary>« online » (modèle actif), « offline » (moteur intégré) ou « fallback » (le modèle a échoué).</summary>
+    [ObservableProperty]
+    private string _providerState = "offline";
+
+    [ObservableProperty]
+    private string _providerLabel = "Moteur hors-ligne";
 
     public ObservableCollection<string> SuggestedPrompts { get; } = new()
     {
-        "💡 À quoi sert exactement cette application ?",
-        "🛡️ Est-ce sans danger de la désinstaller ?",
-        "⚡ Quel est son impact sur le démarrage et la RAM ?",
-        "🧹 Comment nettoyer ses caches et libérer de la place ?",
-        "🔄 Quelles sont les meilleures alternatives ?"
+        "À quoi sert cette application ?",
+        "Puis-je la désinstaller sans risque ?",
+        "Quel est son impact sur le démarrage et la RAM ?",
+        "Comment libérer de la place avec ce logiciel ?",
+        "Quelles sont les meilleures alternatives ?"
     };
 
     public AiAssistantViewModel(
@@ -52,105 +96,189 @@ public partial class AiAssistantViewModel : ObservableObject
         _aiAssistant = aiAssistant;
         _dialogService = dialogService;
         _executor = executor;
+        RefreshProviderBadge();
     }
+
+    // ───────────────────────── Liste des logiciels ─────────────────────────
 
     public void LoadSoftware(IEnumerable<InstalledSoftware> software)
     {
-        SoftwareList.Clear();
-        foreach (var s in software.OrderBy(x => x.Name))
-        {
-            SoftwareList.Add(s);
-        }
+        _allSoftware = software.OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        ApplyFilter();
 
-        if (SelectedSoftware == null && SoftwareList.Count > 0)
+        // On conserve la sélection si le logiciel existe toujours après un nouveau scan.
+        if (SelectedSoftware is not null)
         {
-            _ = SelectSoftware(SoftwareList[0]);
+            var again = _allSoftware.FirstOrDefault(s => s.Id == SelectedSoftware.Id);
+            if (again is null) ResetSelection();
         }
+    }
+
+    partial void OnSearchTextChanged(string value) => ApplyFilter();
+
+    private void ApplyFilter()
+    {
+        string q = SearchText.Trim();
+        var filtered = string.IsNullOrEmpty(q)
+            ? _allSoftware
+            : _allSoftware.Where(s =>
+                s.Name.Contains(q, StringComparison.CurrentCultureIgnoreCase) ||
+                (s.Publisher?.Contains(q, StringComparison.CurrentCultureIgnoreCase) ?? false)).ToList();
+
+        SoftwareList = new ObservableCollection<InstalledSoftware>(filtered);
+    }
+
+    private void ResetSelection()
+    {
+        _analysisCts?.Cancel();
+        _chatCts?.Cancel();
+        SelectedSoftware = null;
+        CurrentAnalysis = null;
+        Messages.Clear();
+        WarningText = "";
+        StatusText = "";
+    }
+
+    // ───────────────────────── Sélection et analyse ─────────────────────────
+
+    // Choisir un logiciel (liste déroulante, ou « Demander à l'IA » depuis la liste principale) lance l'analyse.
+    partial void OnSelectedSoftwareChanged(InstalledSoftware? value)
+    {
+        IsPickerOpen = false;
+        if (value is not null) _ = AnalyzeAsync(value);
     }
 
     [RelayCommand]
-    public async Task SelectSoftware(InstalledSoftware? software)
+    public Task SelectSoftware(InstalledSoftware? software)
     {
-        if (software == null) return;
-        SelectedSoftware = software;
-        IsBusy = true;
-        StatusText = $"L'Agent IA analyse {software.Name}…";
+        if (software is null) return Task.CompletedTask;
+
+        if (SelectedSoftware is not null && SelectedSoftware.Id == software.Id)
+            return CurrentAnalysis is null ? AnalyzeAsync(software) : Task.CompletedTask;
+
+        SelectedSoftware = software; // déclenche OnSelectedSoftwareChanged
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand]
+    public async Task ReanalyzeAsync()
+    {
+        if (SelectedSoftware is not null) await AnalyzeAsync(SelectedSoftware);
+    }
+
+    private async Task AnalyzeAsync(InstalledSoftware software)
+    {
+        _analysisCts?.Cancel();
+        _chatCts?.Cancel();
+        var cts = _analysisCts = new CancellationTokenSource();
+
+        CurrentAnalysis = null;
+        WarningText = "";
+        Messages.Clear();
+        IsResponding = false;
+        IsAnalyzing = true;
+        StatusText = $"Analyse de {software.Name}…";
 
         try
         {
-            CurrentAnalysis = await _aiAssistant.AnalyzeSoftwareAsync(software);
-            ChatMessages.Clear();
+            var analysis = await _aiAssistant.AnalyzeSoftwareAsync(software, cts.Token);
+            if (cts.IsCancellationRequested) return;
 
-            ChatMessages.Add(new AiChatMessage
+            CurrentAnalysis = analysis;
+            WarningText = analysis.FallbackReason is { Length: > 0 } reason
+                ? $"L'IA n'a pas pu répondre : {reason} Le moteur hors-ligne a pris le relais."
+                : "";
+
+            RefreshProviderBadge();
+
+            Messages.Add(new ChatMessageViewModel
             {
-                Sender = "Assistant IA",
-                Message = $"Bonjour ! J'ai analysé **{software.Name}** ({software.Publisher ?? "Éditeur inconnu"}).\n\n" +
-                          $"• **Rôle :** {CurrentAnalysis.Summary}\n" +
-                          $"• **Statut de désinstallation :** {CurrentAnalysis.SafetyBadgeText}\n" +
-                          $"• **Conseil :** {CurrentAnalysis.UninstallAdvice}\n\n" +
-                          $"N'hésitez pas à me poser une question ou à cliquer sur une suggestion ci-dessous.",
-                IsAssistant = true
+                IsAssistant = true,
+                Source = analysis.Source,
+                Text = $"Voici mon analyse de **{software.Name}**. {analysis.Summary}\n\n" +
+                       $"- **Désinstallation :** {analysis.UninstallAdvice}\n\n" +
+                       "Posez-moi une question ou choisissez une suggestion ci-dessous."
             });
 
-            StatusText = $"Analyse de {software.Name} terminée.";
+            StatusText = "";
+        }
+        catch (OperationCanceledException)
+        {
+            // Un autre logiciel a été choisi entre-temps : rien à afficher.
         }
         catch (Exception ex)
         {
-            StatusText = $"Erreur lors de l'analyse : {ex.Message}";
+            if (!cts.IsCancellationRequested) StatusText = $"Erreur lors de l'analyse : {ex.Message}";
         }
         finally
         {
-            IsBusy = false;
+            if (ReferenceEquals(_analysisCts, cts)) IsAnalyzing = false;
         }
     }
+
+    // ───────────────────────── Conversation ─────────────────────────
 
     [RelayCommand]
     public async Task SendQuestionAsync()
     {
-        if (string.IsNullOrWhiteSpace(CurrentQuestion) || SelectedSoftware == null || IsBusy) return;
+        if (string.IsNullOrWhiteSpace(CurrentQuestion) || SelectedSoftware is null || IsResponding || IsAnalyzing) return;
 
         string question = CurrentQuestion.Trim();
         CurrentQuestion = "";
 
-        ChatMessages.Add(new AiChatMessage
-        {
-            Sender = "Vous",
-            Message = question,
-            IsAssistant = false
-        });
+        // L'historique envoyé au modèle s'arrête avant la nouvelle question.
+        var history = Messages.Where(m => !m.IsError && !string.IsNullOrWhiteSpace(m.Text)).Select(m => m.ToModel()).ToList();
 
-        IsBusy = true;
-        StatusText = "L'Agent IA réfléchit…";
+        Messages.Add(new ChatMessageViewModel { IsAssistant = false, Text = question });
+
+        var reply = new ChatMessageViewModel { IsAssistant = true, IsStreaming = true };
+        Messages.Add(reply);
+
+        var cts = _chatCts = new CancellationTokenSource();
+        IsResponding = true;
+        StatusText = "";
 
         try
         {
-            var answer = await _aiAssistant.AskQuestionAsync(SelectedSoftware, question, ChatMessages.ToList());
-            ChatMessages.Add(new AiChatMessage
+            await foreach (var chunk in _aiAssistant.StreamAnswerAsync(SelectedSoftware, question, history, cts.Token))
             {
-                Sender = "Assistant IA",
-                Message = answer,
-                IsAssistant = true
-            });
-            StatusText = "Réponse formulée.";
+                reply.Text = chunk.ReplaceAll ? chunk.Text : reply.Text + chunk.Text;
+
+                if (chunk.Run is { } run)
+                {
+                    reply.Source = run.Label;
+                    ApplyRun(run);
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            if (string.IsNullOrWhiteSpace(reply.Text))
+            {
+                Messages.Remove(reply);
+            }
+            else
+            {
+                reply.Text += "\n\n*Réponse interrompue.*";
+            }
         }
         catch (Exception ex)
         {
-            ChatMessages.Add(new AiChatMessage
-            {
-                Sender = "Assistant IA",
-                Message = $"⚠️ Erreur lors de la réponse : {ex.Message}",
-                IsAssistant = true
-            });
-            StatusText = "Erreur.";
+            reply.IsError = true;
+            reply.Text = $"Impossible d'obtenir une réponse : {ex.Message}";
         }
         finally
         {
-            IsBusy = false;
+            reply.IsStreaming = false;
+            if (ReferenceEquals(_chatCts, cts)) IsResponding = false;
         }
     }
 
     [RelayCommand]
-    public async Task AskSuggestedPromptAsync(string prompt)
+    public void StopResponse() => _chatCts?.Cancel();
+
+    [RelayCommand]
+    public async Task AskSuggestedPromptAsync(string? prompt)
     {
         if (string.IsNullOrWhiteSpace(prompt)) return;
         CurrentQuestion = prompt;
@@ -160,15 +288,76 @@ public partial class AiAssistantViewModel : ObservableObject
     [RelayCommand]
     public void ClearChat()
     {
-        ChatMessages.Clear();
-        if (CurrentAnalysis != null && SelectedSoftware != null)
+        _chatCts?.Cancel();
+        Messages.Clear();
+        IsResponding = false;
+
+        if (CurrentAnalysis is not null && SelectedSoftware is not null)
         {
-            ChatMessages.Add(new AiChatMessage
+            Messages.Add(new ChatMessageViewModel
             {
-                Sender = "Assistant IA",
-                Message = $"Conversation réinitialisée pour **{SelectedSoftware.Name}**.\n\n{CurrentAnalysis.Summary}",
-                IsAssistant = true
+                IsAssistant = true,
+                Source = CurrentAnalysis.Source,
+                Text = $"Conversation réinitialisée pour **{SelectedSoftware.Name}**.\n\n{CurrentAnalysis.Summary}"
             });
+        }
+    }
+
+    [RelayCommand]
+    public void CopyMessage(ChatMessageViewModel? message)
+    {
+        if (message is null || string.IsNullOrEmpty(message.Text)) return;
+        try
+        {
+            System.Windows.Clipboard.SetText(message.Text);
+            StatusText = "Message copié dans le presse-papiers.";
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            StatusText = "Le presse-papiers est occupé, réessayez.";
+        }
+    }
+
+    [RelayCommand]
+    public void OpenSettings() => OpenSettingsRequested?.Invoke();
+
+    [RelayCommand]
+    public void TogglePicker() => IsPickerOpen = !IsPickerOpen;
+
+    // ───────────────────────── Voyant de connexion ─────────────────────────
+
+    private void ApplyRun(AiRunInfo run)
+    {
+        if (run.UsedModel)
+        {
+            ProviderState = run.FallbackReason is null ? "online" : "fallback";
+            ProviderLabel = run.Label;
+        }
+        else
+        {
+            ProviderState = run.FallbackReason is null ? "offline" : "fallback";
+            ProviderLabel = run.FallbackReason is null ? "Moteur hors-ligne" : "IA injoignable · hors-ligne";
+        }
+
+        if (run.UsedModel && run.FallbackReason is null)
+            WarningText = "";
+        else if (!run.UsedModel && run.FallbackReason is { Length: > 0 } reason)
+            WarningText = $"L'IA n'a pas pu répondre : {reason} Le moteur hors-ligne a pris le relais.";
+    }
+
+    /// <summary>Appelé après un changement de configuration : met à jour le voyant sans lancer de requête.</summary>
+    public void RefreshProviderBadge()
+    {
+        var s = _aiAssistant.CurrentSettings;
+        if (AiProviderInfo.IsOnlineConfigured(s))
+        {
+            ProviderState = "online";
+            ProviderLabel = string.IsNullOrWhiteSpace(s.ModelName) ? s.Provider : $"{s.Provider} · {s.ModelName}";
+        }
+        else
+        {
+            ProviderState = "offline";
+            ProviderLabel = AiProviderInfo.IsOffline(s.Provider) ? "Moteur hors-ligne" : $"{s.Provider} · clé manquante";
         }
     }
 }

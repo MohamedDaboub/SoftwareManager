@@ -5,8 +5,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              xmlns:converters="clr-namespace:Application.UI.Converters"
-             mc:Ignorable="d" 
+             xmlns:controls="clr-namespace:Application.UI.Controls"
+             mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=viewmodels:AiAssistantViewModel}"
+             d:DesignHeight="760" d:DesignWidth="1100"
              Background="{StaticResource BgDarkBrush}"
              Foreground="{StaticResource TextPrimaryBrush}">
 
@@ -14,271 +16,527 @@
         <converters:BoolToVisibilityConverter x:Key="CustomBoolToVis" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
         <converters:SoftwareToIconConverter x:Key="SoftwareToIconConverter" />
-        <converters:MarkdownCleanConverter x:Key="MarkdownCleanConverter" />
+        <converters:SafetyLevelConverter x:Key="SafetyLabel" Output="Label" />
+        <converters:SafetyLevelConverter x:Key="SafetyFg" Output="Foreground" />
+        <converters:SafetyLevelConverter x:Key="SafetyBg" Output="Background" />
+        <converters:AiStateToBrushConverter x:Key="AiStateBrush" />
+
+        <!-- Champ de saisie du chat : sans cadre, le cadre est porté par le conteneur -->
+        <Style x:Key="ChatInputBox" TargetType="TextBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource PrimaryAccentBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource PrimaryAccentBrush}" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="MaxHeight" Value="110" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalScrollBarVisibility="Auto" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Les trois points « l'assistant écrit… » -->
+        <Style x:Key="TypingDot" TargetType="Ellipse">
+            <Setter Property="Width" Value="6" />
+            <Setter Property="Height" Value="6" />
+            <Setter Property="Margin" Value="0,0,5,0" />
+            <Setter Property="Fill" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Opacity" Value="0.25" />
+        </Style>
+
+        <!-- Section de la fiche d'analyse -->
+        <Style x:Key="DossierTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
     </UserControl.Resources>
 
-    <Grid Margin="20,16">
+    <Grid Margin="28,22,28,18">
         <Grid.RowDefinitions>
-            <!-- 0. Barre supérieure : Sélecteur et En-tête -->
             <RowDefinition Height="Auto" />
-            <!-- 1. Contenu principal (Fiches d'analyse à gauche + Chat interactif à droite) -->
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 0. En-tête & Sélecteur d'application (DockPanel aéré sans superposition) -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
-            <DockPanel LastChildFill="False">
-                <!-- Titre section -->
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,24,0">
-                    <TextBlock Text="🤖" FontSize="26" VerticalAlignment="Center" Margin="0,0,10,0" />
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Agent IA — Analyseur &amp; Conseiller Logiciel" FontSize="16" FontWeight="Bold" Foreground="White" />
-                        <TextBlock Text="Comprenez le rôle de chaque application et posez vos questions en direct." FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- Sélecteur de logiciel -->
-                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="Logiciel :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13" />
-                    <ComboBox ItemsSource="{Binding SoftwareList}"
-                              SelectedItem="{Binding SelectedSoftware}"
-                              Width="260" Height="34"
-                              VerticalContentAlignment="Center">
-                        <ComboBox.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Orientation="Horizontal">
-                                    <Border Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center">
-                                        <Image Source="{Binding Converter={StaticResource SoftwareToIconConverter}}" RenderOptions.BitmapScalingMode="HighQuality" />
-                                    </Border>
-                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="210" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ComboBox.ItemTemplate>
-                    </ComboBox>
-                </StackPanel>
-
-                <!-- Badges (à droite) -->
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
-                            Visibility="{Binding CurrentAnalysis, Converter={StaticResource NullToVis}}">
-                    <Border Background="#1C2E3D" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
-                        <TextBlock Text="{Binding CurrentAnalysis.Category}" FontSize="12" Foreground="#38BDF8" FontWeight="SemiBold" />
-                    </Border>
-                    <Border Background="#1A2820" CornerRadius="5" Padding="10,5">
-                        <TextBlock Text="{Binding CurrentAnalysis.SafetyBadgeText}" FontSize="12" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" />
-                    </Border>
-                </StackPanel>
-            </DockPanel>
-        </Border>
-
-        <!-- 1. Contenu principal -->
-        <Grid Grid.Row="1">
+        <!-- ═════════ En-tête ═════════ -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
             <Grid.ColumnDefinitions>
-                <!-- Volet gauche : Fiche d'analyse détaillée -->
-                <ColumnDefinition Width="460" />
-                <!-- Volet droit : Discussion interactive avec l'Agent IA -->
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <!-- VOLET GAUCHE : Cartes d'analyse IA -->
-            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,12,0">
-                <StackPanel>
-                    <!-- Carte 1 : Résumé & Utilité -->
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16" Margin="0,0,0,12">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="💡" FontSize="16" Margin="0,0,8,0" />
-                                <TextBlock Text="À QUOI SERT CETTE APPLICATION ?" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <TextBlock Text="{Binding CurrentAnalysis.Summary, TargetNullValue='Sélectionnez un logiciel pour afficher son résumé.'}" 
-                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="20" />
+            <StackPanel>
+                <TextBlock Text="Assistant IA" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="Comprenez ce que fait chaque logiciel avant de le désinstaller." Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+            </StackPanel>
 
-                            <Separator Background="{StaticResource BorderBrush}" Margin="0,12,0,10" />
+            <!-- Voyant : qui répond (Ollama, Claude… ou le moteur hors-ligne) -->
+            <Button Grid.Column="1" Command="{Binding OpenSettingsCommand}" Style="{StaticResource SecondaryButton}"
+                    VerticalAlignment="Top" Padding="12,7" ToolTip="Configurer l'IA dans les paramètres">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="8" Height="8" Margin="0,0,9,0" VerticalAlignment="Center"
+                             Fill="{Binding ProviderState, Converter={StaticResource AiStateBrush}}" />
+                    <TextBlock Text="{Binding ProviderLabel}" FontSize="12.5" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                    <controls:Icon Data="{StaticResource Icon.Sliders}" Width="15" Height="15" Margin="10,0,0,0"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                </StackPanel>
+            </Button>
+        </Grid>
 
-                            <Grid>
+        <!-- ═════════ Sélecteur de logiciel ═════════ -->
+        <Grid Grid.Row="1" Margin="0,0,0,14" HorizontalAlignment="Left">
+            <Button x:Name="PickerButton" Width="440" Height="52" Padding="12,0" Command="{Binding TogglePickerCommand}">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+                        <Style.Triggers>
+                            <!-- Popup ouvert : un clic sur le bouton doit seulement la fermer, pas la rouvrir -->
+                            <DataTrigger Binding="{Binding IsPickerOpen}" Value="True">
+                                <Setter Property="IsHitTestVisible" Value="False" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Grid Width="414">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource InputBgBrush}" Margin="0,0,12,0"
+                            Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}">
+                        <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" Width="20" Height="20"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource InputBgBrush}" Margin="0,0,12,0"
+                            Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
+                        <controls:Icon Data="{StaticResource Icon.Search}" Width="16" Height="16" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
+                        <TextBlock Text="{Binding SelectedSoftware.Name, TargetNullValue='Choisir un logiciel à analyser'}"
+                                   FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="330" />
+                        <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="330"
+                                   Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}">
+                            <Run Text="{Binding SelectedSoftware.Publisher, Mode=OneWay, TargetNullValue='Éditeur inconnu'}" />
+                            <Run Text=" — " />
+                            <Run Text="{Binding SelectedSoftware.DisplayVersion, Mode=OneWay, TargetNullValue='version inconnue'}" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <controls:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronDown}" Width="16" Height="16"
+                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                </Grid>
+            </Button>
+
+            <Popup x:Name="PickerPopup" IsOpen="{Binding IsPickerOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=PickerButton}"
+                   Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+                <Border Width="470" Margin="0,0,30,30" Padding="10" Background="{StaticResource CardRaisedBrush}"
+                        BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12"
+                        Effect="{StaticResource PopupShadow}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <TextBox x:Name="PickerSearch" Style="{StaticResource SearchBoxStyle}" Height="36" Margin="0,0,0,8"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="Rechercher un logiciel ou un éditeur…" IsHitTestVisible="False" FontSize="13"
+                                   Foreground="{StaticResource TextMutedBrush}" Margin="13,0,0,0" VerticalAlignment="Top" Padding="0,8,0,0"
+                                   Height="36"
+                                   Visibility="{Binding Text, ElementName=PickerSearch, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
+
+                        <ListBox Grid.Row="1" MaxHeight="340" Background="Transparent" BorderThickness="0"
+                                 ItemsSource="{Binding SoftwareList}" SelectedItem="{Binding SelectedSoftware, Mode=OneWay}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource PickerListBoxItem}">
+                                    <EventSetter Event="PreviewMouseLeftButtonUp" Handler="OnSoftwareItemClick" />
+                                    <EventSetter Event="KeyDown" Handler="OnSoftwareItemKeyDown" />
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Image Source="{Binding Converter={StaticResource SoftwareToIconConverter}}" Width="20" Height="20"
+                                               Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Popup>
+        </Grid>
+
+        <!-- ═════════ Bandeau d'avertissement (l'IA configurée n'a pas répondu) ═════════ -->
+        <Border Grid.Row="2" Margin="0,0,0,14" Padding="14,10" CornerRadius="10" Background="{StaticResource WarningSoftBrush}"
+                BorderBrush="{StaticResource WarningBrush}" BorderThickness="1"
+                Visibility="{Binding HasWarning, Converter={StaticResource CustomBoolToVis}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <controls:Icon Data="{StaticResource Icon.Warning}" Foreground="{StaticResource WarningBrush}" Margin="0,1,12,0" VerticalAlignment="Top" />
+                <TextBlock Grid.Column="1" Text="{Binding WarningText}" Style="{StaticResource BodyText}" FontSize="12.5" LineHeight="18"
+                           VerticalAlignment="Center" />
+                <Button Grid.Column="2" Content="Ouvrir les paramètres" Command="{Binding OpenSettingsCommand}"
+                        Style="{StaticResource GhostButton}" Margin="12,0,0,0" Foreground="{StaticResource WarningBrush}" />
+            </Grid>
+        </Border>
+
+        <!-- ═════════ État vide ═════════ -->
+        <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" Margin="0,0,0,40"
+                    Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
+            <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource AiGradientBrush}" HorizontalAlignment="Center" Margin="0,0,0,20">
+                <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="32" Height="32" Foreground="White" StrokeThickness="1.6" />
+            </Border>
+            <TextBlock Text="Choisissez un logiciel" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="L'assistant explique son rôle, dit s'il peut être désinstallé sans risque et répond à vos questions."
+                       Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,8,0,18" />
+            <Button Content="Parcourir mes logiciels" Command="{Binding TogglePickerCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <!-- ═════════ Contenu : fiche + discussion ═════════ -->
+        <Grid Grid.Row="3" Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="390" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="*" MinWidth="340" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ───── Fiche d'analyse ───── -->
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <!-- Chargement -->
+                    <StackPanel VerticalAlignment="Center" Margin="28,0" Visibility="{Binding IsAnalyzing, Converter={StaticResource CustomBoolToVis}}">
+                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource MutedText}" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                        <ProgressBar IsIndeterminate="{Binding IsAnalyzing}" Height="4" />
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding CurrentAnalysis, Converter={StaticResource NullToVis}}">
+                        <StackPanel Margin="22,22,22,20">
+                            <!-- Identité + verdict -->
+                            <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0" Text="Public cible : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" />
-                                <TextBlock Grid.Column="1" Text="{Binding CurrentAnalysis.TargetAudience}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                                <Border Width="48" Height="48" CornerRadius="12" Background="{StaticResource InputBgBrush}" Margin="0,0,14,0">
+                                    <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" Width="30" Height="30"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SelectedSoftware.Name}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding CurrentAnalysis.Category}" Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                                </StackPanel>
                             </Grid>
-                        </StackPanel>
-                    </Border>
 
-                    <!-- Carte 2 : Sécurité de Désinstallation -->
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16" Margin="0,0,0,12">
-                        <StackPanel>
-                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="🛡️" FontSize="16" Margin="0,0,8,0" />
-                                <TextBlock Text="SÉCURITÉ DE DÉSINSTALLATION" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
-                            </StackPanel>
-                            
-                            <Border Background="#161B26" CornerRadius="5" Padding="10,6" Margin="0,0,0,10">
-                                <TextBlock Text="{Binding CurrentAnalysis.SafetyBadgeText}" FontSize="13" FontWeight="Bold" Foreground="White" />
+                            <Border HorizontalAlignment="Left" CornerRadius="999" Padding="12,6" Margin="0,0,0,4"
+                                    Background="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyBg}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                                             Fill="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" />
+                                    <TextBlock Text="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyLabel}}" FontWeight="SemiBold" FontSize="12.5"
+                                               Foreground="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" />
+                                </StackPanel>
                             </Border>
 
-                            <TextBlock Text="{Binding CurrentAnalysis.UninstallAdvice}" 
-                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="19" />
-                        </StackPanel>
-                    </Border>
+                            <Separator Margin="0,16,0,16" />
 
-                    <!-- Carte 3 : Impact Système & Démarrage -->
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16" Margin="0,0,0,12">
-                        <StackPanel>
+                            <!-- Rôle -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="⚡" FontSize="16" Margin="0,0,8,0" />
-                                <TextBlock Text="IMPACT SYSTÈME &amp; PERFORMANCES" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                <controls:Icon Data="{StaticResource Icon.Lightbulb}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                <TextBlock Text="À quoi ça sert" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
-                            <TextBlock Text="{Binding CurrentAnalysis.SystemImpact}" 
-                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="19" />
-                        </StackPanel>
-                    </Border>
+                            <TextBlock Text="{Binding CurrentAnalysis.Summary}" Style="{StaticResource BodyText}" />
+                            <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0">
+                                <Run Text="Public : " FontWeight="SemiBold" /><Run Text="{Binding CurrentAnalysis.TargetAudience, Mode=OneWay}" />
+                            </TextBlock>
 
-                    <!-- Carte 4 : Optimisation Espace Disque & Alternatives -->
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
-                        <StackPanel>
+                            <Separator Margin="0,16,0,16" />
+
+                            <!-- Désinstallation -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="🧹" FontSize="16" Margin="0,0,8,0" />
-                                <TextBlock Text="CONSEILS D'OPTIMISATION &amp; CACHES" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                <controls:Icon Data="{StaticResource Icon.ShieldCheck}" Width="16" Height="16"
+                                               Foreground="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" Margin="0,0,9,0" />
+                                <TextBlock Text="Peut-on le désinstaller ?" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
-                            <TextBlock Text="{Binding CurrentAnalysis.DiskOptimizationTips}" 
-                                       Foreground="{StaticResource TextPrimaryBrush}" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,0,0,10" />
+                            <TextBlock Text="{Binding CurrentAnalysis.UninstallAdvice}" Style="{StaticResource BodyText}" />
 
-                            <TextBlock Text="ALTERNATIVES RECOMMANDÉES :" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,6,0,4" />
-                            <TextBlock Text="{Binding CurrentAnalysis.Alternatives, TargetNullValue='Aucune alternative spécifique.'}" 
-                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" />
+                            <Separator Margin="0,16,0,16" />
+
+                            <!-- Impact -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <controls:Icon Data="{StaticResource Icon.Zap}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                <TextBlock Text="Impact sur le système" Style="{StaticResource DossierTitle}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentAnalysis.SystemImpact}" Style="{StaticResource BodyText}" />
+
+                            <Separator Margin="0,16,0,16" />
+
+                            <!-- Disque -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                <controls:Icon Data="{StaticResource Icon.Drive}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                <TextBlock Text="Espace disque" Style="{StaticResource DossierTitle}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentAnalysis.DiskOptimizationTips}" Style="{StaticResource BodyText}" />
+
+                            <!-- Alternatives -->
+                            <StackPanel Visibility="{Binding CurrentAnalysis.Alternatives, Converter={StaticResource NullToVis}}">
+                                <Separator Margin="0,16,0,16" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <controls:Icon Data="{StaticResource Icon.Refresh}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                    <TextBlock Text="Alternatives" Style="{StaticResource DossierTitle}" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding CurrentAnalysis.Alternatives}" Style="{StaticResource BodyText}" />
+                            </StackPanel>
+
+                            <!-- Origine de l'analyse -->
+                            <Border Margin="0,22,0,0" Padding="0,14,0,0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="14" Height="14" Margin="0,0,8,0"
+                                                       Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center">
+                                            <Run Text="Analyse : " /><Run Text="{Binding CurrentAnalysis.Source, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Command="{Binding ReanalyzeCommand}" Style="{StaticResource GhostButton}" Padding="8,4" ToolTip="Relancer l'analyse">
+                                        <StackPanel Orientation="Horizontal">
+                                            <controls:Icon Data="{StaticResource Icon.Refresh}" Width="13" Height="13" Margin="0,0,6,0" />
+                                            <TextBlock Text="Relancer" FontSize="11.5" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
                         </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
 
-            <!-- VOLET DROIT : Chat Interactif avec l'Agent IA -->
-            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
+            <!-- ───── Discussion ───── -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <!-- En-tête chat + Bouton effacer -->
                         <RowDefinition Height="Auto" />
-                        <!-- Liste des messages -->
                         <RowDefinition Height="*" />
-                        <!-- Suggestions de questions rapides -->
                         <RowDefinition Height="Auto" />
-                        <!-- Barre de saisie utilisateur -->
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- En-tête chat -->
-                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <!-- En-tête -->
+                    <Grid Margin="20,14,14,12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Orientation="Horizontal">
-                            <TextBlock Text="💬" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0" />
-                            <TextBlock Text="Discussion interactive avec l'Agent IA" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <controls:Icon Data="{StaticResource Icon.Chat}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,10,0" />
+                            <TextBlock Text="Discussion" Style="{StaticResource SectionTitle}" FontSize="14" />
                         </StackPanel>
-
-                        <Button Grid.Column="1" Content="🔄 Réinitialiser" 
-                                Command="{Binding ClearChatCommand}" 
-                                Style="{StaticResource SecondaryButton}" 
-                                FontSize="11" Padding="8,4" />
+                        <Button Grid.Column="1" Command="{Binding ClearChatCommand}" Style="{StaticResource GhostButton}" ToolTip="Recommencer la conversation">
+                            <StackPanel Orientation="Horizontal">
+                                <controls:Icon Data="{StaticResource Icon.Refresh}" Width="14" Height="14" Margin="0,0,7,0" />
+                                <TextBlock Text="Réinitialiser" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
 
-                    <Separator Grid.Row="0" VerticalAlignment="Bottom" Background="{StaticResource BorderBrush}" />
+                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" VerticalAlignment="Bottom" />
 
-                    <!-- Liste des messages du chat (Séparation stricte Utilisateur vs Assistant sans chevauchement) -->
-                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,10,0,10">
-                        <ItemsControl ItemsSource="{Binding ChatMessages}">
+                    <!-- Messages -->
+                    <ScrollViewer x:Name="MessagesScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0">
+                        <ItemsControl ItemsSource="{Binding Messages}" Margin="20,16,20,8">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid Margin="0,6">
-                                        <!-- Message Utilisateur (aligné à droite, masqué si Assistant) -->
-                                        <Border HorizontalAlignment="Right" Background="#1D4ED8" CornerRadius="5" Padding="14,10" MaxWidth="520"
+                                    <Grid Margin="0,0,0,14">
+                                        <!-- Message de l'utilisateur -->
+                                        <Border HorizontalAlignment="Right" MaxWidth="460" Padding="14,10" Background="{StaticResource AccentSoftBrush}"
+                                                BorderBrush="#665B8CFF" BorderThickness="1" CornerRadius="14,14,4,14"
                                                 Visibility="{Binding IsAssistant, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
-                                            <StackPanel>
-                                                <TextBlock Text="Vous" FontSize="11" Foreground="#93C5FD" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                                <TextBox Text="{Binding Message, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="White" FontSize="13" />
-                                            </StackPanel>
+                                            <TextBox Text="{Binding Text, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" FontSize="13.5" />
                                         </Border>
 
-                                        <!-- Message Assistant IA (aligné à gauche, masqué si Utilisateur) -->
-                                        <Border HorizontalAlignment="Left" Background="#181D28" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" MaxWidth="580"
-                                                Visibility="{Binding IsAssistant, Converter={StaticResource CustomBoolToVis}}">
-                                            <StackPanel>
-                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                                    <TextBlock Text="🤖" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="Agent IA" FontSize="11" Foreground="#38BDF8" FontWeight="Bold" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding Timestamp, StringFormat=' — {0:HH:mm}'}" FontSize="10" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                        <!-- Message de l'assistant -->
+                                        <Grid Visibility="{Binding IsAssistant, Converter={StaticResource CustomBoolToVis}}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <Border Width="30" Height="30" CornerRadius="15" Background="{StaticResource AiGradientBrush}"
+                                                    VerticalAlignment="Top" Margin="0,2,12,0">
+                                                <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="16" Height="16" Foreground="White" StrokeThickness="1.8" />
+                                            </Border>
+
+                                            <StackPanel Grid.Column="1" HorizontalAlignment="Left" MaxWidth="640">
+                                                <Border Padding="16,12" CornerRadius="4,14,14,14" BorderThickness="1" BorderBrush="{StaticResource BorderBrush}">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{StaticResource CardRaisedBrush}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsError}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <Grid>
+                                                        <RichTextBox controls:MarkdownText.Source="{Binding Text}" Background="Transparent" BorderThickness="0"
+                                                                     Padding="0" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}"
+                                                                     SelectionBrush="{StaticResource PrimaryAccentBrush}" IsReadOnly="True"
+                                                                     VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
+                                                                     FocusVisualStyle="{x:Null}" />
+
+                                                        <!-- « L'assistant écrit… » -->
+                                                        <StackPanel Orientation="Horizontal" Margin="0,6" HorizontalAlignment="Left"
+                                                                    Visibility="{Binding ShowTyping, Converter={StaticResource CustomBoolToVis}}">
+                                                            <Ellipse Style="{StaticResource TypingDot}">
+                                                                <Ellipse.Triggers>
+                                                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                                        <BeginStoryboard>
+                                                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True">
+                                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.45" />
+                                                                            </Storyboard>
+                                                                        </BeginStoryboard>
+                                                                    </EventTrigger>
+                                                                </Ellipse.Triggers>
+                                                            </Ellipse>
+                                                            <Ellipse Style="{StaticResource TypingDot}">
+                                                                <Ellipse.Triggers>
+                                                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                                        <BeginStoryboard>
+                                                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True" BeginTime="0:0:0.15">
+                                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.45" />
+                                                                            </Storyboard>
+                                                                        </BeginStoryboard>
+                                                                    </EventTrigger>
+                                                                </Ellipse.Triggers>
+                                                            </Ellipse>
+                                                            <Ellipse Style="{StaticResource TypingDot}">
+                                                                <Ellipse.Triggers>
+                                                                    <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                                                        <BeginStoryboard>
+                                                                            <Storyboard RepeatBehavior="Forever" AutoReverse="True" BeginTime="0:0:0.3">
+                                                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.25" To="1" Duration="0:0:0.45" />
+                                                                            </Storyboard>
+                                                                        </BeginStoryboard>
+                                                                    </EventTrigger>
+                                                                </Ellipse.Triggers>
+                                                            </Ellipse>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+
+                                                <!-- Pied de message : origine + copier -->
+                                                <StackPanel Orientation="Horizontal" Margin="4,4,0,0"
+                                                            Visibility="{Binding IsStreaming, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
+                                                    <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"
+                                                               Visibility="{Binding Source, Converter={StaticResource NullToVis}}" />
+                                                    <Button Style="{StaticResource GhostButton}" Padding="6,3" Margin="6,0,0,0" ToolTip="Copier la réponse"
+                                                            Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}">
+                                                        <controls:Icon Data="{StaticResource Icon.Copy}" Width="13" Height="13" />
+                                                    </Button>
                                                 </StackPanel>
-                                                <TextBox Text="{Binding Message, Mode=OneWay, Converter={StaticResource MarkdownCleanConverter}}" 
-                                                         Style="{StaticResource SelectableTextBox}" 
-                                                         Foreground="{StaticResource TextPrimaryBrush}" 
-                                                         FontSize="13" />
                                             </StackPanel>
-                                        </Border>
+                                        </Grid>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
 
-                    <!-- Suggestions de questions rapides -->
-                    <StackPanel Grid.Row="2" Margin="0,4,0,10">
-                        <TextBlock Text="SUGGESTIONS DE QUESTIONS :" Foreground="{StaticResource TextMutedBrush}" FontSize="10" FontWeight="Bold" Margin="0,0,0,6" />
-                        <WrapPanel>
-                            <ItemsControl ItemsSource="{Binding SuggestedPrompts}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Content="{Binding}" 
-                                                Command="{Binding DataContext.AskSuggestedPromptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource SecondaryButton}" 
-                                                FontSize="11" Padding="8,4" Margin="0,0,6,6" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </WrapPanel>
+                    <!-- Suggestions -->
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding SuggestedPrompts}" Margin="20,4,20,6"
+                                  Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Style="{StaticResource ChipButton}" Margin="0,0,8,8"
+                                        Command="{Binding DataContext.AskSuggestedPromptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Saisie -->
+                    <StackPanel Grid.Row="3" Margin="16,4,16,14">
+                        <Border Background="{StaticResource InputBgBrush}" CornerRadius="14" Padding="14,6,6,6">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderThickness" Value="1" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                                    <Style.Triggers>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                            <Setter Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid VerticalAlignment="Center" MinHeight="38">
+                                    <TextBox x:Name="QuestionBox" Style="{StaticResource ChatInputBox}" VerticalAlignment="Center"
+                                             Text="{Binding CurrentQuestion, UpdateSourceTrigger=PropertyChanged}"
+                                             PreviewKeyDown="OnQuestionKeyDown" />
+                                    <TextBlock Text="Posez une question sur ce logiciel…" IsHitTestVisible="False" FontSize="13.5"
+                                               Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"
+                                               Visibility="{Binding CurrentQuestion, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
+                                </Grid>
+
+                                <Grid Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Bottom">
+                                    <Button Style="{StaticResource AiSendButton}" Command="{Binding SendQuestionCommand}" ToolTip="Envoyer (Entrée)"
+                                            Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
+                                        <controls:Icon Data="{StaticResource Icon.ArrowUp}" Width="18" Height="18" Foreground="White" StrokeThickness="2.2" />
+                                    </Button>
+                                    <Button Style="{StaticResource AiSendButton}" Command="{Binding StopResponseCommand}" ToolTip="Arrêter la réponse"
+                                            Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}}">
+                                        <controls:Icon Data="{StaticResource Icon.Stop}" Width="16" Height="16" Foreground="White" StrokeThickness="2.2" />
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <TextBlock Margin="4,6,0,0" FontSize="11" Foreground="{StaticResource TextMutedBrush}">
+                            <Run Text="Entrée pour envoyer, Maj+Entrée pour passer à la ligne." />
+                            <Run Text="{Binding StatusText, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}" />
+                        </TextBlock>
                     </StackPanel>
-
-                    <!-- Barre de saisie de question + État -->
-                    <Grid Grid.Row="3">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <TextBox Grid.Row="0" Grid.Column="0" 
-                                 Text="{Binding CurrentQuestion, UpdateSourceTrigger=PropertyChanged}" 
-                                 Style="{StaticResource ModernTextBox}"
-                                 Height="38"
-                                 Padding="12,8"
-                                 Margin="0,0,8,0">
-                            <TextBox.InputBindings>
-                                <KeyBinding Key="Return" Command="{Binding SendQuestionCommand}" />
-                            </TextBox.InputBindings>
-                        </TextBox>
-
-                        <Button Grid.Row="0" Grid.Column="1" 
-                                Content="Envoyer ➔" 
-                                Command="{Binding SendQuestionCommand}" 
-                                Style="{StaticResource PrimaryButton}" 
-                                Height="38" Padding="18,8" />
-
-                        <!-- État discret sous le champ de saisie -->
-                        <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                                   Text="{Binding StatusText}" 
-                                   Foreground="{StaticResource TextMutedBrush}" 
-                                   FontSize="11" Margin="2,4,0,0" />
-                    </Grid>
                 </Grid>
             </Border>
         </Grid>

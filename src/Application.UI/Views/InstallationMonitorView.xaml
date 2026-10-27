@@ -34,7 +34,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="📸 Moniteur d'Installation &amp; Nettoyage Guidé" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                    <TextBlock Text="Moniteur d'installation et nettoyage guidé" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
                     <TextBlock Text="Surveillez l'installation des logiciels en direct, exécutez le désinstalleur officiel en priorité, puis nettoyez les éléments restants selon leur niveau de confiance." 
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
                 </StackPanel>
@@ -49,7 +49,7 @@
         <Border Grid.Row="1" Background="{StaticResource CardHoverBrush}" BorderBrush="{StaticResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,12"
                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <ProgressBar IsIndeterminate="True" Width="120" Height="8" Margin="0,0,12,0" Background="#1E2333" Foreground="{StaticResource PrimaryAccentBrush}" />
+                <ProgressBar IsIndeterminate="True" Width="120" Height="8" Margin="0,0,12,0" Background="#1A2030" Foreground="{StaticResource PrimaryAccentBrush}" />
                 <TextBlock Text="{Binding StatusMessage, FallbackValue='Opération en cours...'}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
             </StackPanel>
         </Border>
@@ -105,7 +105,7 @@
                         <StackPanel>
                             <TextBlock Text="Sécurité &amp; Nettoyage Guidé" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,12" />
 
-                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock Text="1️⃣ Capture de l'Empreinte Initiale" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Capture des répertoires applicatifs et du registre de désinstallation avant que l'installeur ne démarre." 
@@ -113,23 +113,23 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="2️⃣ Différentiel Post-Installation" Foreground="#10B981" FontWeight="Bold" FontSize="12" />
+                                    <TextBlock Text="2️⃣ Différentiel Post-Installation" Foreground="#34D399" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Enregistrement de tous les fichiers créés et des clés enregistrées par l'application." 
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
-                                    <TextBlock Text="3️⃣ Désinstalleur Officiel en Priorité" Foreground="#F59E0B" FontWeight="Bold" FontSize="12" />
+                                    <TextBlock Text="3️⃣ Désinstalleur Officiel en Priorité" Foreground="#FBBF24" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Lors de la suppression, le désinstalleur d'origine est sollicité en premier pour arrêter proprement les services et processus." 
                                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12">
                                 <StackPanel>
                                     <TextBlock Text="4️⃣ Nettoyage Guidé par Confiance" Foreground="#EC4899" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Les résidus sont classés par niveau de confiance (Sûr, À vérifier, Partagé). Les composants partagés sont protégés contre la suppression accidentelle." 
@@ -196,14 +196,14 @@
                                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,6" />
 
                                 <WrapPanel Margin="0,4,0,4">
-                                    <Border Background="#1E2333" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                    <Border Background="#1A2030" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
                                         <TextBlock Text="{Binding SelectedTrace.TotalAddedFilesCount, StringFormat='{}📁 {0} fichiers ajoutés'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" />
                                     </Border>
-                                    <Border Background="#1E2333" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                    <Border Background="#1A2030" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
                                         <TextBlock Text="{Binding SelectedTrace.TotalAddedRegistryCount, StringFormat='{}🔑 {0} clés de registre'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" />
                                     </Border>
-                                    <Border Background="#1E2333" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
-                                        <TextBlock Text="{Binding SelectedTrace.TotalAddedSizeBytes, Converter={StaticResource FileSizeConverter}, StringFormat='{}💾 {0}'}" Foreground="#10B981" FontWeight="SemiBold" FontSize="11" />
+                                    <Border Background="#1A2030" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                        <TextBlock Text="{Binding SelectedTrace.TotalAddedSizeBytes, Converter={StaticResource FileSizeConverter}, StringFormat='{}💾 {0}'}" Foreground="#34D399" FontWeight="SemiBold" FontSize="11" />
                                     </Border>
                                 </WrapPanel>
                             </StackPanel>
@@ -277,7 +277,7 @@
                             </Grid>
 
                             <!-- Étape 1 : Désinstalleur officiel -->
-                            <Border Grid.Row="1" Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                            <Border Grid.Row="1" Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -304,12 +304,12 @@
 
                                 <WrapPanel Grid.Column="0" VerticalAlignment="Center">
                                     <!-- Sûr -->
-                                    <Border Background="#102A20" BorderBrush="#10B981" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
-                                        <TextBlock Text="{Binding CurrentCleanupPlan.SafeItemsCount, StringFormat='{}🟢 Sûr (Dédié) : {0}'}" Foreground="#10B981" FontWeight="SemiBold" FontSize="11" />
+                                    <Border Background="#102A20" BorderBrush="#34D399" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                        <TextBlock Text="{Binding CurrentCleanupPlan.SafeItemsCount, StringFormat='{}🟢 Sûr (Dédié) : {0}'}" Foreground="#34D399" FontWeight="SemiBold" FontSize="11" />
                                     </Border>
                                     <!-- À vérifier -->
-                                    <Border Background="#2B2414" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
-                                        <TextBlock Text="{Binding CurrentCleanupPlan.ReviewItemsCount, StringFormat='{}🟡 À vérifier : {0}'}" Foreground="#F59E0B" FontWeight="SemiBold" FontSize="11" />
+                                    <Border Background="#2B2414" BorderBrush="#FBBF24" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                        <TextBlock Text="{Binding CurrentCleanupPlan.ReviewItemsCount, StringFormat='{}🟡 À vérifier : {0}'}" Foreground="#FBBF24" FontWeight="SemiBold" FontSize="11" />
                                     </Border>
                                     <!-- Risque élevé -->
                                     <Border Background="#2E1619" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
@@ -462,13 +462,13 @@
                                 <ComboBox ItemsSource="{Binding Snapshots}" 
                                           SelectedItem="{Binding CompareSnapshot1}" 
                                           DisplayMemberPath="Name"
-                                          Height="32" Margin="0,0,0,14" Background="#161A26" Foreground="{StaticResource TextPrimaryBrush}" />
+                                          Height="32" Margin="0,0,0,14" Background="#141925" Foreground="{StaticResource TextPrimaryBrush}" />
 
                                 <TextBlock Text="Instantané 2 (État Après) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <ComboBox ItemsSource="{Binding Snapshots}" 
                                           SelectedItem="{Binding CompareSnapshot2}" 
                                           DisplayMemberPath="Name"
-                                          Height="32" Margin="0,0,0,20" Background="#161A26" Foreground="{StaticResource TextPrimaryBrush}" />
+                                          Height="32" Margin="0,0,0,20" Background="#141925" Foreground="{StaticResource TextPrimaryBrush}" />
 
                                 <Button Content="⚖️ Calculer les Différences" 
                                         Command="{Binding CompareSnapshotsCommand}" 

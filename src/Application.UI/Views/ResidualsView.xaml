@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             xmlns:controls="clr-namespace:Application.UI.Controls"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=viewmodels:ResidualsViewModel}"
              d:DesignHeight="700" d:DesignWidth="1100">
@@ -25,15 +26,15 @@
         </Grid.RowDefinitions>
 
         <!-- Bandeau de sécurité -->
-        <Border Grid.Row="0" Background="#1D202A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="#1A2030" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="🛡️" FontSize="26" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <controls:Icon Grid.Column="0" Data="{StaticResource Icon.ShieldCheck}" Width="28" Height="28" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,14,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Analyse et Nettoyage des Résidus Post-Désinstallation" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
+                    <TextBlock Text="Résidus et traces post-désinstallation" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
                     <TextBlock Text="Localise les répertoires d'installation restants, les caches AppData/ProgramData, les raccourcis invalides et les clés de registre orphelines. Protégé par PathGuard et RegistryGuard."
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                 </StackPanel>
@@ -50,14 +51,14 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#13161F" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
+                    <Border Background="#0F131C" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Résidus détectés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding Residuals.Count}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#13161F" CornerRadius="5" Padding="12,6">
+                    <Border Background="#0F131C" CornerRadius="5" Padding="12,6">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Espace sélectionné : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding TotalFreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
@@ -107,8 +108,8 @@
                         <DataGridTemplateColumn Header="Type" Width="1.2*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Background="#262E3D" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
-                                        <TextBlock Text="{Binding Type}" FontSize="11" Foreground="#60A5FA" FontWeight="SemiBold" />
+                                    <Border Background="#232B3D" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Type}" FontSize="11" Foreground="#7AA2FF" FontWeight="SemiBold" />
                                     </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>

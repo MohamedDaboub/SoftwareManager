@@ -6,206 +6,225 @@
         xmlns:views="clr-namespace:Application.UI.Views"
         xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
         xmlns:converters="clr-namespace:Application.UI.Converters"
+        xmlns:controls="clr-namespace:Application.UI.Controls"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=viewmodels:MainViewModel}"
-        Title="SoftwareManager — Gestionnaire et Désinstallateur Avancé" 
+        Title="SoftwareManager — Gestionnaire et Désinstallateur Avancé"
         Icon="/Assets/logo.png"
-        Height="850" Width="1350"
-        MinHeight="650" MinWidth="1050"
+        Height="850" Width="1380"
+        MinHeight="650" MinWidth="1080"
         WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Ideal"
+        UseLayoutRounding="True"
         Background="{StaticResource BgDarkBrush}"
         Foreground="{StaticResource TextPrimaryBrush}">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:BoolToVisibilityConverter x:Key="CustomBoolToVis" />
+        <converters:StringEqualsConverter x:Key="TabIs" />
+        <converters:AiStateToBrushConverter x:Key="AiStateBrush" />
     </Window.Resources>
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <!-- Barre de navigation latérale -->
-            <ColumnDefinition Width="240" />
-            <!-- Espace de travail principal -->
+            <ColumnDefinition Width="252" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- 1. Barre latérale (Sidebar) -->
+        <!-- ═════════ Barre latérale ═════════ -->
         <Border Grid.Column="0" Background="{StaticResource SidebarBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
             <Grid>
                 <Grid.RowDefinitions>
-                    <!-- Titre / Marque -->
                     <RowDefinition Height="Auto" />
-                    <!-- Liens de navigation -->
                     <RowDefinition Height="*" />
-                    <!-- Bouton Analyser / Action basse -->
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- Titre de l'application & Logo moderne -->
-                <Border Grid.Row="0" Padding="16,18" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Width="42" Height="42" CornerRadius="5" Background="#1E293B" BorderBrush="#3B82F6" BorderThickness="1.5" Margin="0,0,12,0" ClipToBounds="True">
-                            <Image Source="/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="SoftwareManager" FontSize="16" FontWeight="Bold" Foreground="White" />
-                            <TextBlock Text="Clean Windows Suite" FontSize="11" Foreground="#38BDF8" FontWeight="Medium" />
-                        </StackPanel>
+                <!-- Marque -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20,22,16,18">
+                    <Border Width="40" Height="40" CornerRadius="11" Background="{StaticResource CardRaisedBrush}"
+                            BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Margin="0,0,12,0" ClipToBounds="True">
+                        <Image Source="/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="SoftwareManager" FontSize="15.5" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" Foreground="White" />
+                        <TextBlock Text="Gestion et nettoyage" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,1,0,0" />
                     </StackPanel>
-                </Border>
-
-                <!-- Menu de navigation -->
-                <StackPanel Grid.Row="1" Margin="10,16,10,0">
-                    <!-- Tous les logiciels -->
-                    <RadioButton Content="📦  Logiciels installés" 
-                                 GroupName="NavTabs"
-                                 IsChecked="True"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="SoftwareList"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
-
-                    <!-- Nettoyage intelligent -->
-                    <RadioButton Content="🧠  Nettoyage intelligent" 
-                                 GroupName="NavTabs"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="SmartCleanup"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
-
-                    <!-- Outils de développement -->
-                    <RadioButton Content="🛠️  Outils de développement" 
-                                 GroupName="NavTabs"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="DevTools"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
-
-                    <!-- Instantanés & Moniteur -->
-                    <RadioButton Content="📸  Moniteur &amp; Instantanés" 
-                                 GroupName="NavTabs"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="Snapshot"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
-
-                    <!-- Résidus et Traces -->
-                    <RadioButton Content="🛡️  Résidus &amp; Traces" 
-                                 GroupName="NavTabs"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="Residuals"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
-
-                    <!-- Historique et Logs -->
-                    <RadioButton Content="📜  Historique &amp; Logs" 
-                                 GroupName="NavTabs"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="History"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
-
-                    <!-- Assistant IA -->
-                    <RadioButton Content="🤖  Assistant IA" 
-                                 GroupName="NavTabs"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="AiAssistant"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
-
-                    <!-- Paramètres -->
-                    <RadioButton Content="⚙️  Paramètres" 
-                                 GroupName="NavTabs"
-                                 Command="{Binding NavigateCommand}" 
-                                 CommandParameter="Settings"
-                                 Style="{StaticResource NavRadioButtonStyle}" />
                 </StackPanel>
 
-                <!-- Bouton d'analyse complète en bas -->
-                <Border Grid.Row="2" Padding="14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
-                    <StackPanel>
-                        <Button Content="🔍 Analyser le système" 
-                                Command="{Binding ScanAllCommand}" 
-                                Style="{StaticResource PrimaryButton}" 
-                                IsEnabled="{Binding IsBusy, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
-                                HorizontalAlignment="Stretch"
-                                Height="38" />
+                <!-- Navigation -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="12,4,12,12">
+                    <TextBlock Text="Gérer" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="12,0,0,6" />
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="SoftwareList"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=SoftwareList}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Box}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Logiciels installés" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="SmartCleanup"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=SmartCleanup}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Nettoyage intelligent" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="DevTools"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=DevTools}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Wrench}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Outils de développement" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
 
-                        <Button Content="⛔ Annuler l'analyse" 
-                                Command="{Binding CancelScanCommand}" 
-                                Style="{StaticResource DangerButton}" 
-                                Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"
-                                HorizontalAlignment="Stretch"
-                                Margin="0,8,0,0"
-                                Height="34" />
+                        <Border Height="14" />
+                    <TextBlock Text="Analyser" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="12,0,0,6" />
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="Snapshot"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=Snapshot}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Camera}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Moniteur et instantanés" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="Residuals"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=Residuals}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.ShieldCheck}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Résidus et traces" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="History"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=History}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.History}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Historique et logs" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                        <Border Height="14" />
+                    <TextBlock Text="Assistant" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="12,0,0,6" />
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="AiAssistant"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=AiAssistant}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Bot}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Assistant IA" VerticalAlignment="Center" />
+                            <Border Margin="10,0,0,0" Padding="7,1" CornerRadius="999" Background="{StaticResource AiGradientBrush}" VerticalAlignment="Center">
+                                <TextBlock Text="IA" FontSize="10" FontWeight="Bold" Foreground="White" />
+                            </Border>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="Settings"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=Settings}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Sliders}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Paramètres" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
                     </StackPanel>
-                </Border>
+                </ScrollViewer>
+
+                <!-- Analyse complète -->
+                <StackPanel Grid.Row="2" Margin="16,12,16,18">
+                    <Button Command="{Binding ScanAllCommand}" Style="{StaticResource PrimaryButton}" Height="40"
+                            Visibility="{Binding IsBusy, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Scan}" Width="17" Height="17" Foreground="White" Margin="0,0,9,0" />
+                            <TextBlock Text="Analyser le système" />
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding CancelScanCommand}" Style="{StaticResource DangerButton}" Height="40"
+                            Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Stop}" Width="16" Height="16" Foreground="White" Margin="0,0,9,0" />
+                            <TextBlock Text="Annuler l'analyse" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
             </Grid>
         </Border>
 
-        <!-- 2. Zone principale (Contenu + Cartes de stats + Barre de statut) -->
+        <!-- ═════════ Zone principale ═════════ -->
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <!-- Cartes statistiques globales -->
                 <RowDefinition Height="Auto" />
-                <!-- Vue active -->
                 <RowDefinition Height="*" />
-                <!-- Barre d'état inférieure -->
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <!-- Cartes statistiques exigées (7 métriques) -->
-            <Border Grid.Row="0" Background="{StaticResource SidebarBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,10">
-                <UniformGrid Columns="7">
-                    <!-- Total logiciels -->
-                    <Border Style="{StaticResource StatCard}">
-                        <StackPanel>
-                            <TextBlock Text="Total logiciels" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding TotalDetectedCount}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Espace disque -->
-                    <Border Style="{StaticResource StatCard}">
-                        <StackPanel>
-                            <TextBlock Text="Espace estimé" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding TotalDiskSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontSize="18" FontWeight="Bold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Mises à jour -->
-                    <Border Style="{StaticResource StatCard}">
-                        <StackPanel>
-                            <TextBlock Text="Mises à jour dispo" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding AvailableUpdatesCount}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="18" FontWeight="Bold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Apps système -->
-                    <Border Style="{StaticResource StatCard}">
-                        <StackPanel>
-                            <TextBlock Text="Apps système" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding SystemAppsCount}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="18" FontWeight="Bold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Outils dev -->
-                    <Border Style="{StaticResource StatCard}">
-                        <StackPanel>
-                            <TextBlock Text="Outils de dev" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding DevToolsCount}" Foreground="#C084FC" FontSize="18" FontWeight="Bold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Taille inconnue -->
-                    <Border Style="{StaticResource StatCard}">
-                        <StackPanel>
-                            <TextBlock Text="Taille inconnue" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding UnknownSizeCount}" Foreground="{StaticResource WarningBrush}" FontSize="18" FontWeight="Bold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Désinstallation normale -->
-                    <Border Style="{StaticResource StatCard}">
-                        <StackPanel>
-                            <TextBlock Text="Désinstallables" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            <TextBlock Text="{Binding NormalUninstallsCount}" Foreground="#38BDF8" FontSize="18" FontWeight="Bold" Margin="0,2,0,0" />
-                        </StackPanel>
-                    </Border>
-                </UniformGrid>
+            <!-- Bandeau de métriques : un seul ruban, pas sept cartes -->
+            <Border Grid.Row="0" Background="{StaticResource SidebarBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="28,14,12,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                        <TextBlock Text="Logiciels détectés" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding TotalDetectedCount}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DisplayFont}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="1" Margin="0,4" Background="{StaticResource BorderBrush}" />
+                    <StackPanel Grid.Column="2" Margin="20,0,16,0">
+                        <TextBlock Text="Espace estimé" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding TotalDiskSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontSize="20" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DisplayFont}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="3" Width="1" Margin="0,4" Background="{StaticResource BorderBrush}" />
+                    <StackPanel Grid.Column="4" Margin="20,0,16,0">
+                        <TextBlock Text="Mises à jour" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding AvailableUpdatesCount}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="20" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DisplayFont}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="5" Width="1" Margin="0,4" Background="{StaticResource BorderBrush}" />
+                    <StackPanel Grid.Column="6" Margin="20,0,16,0">
+                        <TextBlock Text="Apps système" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding SystemAppsCount}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="20" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DisplayFont}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="7" Width="1" Margin="0,4" Background="{StaticResource BorderBrush}" />
+                    <StackPanel Grid.Column="8" Margin="20,0,16,0">
+                        <TextBlock Text="Outils de dev" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding DevToolsCount}" Foreground="{StaticResource PurpleBrush}" FontSize="20" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DisplayFont}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="9" Width="1" Margin="0,4" Background="{StaticResource BorderBrush}" />
+                    <StackPanel Grid.Column="10" Margin="20,0,16,0">
+                        <TextBlock Text="Taille inconnue" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding UnknownSizeCount}" Foreground="{StaticResource WarningBrush}" FontSize="20" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DisplayFont}" Margin="0,3,0,0" />
+                    </StackPanel>
+                    <Border Grid.Column="11" Width="1" Margin="0,4" Background="{StaticResource BorderBrush}" />
+                    <StackPanel Grid.Column="12" Margin="20,0,16,0">
+                        <TextBlock Text="Désinstallables" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                        <TextBlock Text="{Binding NormalUninstallsCount}" Foreground="{StaticResource InfoBrush}" FontSize="20" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource DisplayFont}" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
             </Border>
 
             <!-- Contenu dynamique (Vue active) -->
@@ -235,22 +254,30 @@
                                     Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=Settings}" />
             </Grid>
 
-            <!-- Barre d'état inférieure -->
-            <Border Grid.Row="2" Background="{StaticResource SidebarBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="16,8">
-                <Grid>
+            <!-- Barre d'état -->
+            <Border Grid.Row="2" Background="{StaticResource SidebarBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="20,0">
+                <Grid Height="34">
                     <Grid.ColumnDefinitions>
-                        <!-- Message d'état -->
                         <ColumnDefinition Width="*" />
-                        <!-- Indicateur de progression -->
-                        <ColumnDefinition Width="220" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
-                    <!-- Barre de progression lors des scans -->
-                    <ProgressBar Grid.Column="1" IsIndeterminate="{Binding IsBusy}" 
-                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" 
-                                 Height="8" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    <ProgressBar Grid.Column="1" Width="200" IsIndeterminate="{Binding IsBusy}" Height="4" VerticalAlignment="Center" Margin="12,0,0,0"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
+
+                    <!-- Voyant IA : cliquer ouvre les paramètres -->
+                    <Button Grid.Column="2" Command="{Binding AiAssistantVm.OpenSettingsCommand}" Style="{StaticResource GhostButton}" Margin="14,0,0,0"
+                            Padding="10,4" VerticalAlignment="Center" ToolTip="État de l'assistant IA — cliquer pour configurer">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Margin="0,0,8,0" VerticalAlignment="Center"
+                                     Fill="{Binding AiAssistantVm.ProviderState, Converter={StaticResource AiStateBrush}}" />
+                            <TextBlock Text="{Binding AiAssistantVm.ProviderLabel}" FontSize="11.5" MaxWidth="260" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </Border>
         </Grid>

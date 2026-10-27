@@ -4,212 +4,315 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
-             mc:Ignorable="d" 
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             xmlns:controls="clr-namespace:Application.UI.Controls"
+             mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=viewmodels:SettingsViewModel}"
-             d:DesignHeight="700" d:DesignWidth="1100">
+             d:DesignHeight="900" d:DesignWidth="1000"
+             Background="{StaticResource BgDarkBrush}"
+             Foreground="{StaticResource TextPrimaryBrush}">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="CustomBoolToVis" />
+        <converters:AiStateToBrushConverter x:Key="AiStateBrush" />
+        <converters:StringEqualsConverter x:Key="StrEq" />
+
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        </Style>
+
+        <!-- « Offline » est affiché « Hors-ligne » -->
+        <DataTemplate x:Key="ProviderChipTemplate">
+            <TextBlock>
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Text" Value="{Binding}" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding}" Value="Offline">
+                                <Setter Property="Text" Value="Hors-ligne" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DataTemplate>
+    </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="16" MaxWidth="900" HorizontalAlignment="Left">
-            <StackPanel>
-                <!-- En-tête -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="⚙️ Paramètres &amp; Sécurité Système" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
-                        <TextBlock Text="Configuration de l'application, informations système et garanties de sécurité." 
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
-                    </StackPanel>
-                </Border>
+        <StackPanel MaxWidth="900" Margin="28,22,28,32" HorizontalAlignment="Center">
 
-                <!-- Préférences -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="PRÉFÉRENCES" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,14" />
+            <TextBlock Text="Paramètres" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="Préférences de l'application, assistant IA et garanties de sécurité." Style="{StaticResource MutedText}" Margin="0,3,0,20" />
 
-                        <CheckBox IsChecked="{Binding ConfirmSensitiveActions}" Margin="0,0,0,12" Cursor="Hand">
-                            <StackPanel>
-                                <TextBlock Text="Exiger une confirmation avant les actions sensibles" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Affiche un récapitulatif détaillé avant chaque désinstallation ou suppression de résidu." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            </StackPanel>
-                        </CheckBox>
-
-                        <CheckBox IsChecked="{Binding CheckUpdatesOnStartup}" Margin="0,0,0,12" Cursor="Hand">
-                            <StackPanel>
-                                <TextBlock Text="Vérifier la disponibilité des mises à jour des logiciels via Winget" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Interroge le catalogue officiel Windows Package Manager sans modifier le système." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            </StackPanel>
-                        </CheckBox>
-
-                        <CheckBox IsChecked="{Binding AutoCalculateSize}" Margin="0,0,0,18" Cursor="Hand">
-                            <StackPanel>
-                                <TextBlock Text="Calculer automatiquement la taille des dossiers lors de la sélection" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Mesure l'espace réel sur le disque en tâche de fond pour chaque logiciel sélectionné." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            </StackPanel>
-                        </CheckBox>
-
-                        <Button Content="💾 Enregistrer les préférences" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Configuration de l'Assistant IA -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="ASSISTANT IA &amp; CONSEILLER LOGICIEL" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,12" />
-
-                        <Grid Margin="0,0,0,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="320" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="Mode de fonctionnement IA :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Hors-ligne ou API externe" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            </StackPanel>
-                            <ComboBox Grid.Column="1" ItemsSource="{Binding AiProviders}" SelectedItem="{Binding AiProvider}" Height="34" VerticalContentAlignment="Center" />
-                        </Grid>
-
-                        <Grid Margin="0,0,0,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="Clé d'API (Optionnel) :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Pour Gemini, Claude ou OpenAI" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            </StackPanel>
-                            <TextBox Grid.Column="1" Text="{Binding AiApiKey, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
-                        </Grid>
-
-                        <Grid Margin="0,0,0,14">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="URL Endpoint / Serveur :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Ex: http://localhost:11434/v1 ou auto" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            </StackPanel>
-                            <TextBox Grid.Column="1" Text="{Binding AiEndpointUrl, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ModernTextBox}" Height="34" VerticalContentAlignment="Center" />
-                        </Grid>
-
-                        <Grid Margin="0,0,0,18">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="220" />
-                                <ColumnDefinition Width="320" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="Nom du Modèle :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Choisissez dans la liste ou tapez un modèle" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                            </StackPanel>
-                            <ComboBox Grid.Column="1" 
-                                      ItemsSource="{Binding AvailableModels}"
-                                      IsEditable="True"
-                                      Text="{Binding AiModelName, UpdateSourceTrigger=PropertyChanged}"
-                                      Height="34" 
-                                      VerticalContentAlignment="Center" />
-                        </Grid>
-
-                        <!-- Guide des versions actuelles répertoriées -->
-                        <Border Background="#12151E" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,16">
-                            <StackPanel>
-                                <TextBlock Text="💡 Modèles officiels recommandés par fournisseur :" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
-                                <TextBlock Text="• Anthropic Claude : claude-sonnet-5-5 (recommandé), claude-opus-5-5 (intelligence max), claude-haiku-5-5, claude-fable-5-1, claude-3-7-sonnet-latest" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• OpenAI : gpt-4o (standard), gpt-5, gpt-4.5-preview, o3-mini, o1, gpt-4o-mini" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• Google Gemini : gemini-2.5-flash (ultra-rapide), gemini-2.5-pro (complexe), gemini-2.0-flash" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• Ollama (Local) : llama3.3, deepseek-r1, llama3.2, mistral, qwen2.5, phi4" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,1" />
-                                <TextBlock Text="• Hors-ligne : Moteur heuristique intégré ultra-rapide 100% autonome et privé sans connexion." Foreground="{StaticResource SuccessBrush}" FontSize="11" Margin="0,3,0,0" />
-                            </StackPanel>
+            <!-- ═════════ Assistant IA ═════════ -->
+            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                        <Border Width="38" Height="38" CornerRadius="19" Background="{StaticResource AiGradientBrush}" Margin="0,0,14,0">
+                            <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="19" Height="19" Foreground="White" StrokeThickness="1.8" />
                         </Border>
-
-                        <Button Content="💾 Enregistrer la configuration IA" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Assistant IA" FontSize="15" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
+                            <TextBlock Text="Choisissez qui analyse vos logiciels et répond à vos questions." Style="{StaticResource MutedText}" />
+                        </StackPanel>
                     </StackPanel>
-                </Border>
 
-                <!-- Garanties de sécurité -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="SÉCURITÉ ET RESPECT DE LA VIE PRIVÉE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,12" />
+                    <TextBlock Text="Fournisseur" Style="{StaticResource FieldLabel}" />
+                    <ListBox Style="{StaticResource ChoiceChipList}" ItemsSource="{Binding AiProviders}" SelectedItem="{Binding AiProvider, Mode=TwoWay}"
+                             ItemTemplate="{StaticResource ProviderChipTemplate}" />
+                    <TextBlock Text="{Binding ProviderHint}" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
 
-                        <Grid Margin="0,0,0,10">
+                    <!-- Bloc propre à Ollama -->
+                    <Border Margin="0,16,0,0" Padding="18" CornerRadius="10" Background="{StaticResource InputBgBrush}"
+                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                            Visibility="{Binding IsOllama, Converter={StaticResource CustomBoolToVis}}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <controls:Icon Data="{StaticResource Icon.Server}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,10,0" />
+                                <TextBlock Text="Ollama en local" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock Text="Modèles installés sur ce PC" Style="{StaticResource FieldLabel}" />
+                            <ItemsControl ItemsSource="{Binding InstalledModels}" Visibility="{Binding HasInstalledModels, Converter={StaticResource CustomBoolToVis}}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Content="{Binding}" Style="{StaticResource ChipButton}" Margin="0,0,8,8"
+                                                Command="{Binding DataContext.UseModelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}" ToolTip="Utiliser ce modèle" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <StackPanel Visibility="{Binding HasInstalledModels, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
+                                <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,8"
+                                           Text="Aucun modèle détecté pour l'instant. Une fois Ollama lancé, installez-en un dans un terminal, par exemple :" />
+                                <Border Background="{StaticResource BgDarkBrush}" CornerRadius="6" Padding="12,8" HorizontalAlignment="Left">
+                                    <TextBox Text="ollama pull llama3.2" Style="{StaticResource SelectableTextBox}" FontFamily="{StaticResource MonoFont}"
+                                             Foreground="{StaticResource AccentTextBrush}" FontSize="12.5" />
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Command="{Binding OpenOllamaDownloadCommand}" Style="{StaticResource GhostButton}" Padding="0,4,12,4">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:Icon Data="{StaticResource Icon.Download}" Width="14" Height="14" Margin="0,0,7,0" />
+                                        <TextBlock Text="Télécharger Ollama" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Command="{Binding OpenOllamaLibraryCommand}" Style="{StaticResource GhostButton}" Padding="8,4">
+                                    <TextBlock Text="Parcourir les modèles" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Champs de configuration -->
+                    <StackPanel Visibility="{Binding IsOfflineMode, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}" Margin="0,18,0,0">
+
+                        <StackPanel Visibility="{Binding NeedsApiKey, Converter={StaticResource CustomBoolToVis}}" Margin="0,0,0,16">
+                            <TextBlock Text="Clé d'API" Style="{StaticResource FieldLabel}" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <PasswordBox x:Name="ApiKeyBox" Style="{StaticResource ModernPasswordBox}" Height="38"
+                                             Visibility="{Binding ShowApiKey, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}"
+                                             PasswordChanged="OnApiKeyChanged" />
+                                <TextBox Style="{StaticResource ModernTextBox}" Height="38" Text="{Binding AiApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                         FontFamily="{StaticResource MonoFont}"
+                                         Visibility="{Binding ShowApiKey, Converter={StaticResource CustomBoolToVis}}" />
+                                <Button Grid.Column="1" Command="{Binding ToggleApiKeyVisibilityCommand}" Style="{StaticResource SecondaryButton}" Width="38" Height="38"
+                                        Padding="0" Margin="8,0,0,0" ToolTip="Afficher ou masquer la clé">
+                                    <controls:Icon Data="{StaticResource Icon.Eye}" Width="17" Height="17" />
+                                </Button>
+                            </Grid>
+                            <TextBlock Text="La clé est enregistrée dans le fichier de paramètres de votre profil Windows et n'est envoyée qu'au fournisseur choisi."
+                                       Style="{StaticResource MutedText}" Margin="0,6,0,0" FontSize="11.5" />
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,4">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="🔒" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="100% Hors-Ligne et Confidentiel" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Aucune donnée personnelle n'est collectée. Aucune connexion vers des serveurs tiers n'est établie sans action de votre part." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Adresse du serveur" Style="{StaticResource FieldLabel}" />
+                                <TextBox Style="{StaticResource ModernTextBox}" Height="38" Text="{Binding AiEndpointUrl, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Modèle" Style="{StaticResource FieldLabel}" />
+                                <ComboBox IsEditable="True" Height="38" ItemsSource="{Binding AvailableModels}"
+                                          Text="{Binding AiModelName, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
                         </Grid>
+                        <TextBlock Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,6,0,0"
+                                   Visibility="{Binding IsOllama, Converter={StaticResource CustomBoolToVis}}"
+                                   Text="Laissez le modèle vide : le premier modèle installé sera utilisé automatiquement." />
 
-                        <Grid Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="🛡️" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Garde-fous PathGuard &amp; RegistryGuard" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Les racines de Windows (C:\Windows, System32, WindowsApps), les ruches système et vos documents personnels sont strictement protégés et inviolables." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            </StackPanel>
-                        </Grid>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="⚡" FontSize="18" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Désinstallation Officielle Windows" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="L'application privilégie systématiquement le désinstalleur d'origine enregistré ou Windows Installer (MSI), sans jamais recourir à des suppressions brutales." Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            </StackPanel>
-                        </Grid>
+                        <!-- Test de connexion -->
+                        <Border Margin="0,18,0,0" Padding="14,12" CornerRadius="10" Background="{StaticResource CardRaisedBrush}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Ellipse Width="9" Height="9" Margin="0,0,12,0" VerticalAlignment="Center"
+                                         Fill="{Binding ConnectionState, Converter={StaticResource AiStateBrush}}" />
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{Binding ConnectionMessage}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding ConnectionState}" Value="idle">
+                                                    <Setter Property="Text" Value="Testez la connexion pour vérifier que tout fonctionne." />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <Button Grid.Column="2" Command="{Binding TestConnectionCommand}" Style="{StaticResource SecondaryButton}" Margin="14,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <controls:Icon Data="{StaticResource Icon.Plug}" Width="15" Height="15" Margin="0,0,8,0" />
+                                        <TextBlock Text="Tester la connexion" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                        </Border>
                     </StackPanel>
-                </Border>
 
-                <!-- Informations système -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18">
-                    <StackPanel>
-                        <TextBlock Text="ENVIRONNEMENT SYSTÈME" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,12" />
+                    <Button Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,20,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Check}" Width="16" Height="16" Foreground="White" Margin="0,0,8,0" StrokeThickness="2.2" />
+                            <TextBlock Text="Enregistrer la configuration IA" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
 
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Système d'exploitation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Grid.Column="1" Text="{Binding OsVersion}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
-                        </Grid>
+            <!-- ═════════ Préférences ═════════ -->
+            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Préférences" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
+                    <CheckBox IsChecked="{Binding ConfirmSensitiveActions}" Margin="0,0,0,16" VerticalContentAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Demander une confirmation avant les actions sensibles" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="Affiche un récapitulatif avant chaque désinstallation ou suppression de résidu." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding CheckUpdatesOnStartup}" Margin="0,0,0,16" VerticalContentAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Vérifier les mises à jour via Winget" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="Interroge le catalogue officiel Windows Package Manager sans modifier le système." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </CheckBox>
+                    <CheckBox IsChecked="{Binding AutoCalculateSize}" Margin="0,0,0,4" VerticalContentAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Calculer automatiquement la taille des dossiers" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="Mesure l'espace réel sur le disque en tâche de fond pour chaque logiciel sélectionné." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </CheckBox>
 
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Architecture système :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Grid.Column="1" Text="{Binding Architecture}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
-                        </Grid>
+                    <Button Content="Enregistrer les préférences" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                </StackPanel>
+            </Border>
 
-                        <Grid Margin="0,0,0,6">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Runtime .NET utilisé :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Grid.Column="1" Text="{Binding DotNetVersion}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="12" FontWeight="SemiBold" />
-                        </Grid>
+            <!-- ═════════ Sécurité ═════════ -->
+            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Sécurité et vie privée" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <controls:Icon Data="{StaticResource Icon.Shield}" Width="17" Height="17" Foreground="{StaticResource SuccessBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Vos données restent sur votre PC" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="Aucune donnée n'est collectée. Seul l'assistant IA, si vous choisissez un fournisseur cloud, envoie la fiche du logiciel analysé (nom, éditeur, version, emplacement). Avec Ollama ou le mode hors-ligne, rien ne quitte votre machine." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <controls:Icon Data="{StaticResource Icon.ShieldCheck}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Garde-fous PathGuard et RegistryGuard" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="Les racines de Windows (C:\Windows, System32, WindowsApps), les ruches système et vos documents personnels sont protégés." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <controls:Icon Data="{StaticResource Icon.Zap}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="Désinstallation officielle Windows" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="L'application privilégie le désinstalleur d'origine ou Windows Installer (MSI), sans jamais recourir à des suppressions brutales." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="Nom de la machine :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Grid.Column="1" Text="{Binding MachineName}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-        </Grid>
+            <!-- ═════════ Environnement ═════════ -->
+            <Border Style="{StaticResource Card}" Padding="24">
+                <StackPanel>
+                    <TextBlock Text="Environnement" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Système d'exploitation" Style="{StaticResource MutedText}" />
+                        <TextBlock Grid.Column="1" Text="{Binding OsVersion}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Architecture" Style="{StaticResource MutedText}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Architecture}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Runtime .NET" Style="{StaticResource MutedText}" />
+                        <TextBlock Grid.Column="1" Text="{Binding DotNetVersion}" Foreground="{StaticResource AccentTextBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Grid>
+                    <Grid Margin="0,0,0,9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="190" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Nom de la machine" Style="{StaticResource MutedText}" />
+                        <TextBlock Grid.Column="1" Text="{Binding MachineName}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -5,6 +5,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             xmlns:controls="clr-namespace:Application.UI.Controls"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=viewmodels:SmartCleanupViewModel}"
              d:DesignHeight="700" d:DesignWidth="1100">
@@ -27,17 +28,17 @@
         </Grid.RowDefinitions>
 
         <!-- Bandeau d'information -->
-        <Border Grid.Row="0" Background="#182338" BorderBrush="#26416D" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="#1A2030" BorderBrush="#1B2A55" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="🧠" FontSize="26" VerticalAlignment="Center" Margin="0,0,14,0" />
+                <controls:Icon Grid.Column="0" Data="{StaticResource Icon.Sparkles}" Width="28" Height="28" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,14,0" />
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Mode de nettoyage intelligent du PC" Foreground="White" FontSize="15" FontWeight="Bold" />
+                    <TextBlock Text="Mode de nettoyage intelligent du PC" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
                     <TextBlock Text="Analyse vos environnements de développement, .NET SDKs, runtimes, compilateurs et dépendances. Distingue les correctifs obsolètes des versions indispensables et protège systématiquement vos composants critiques."
-                               Foreground="#93C5FD" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                               Foreground="#A5BEFF" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -47,14 +48,14 @@
             <DockPanel LastChildFill="False">
                 <!-- Résumé de la sélection (à gauche) -->
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#13161F" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
+                    <Border Background="#0F131C" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Sélectionnés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding SelectedCount}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#13161F" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
+                    <Border Background="#0F131C" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="Espace libérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <TextBlock Text="{Binding FreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
