@@ -12,8 +12,8 @@ flowchart TD
     v13 --> v14["Version 1.4<br/>Moniteur d'Installation & Snapshot Engine Différentiel"]
     v14 --> v15["Version 1.5<br/>Analyse Disque, Profils Personas & Nettoyage Intelligent"]
     v15 --> v16["Version 1.6<br/>Magasin GUI WinGet, Scoop, Choco & MàJ Globale"]
-    v16 --> v17["Version 1.7 (Actuelle)<br/>Graphe Dépendances, Runtimes & Récupération"]
-    v17 --> v18["Version 1.8<br/>Sécurité, Signatures & Réputation VirusTotal"]
+    v16 --> v17["Version 1.7<br/>Graphe Dépendances, Runtimes & Récupération"]
+    v17 --> v18["Version 1.8 (Actuelle)<br/>Sécurité, Signatures & Réputation VirusTotal"]
     v18 --> v19["Version 1.9<br/>Compaction NTFS LZX & Détecteur Doublons"]
     v19 --> v20["Version 2.0 (Entreprise)<br/>Mode CLI Complet, Intune/AD & WSL2/Docker"]
 ```
@@ -242,39 +242,40 @@ _État : Terminée et validée, 126 tests unitaires au vert._
 
 ---
 
-## Version 1.7 — Dépendances et récupération
+## 🕸️ Version 1.7 — Dépendances, Runtimes Partagés et Centre de Récupération
 
-**Objectif : aider à comprendre les composants partagés avant de proposer leur suppression.**
+_État : Terminée et validée, 139 tests unitaires au vert._
+
+**Objectif : aider à comprendre les composants partagés avant de proposer leur suppression et garantir la réversibilité.**
 
 ### Graphe de dépendances
 
-- [ ] Relier les logiciels aux dépendances explicitement déclarées ou détectées.
-- [ ] Distinguer dépendances confirmées, probables et inconnues.
-- [ ] Afficher la méthode ayant permis de déduire chaque relation.
-- [ ] Ne pas conclure qu’un composant n’est pas utilisé simplement parce qu’aucune relation n’a été détectée.
+- [x] **Relier les logiciels aux dépendances explicitement déclarées ou détectées** : Cartographie relationnelle bidirectionnelle (consommateurs ➔ prérequis).
+- [x] **Distinguer dépendances confirmées, probables et inconnues** : Échelle de confiance explicite (`Confirmée`, `Probable`, `Possible`) avec badges colorés.
+- [x] **Afficher la méthode ayant permis de déduire chaque relation** : Mention explicite pour chaque dépendance (Manifeste officiel WinGet/MSI, Composant Visual Studio, Importation binaire PE msvcp/vcruntime, Heuristique environnement ou Registre Windows).
+- [x] **Règle de précaution** : Ne jamais conclure qu’un composant n’est pas utilisé simplement parce qu’aucune relation n’a été détectée.
 
 ### SDK et runtimes de développement
 
-- [ ] Distinguer .NET Framework, .NET SDK et runtimes .NET.
-- [ ] Identifier les installations de CMake, Ninja, MSBuild, Visual Studio Build Tools, Python, Node.js, Java, Rust, Go et autres outils courants.
-- [ ] Détecter les versions multiples et indiquer leurs chemins.
-- [ ] Proposer une recommandation par version selon les dépendances connues, les projets détectés et les préférences de l’utilisateur.
-- [ ] Distinguer outils autonomes et composants gérés par Visual Studio ou un autre installateur.
+- [x] **Distinction formelle des technologies .NET** : Séparation claire entre .NET Framework (Windows), .NET SDK (Compilateur CLI) et .NET Runtime (Moteur d'exécution).
+- [x] **Identification des outils de build et environnements** : CMake, Ninja, MSBuild, Visual Studio Build Tools, Python, Node.js, Java JDK/JRE, Rust, Go.
+- [x] **Détection des versions multiples côte à côte (Side-by-Side)** : Affichage comparatif avec chemins réels sur disque (%ProgramFiles%\dotnet, %ProgramFiles%\Java, AppData...).
+- [x] **Recommandation intelligente par version** : Conseils ciblés selon les versions actives, les dépendances et les projets détectés.
+- [x] **Distinction du mode de gestion** : Badge distinctif entre outils autonomes (`Autonome`) et composants gérés par une suite (`Géré par Visual Studio`) avec recommandation d'utiliser l'outil d'origine pour éviter toute corruption.
 
-### Composants partagés
+### Composants partagés & Runtimes critiques
 
-- [ ] Identifier les redistribuables Visual C++ et autres runtimes connus.
-- [ ] Signaler les composants potentiellement partagés.
-- [ ] Ne jamais désinstaller un runtime partagé en se fondant uniquement sur son ancienneté ou sur l’absence de dépendance détectée.
-- [ ] Recommander l’outil de gestion d’origine lorsque le composant est géré par une suite.
+- [x] **Identification intégrale des redistribuables Visual C++** : 2005, 2008, 2010, 2012, 2013, 2015-2022 (x86 & x64), DirectX, OpenAL et Vulkan.
+- [x] **Sanctuarisation des composants partagés** : Règle d'or absolue interdisant de désinstaller un runtime partagé en se fondant sur son ancienneté.
+- [x] **Bannière de sécurité et avertissement solennel** : Explication de l'impact direct (erreurs de DLLs manquantes pour jeux et applications portables).
 
-### Récupération
+### Récupération & Sauvegardes
 
-- [ ] Conserver un historique détaillé des opérations.
-- [ ] Sauvegarder les paramètres modifiés et les entrées ciblées lorsque cela est possible.
-- [ ] Fournir des instructions de récupération adaptées à chaque opération.
-- [ ] Signaler explicitement lorsqu’une action ne peut pas être annulée.
-- [ ] Ne pas promettre qu’un point de restauration ou une sauvegarde partielle permet de restaurer tous les logiciels.
+- [x] **Centre de Récupération & Sauvegardes dédié** : Volet interactif dans l'onglet Historique répertoriant chaque action sensible effectuée.
+- [x] **Sauvegarde automatique du Registre (.reg)** : Exportation automatique en fichier standard `.reg` avant toute suppression de clé orpheline, avec restauration en 1-clic via `reg.exe import`.
+- [x] **Instructions de rétablissement adaptées** : Instructions pas-à-pas personnalisées par type d'opération (commande de réinstallation WinGet / Scoop, lien officiel, restauration de clé).
+- [x] **Signalement de réversibilité** : Distinction franche entre actions réversibles et suppressions définitives irréversibles (ex. caches).
+- [x] **Transparence honnête** : Mention explicite rappelant qu'une sauvegarde partielle ou un point de restauration ne garantit pas la réinstallation magique des logiciels tiers complexes.
 
 ---
 

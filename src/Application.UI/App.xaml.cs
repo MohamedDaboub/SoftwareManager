@@ -1,6 +1,8 @@
 using System.Windows;
 using Application.Analysis.Cleanup;
+using Application.Analysis.Dependencies;
 using Application.Analysis.Packages;
+using Application.Analysis.Recovery;
 using Application.Analysis.Residuals;
 using Application.Analysis.Size;
 using Application.Analysis.Snapshots;
@@ -97,6 +99,10 @@ public partial class App : System.Windows.Application
             new PortableSoftwareScanner()
         }));
 
+        // Dépendances et Récupération (Version 1.7)
+        services.AddSingleton<IDependencyGraphService, DependencyGraphService>();
+        services.AddSingleton<IRecoveryService, RecoveryService>();
+
         // ViewModels
         services.AddSingleton<SoftwareListViewModel>(sp => new SoftwareListViewModel(
             sp.GetRequiredService<IDialogService>(),
@@ -141,7 +147,13 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<SnapshotEngine>(),
             sp.GetRequiredService<InstallationMonitorService>(),
             sp.GetRequiredService<IDialogService>()));
-        services.AddSingleton<HistoryViewModel>(sp => new HistoryViewModel(sp.GetRequiredService<ISoftwareStorage>()));
+        services.AddSingleton<DependencyGraphViewModel>(sp => new DependencyGraphViewModel(
+            sp.GetRequiredService<IDependencyGraphService>(),
+            sp.GetRequiredService<IDialogService>()));
+        services.AddSingleton<HistoryViewModel>(sp => new HistoryViewModel(
+            sp.GetRequiredService<ISoftwareStorage>(),
+            sp.GetRequiredService<IRecoveryService>(),
+            sp.GetRequiredService<IDialogService>()));
         services.AddSingleton<SettingsViewModel>(sp => new SettingsViewModel(
             sp.GetRequiredService<ISoftwareStorage>(),
             sp.GetRequiredService<IDialogService>(),

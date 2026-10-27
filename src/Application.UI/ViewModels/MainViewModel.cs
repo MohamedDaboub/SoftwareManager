@@ -19,6 +19,7 @@ public enum MainNavigationTab
     Packages,
     Snapshot,
     Residuals,
+    Dependencies,
     History,
     AiAssistant,
     Settings
@@ -70,6 +71,7 @@ public partial class MainViewModel : ObservableObject
     public PackageStoreViewModel PackageStoreVm { get; }
     public InstallationMonitorViewModel InstallationMonitorVm { get; }
     public ResidualsViewModel ResidualsVm { get; }
+    public DependencyGraphViewModel DependencyGraphVm { get; }
     public HistoryViewModel HistoryVm { get; }
     public AiAssistantViewModel AiAssistantVm { get; }
     public SettingsViewModel SettingsVm { get; }
@@ -85,6 +87,7 @@ public partial class MainViewModel : ObservableObject
         PackageStoreViewModel packageStoreVm,
         InstallationMonitorViewModel installationMonitorVm,
         ResidualsViewModel residualsVm,
+        DependencyGraphViewModel dependencyGraphVm,
         HistoryViewModel historyVm,
         AiAssistantViewModel aiAssistantVm,
         SettingsViewModel settingsVm)
@@ -100,6 +103,7 @@ public partial class MainViewModel : ObservableObject
         PackageStoreVm = packageStoreVm;
         InstallationMonitorVm = installationMonitorVm;
         ResidualsVm = residualsVm;
+        DependencyGraphVm = dependencyGraphVm;
         HistoryVm = historyVm;
         AiAssistantVm = aiAssistantVm;
         SettingsVm = settingsVm;
@@ -133,6 +137,10 @@ public partial class MainViewModel : ObservableObject
             else if (tab == MainNavigationTab.Packages)
             {
                 _ = PackageStoreVm.InitializeAsync();
+            }
+            else if (tab == MainNavigationTab.Dependencies)
+            {
+                DependencyGraphVm.RefreshGraph();
             }
         }
     }
@@ -177,6 +185,7 @@ public partial class MainViewModel : ObservableObject
             DevToolsVm.LoadFromSoftware(enriched);
             AiAssistantVm.LoadSoftware(enriched);
             PackageStoreVm.LoadFromSoftware(enriched);
+            DependencyGraphVm.LoadFromSoftware(enriched);
 
             // Calculer les statistiques globales
             UpdateGlobalStats(enriched);
