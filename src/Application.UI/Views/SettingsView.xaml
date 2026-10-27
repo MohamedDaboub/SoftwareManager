@@ -272,16 +272,16 @@
 
                         <!-- Champ mot de passe ou texte clair -->
                         <TextBox Text="{Binding VirusTotalApiKey, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{StaticResource ModernTextBox}"
+                                 Style="{StaticResource ModernTextBox}" Height="38"
                                  FontFamily="{StaticResource MonoFont}"
                                  Visibility="{Binding ShowVirusTotalKey, Converter={StaticResource CustomBoolToVis}}" />
-                        <PasswordBox x:Name="VtKeyBox" Style="{StaticResource ModernPasswordBox}"
+                        <PasswordBox x:Name="VtKeyBox" Style="{StaticResource ModernPasswordBox}" Height="38"
                                      Visibility="{Binding ShowVirusTotalKey, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}" />
 
-                        <Button Grid.Column="1" Style="{StaticResource IconButton}" Margin="8,0,0,0"
+                        <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Width="38" Height="38" Padding="0" Margin="8,0,0,0"
                                 Command="{Binding ToggleVirusTotalKeyVisibilityCommand}"
                                 ToolTip="Afficher ou masquer la clé">
-                            <controls:Icon Data="{StaticResource Icon.Eye}" Width="16" Height="16" Foreground="{StaticResource TextMutedBrush}" />
+                            <controls:Icon Data="{StaticResource Icon.Eye}" Width="17" Height="17" />
                         </Button>
                     </Grid>
 
