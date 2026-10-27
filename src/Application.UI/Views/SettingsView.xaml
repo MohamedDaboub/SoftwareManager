@@ -272,10 +272,10 @@
 
                         <!-- Champ mot de passe ou texte clair -->
                         <TextBox Text="{Binding VirusTotalApiKey, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{StaticResource InputTextBox}"
+                                 Style="{StaticResource ModernTextBox}"
                                  FontFamily="{StaticResource MonoFont}"
                                  Visibility="{Binding ShowVirusTotalKey, Converter={StaticResource CustomBoolToVis}}" />
-                        <PasswordBox x:Name="VtKeyBox" Style="{StaticResource InputPasswordBox}"
+                        <PasswordBox x:Name="VtKeyBox" Style="{StaticResource ModernPasswordBox}"
                                      Visibility="{Binding ShowVirusTotalKey, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}" />
 
                         <Button Grid.Column="1" Style="{StaticResource IconButton}" Margin="8,0,0,0"
