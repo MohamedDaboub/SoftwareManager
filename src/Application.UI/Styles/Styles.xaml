@@ -550,6 +550,9 @@
         </Setter>
     </Style>
 
+    <!-- Alias explicite pour le style ComboBox moderne -->
+    <Style x:Key="ModernComboBox" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}" />
+
     <!-- Élément d'une liste de sélection (sélecteur de logiciel) -->
     <Style x:Key="PickerListBoxItem" TargetType="ListBoxItem">
         <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
