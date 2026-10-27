@@ -229,6 +229,66 @@
                 </StackPanel>
             </Border>
 
+            <!-- ═════════ Sécurité & Réputation (VirusTotal) ═════════ -->
+            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <Border Width="38" Height="38" CornerRadius="19" Background="#1E293B" Margin="0,0,14,0">
+                            <controls:Icon Data="{StaticResource Icon.ShieldCheck}" Width="19" Height="19" Foreground="{StaticResource AccentTextBrush}" StrokeThickness="1.8" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Réputation des fichiers (VirusTotal)" FontSize="15" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
+                            <TextBlock Text="Interrogation des moteurs de sécurité pour évaluer la fiabilité des exécutables." Style="{StaticResource MutedText}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Consentement explicite & avertissement de confidentialité -->
+                    <Border Background="{StaticResource BgDarkBrush}" CornerRadius="6" Padding="14,12" Margin="0,0,0,16" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <controls:Icon Data="{StaticResource Icon.Info}" Width="15" Height="15" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Protection de la vie privée &amp; Zéro téléversement" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="SoftwareManager transmet STRICTEMENT l'empreinte SHA-256 du fichier sélectionné. Aucun binaire exécutable, aucun document personnel et aucun nom d'utilisateur n'est téléversé sur Internet."
+                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" LineHeight="18" />
+                        </StackPanel>
+                    </Border>
+
+                    <CheckBox IsChecked="{Binding VirusTotalConsentGiven}" Margin="0,0,0,14" VerticalContentAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="J'autorise l'interrogation de l'API VirusTotal pour vérifier les empreintes SHA-256" FontWeight="SemiBold" FontSize="13" />
+                            <TextBlock Text="Consentement explicite requis pour toute communication réseau avec le service de réputation." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </CheckBox>
+
+                    <TextBlock Text="Clé d'API VirusTotal (gratuite)" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                    <TextBlock Text="Créez un compte gratuit sur virustotal.com pour obtenir une clé d'API personnelle (4 requêtes/minute)." Style="{StaticResource MutedText}" Margin="0,0,0,8" />
+
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Champ mot de passe ou texte clair -->
+                        <TextBox Text="{Binding VirusTotalApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource InputTextBox}"
+                                 FontFamily="{StaticResource MonoFont}"
+                                 Visibility="{Binding ShowVirusTotalKey, Converter={StaticResource CustomBoolToVis}}" />
+                        <PasswordBox x:Name="VtKeyBox" Style="{StaticResource InputPasswordBox}"
+                                     Visibility="{Binding ShowVirusTotalKey, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}" />
+
+                        <Button Grid.Column="1" Style="{StaticResource IconButton}" Margin="8,0,0,0"
+                                Command="{Binding ToggleVirusTotalKeyVisibilityCommand}"
+                                ToolTip="Afficher ou masquer la clé">
+                            <controls:Icon Data="{StaticResource Icon.Eye}" Width="16" Height="16" Foreground="{StaticResource TextMutedBrush}" />
+                        </Button>
+                    </Grid>
+
+                    <Button Content="Enregistrer la configuration VirusTotal" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
             <!-- ═════════ Sécurité ═════════ -->
             <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
                 <StackPanel>

@@ -36,4 +36,9 @@ public sealed class AppSettings
     public string AiApiKey { get; set; } = "";
     public string AiEndpointUrl { get; set; } = "";
     public string AiModelName { get; set; } = "";
+
+    // Configuration Sécurité & Réputation (VirusTotal)
+    public string VirusTotalApiKey { get; set; } = "";
+    public bool VirusTotalConsentGiven { get; set; } = false;
+    public bool VirusTotalAutoCheck { get; set; } = false;
 }

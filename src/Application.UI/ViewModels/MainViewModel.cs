@@ -20,6 +20,7 @@ public enum MainNavigationTab
     Snapshot,
     Residuals,
     Dependencies,
+    SecurityAudit,
     History,
     AiAssistant,
     Settings
@@ -72,6 +73,7 @@ public partial class MainViewModel : ObservableObject
     public InstallationMonitorViewModel InstallationMonitorVm { get; }
     public ResidualsViewModel ResidualsVm { get; }
     public DependencyGraphViewModel DependencyGraphVm { get; }
+    public SecurityAuditViewModel SecurityAuditVm { get; }
     public HistoryViewModel HistoryVm { get; }
     public AiAssistantViewModel AiAssistantVm { get; }
     public SettingsViewModel SettingsVm { get; }
@@ -88,6 +90,7 @@ public partial class MainViewModel : ObservableObject
         InstallationMonitorViewModel installationMonitorVm,
         ResidualsViewModel residualsVm,
         DependencyGraphViewModel dependencyGraphVm,
+        SecurityAuditViewModel securityAuditVm,
         HistoryViewModel historyVm,
         AiAssistantViewModel aiAssistantVm,
         SettingsViewModel settingsVm)
@@ -104,6 +107,7 @@ public partial class MainViewModel : ObservableObject
         InstallationMonitorVm = installationMonitorVm;
         ResidualsVm = residualsVm;
         DependencyGraphVm = dependencyGraphVm;
+        SecurityAuditVm = securityAuditVm;
         HistoryVm = historyVm;
         AiAssistantVm = aiAssistantVm;
         SettingsVm = settingsVm;
@@ -141,6 +145,10 @@ public partial class MainViewModel : ObservableObject
             else if (tab == MainNavigationTab.Dependencies)
             {
                 DependencyGraphVm.RefreshGraph();
+            }
+            else if (tab == MainNavigationTab.SecurityAudit)
+            {
+                SecurityAuditVm.LoadInitialSoftware(SoftwareListVm.AllSoftware);
             }
         }
     }
@@ -186,6 +194,7 @@ public partial class MainViewModel : ObservableObject
             AiAssistantVm.LoadSoftware(enriched);
             PackageStoreVm.LoadFromSoftware(enriched);
             DependencyGraphVm.LoadFromSoftware(enriched);
+            SecurityAuditVm.LoadInitialSoftware(enriched);
 
             // Calculer les statistiques globales
             UpdateGlobalStats(enriched);

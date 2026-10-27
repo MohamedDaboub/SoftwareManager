@@ -103,6 +103,13 @@ public partial class App : System.Windows.Application
         services.AddSingleton<IDependencyGraphService, DependencyGraphService>();
         services.AddSingleton<IRecoveryService, RecoveryService>();
 
+        // Sécurité Authenticode, Empreintes & Réputation (Version 1.8)
+        services.AddSingleton<Application.Security.Signatures.IAuthenticodeVerifier, Application.Security.Signatures.AuthenticodeVerifier>();
+        services.AddSingleton<Application.Security.Reputation.IFileHashCalculator, Application.Security.Reputation.FileHashCalculator>();
+        services.AddSingleton<Application.Security.Reputation.IVirusTotalClient, Application.Security.Reputation.VirusTotalClient>();
+        services.AddSingleton<Application.Security.Pua.IPuaDetector, Application.Security.Pua.PuaDetector>();
+        services.AddSingleton<Application.Analysis.Security.ISoftwareSecurityService, Application.Analysis.Security.SoftwareSecurityService>();
+
         // ViewModels
         services.AddSingleton<SoftwareListViewModel>(sp => new SoftwareListViewModel(
             sp.GetRequiredService<IDialogService>(),
@@ -112,7 +119,8 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<ResidualAnalyzer>(),
             sp.GetRequiredService<ISoftwareStorage>(),
             () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null),
-            sp.GetRequiredService<IOrphanSoftwareCleaner>()));
+            sp.GetRequiredService<IOrphanSoftwareCleaner>(),
+            sp.GetRequiredService<Application.Analysis.Security.ISoftwareSecurityService>()));
 
         services.AddSingleton<SmartCleanupViewModel>(sp => new SmartCleanupViewModel(
             sp.GetRequiredService<CleanupAnalyzer>(),
@@ -149,6 +157,10 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<IDialogService>()));
         services.AddSingleton<DependencyGraphViewModel>(sp => new DependencyGraphViewModel(
             sp.GetRequiredService<IDependencyGraphService>(),
+            sp.GetRequiredService<IDialogService>()));
+        services.AddSingleton<SecurityAuditViewModel>(sp => new SecurityAuditViewModel(
+            sp.GetRequiredService<Application.Analysis.Security.ISoftwareSecurityService>(),
+            sp.GetRequiredService<ISoftwareStorage>(),
             sp.GetRequiredService<IDialogService>()));
         services.AddSingleton<HistoryViewModel>(sp => new HistoryViewModel(
             sp.GetRequiredService<ISoftwareStorage>(),

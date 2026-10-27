@@ -285,25 +285,25 @@ _État : Terminée et validée, 139 tests unitaires au vert._
 
 ### Signatures numériques
 
-- [ ] Vérifier les signatures Authenticode des exécutables concernés.
-- [ ] Afficher l’éditeur, l’état de validation et les erreurs de certificat.
-- [ ] Distinguer fichier non signé, signature invalide, certificat expiré et impossibilité de vérifier la chaîne.
-- [ ] Ne pas déclarer un fichier malveillant uniquement parce qu’il n’est pas signé.
+- [x] **Vérification des signatures Authenticode** : Contrôle cryptographique natif WinVerifyTrust et décodage de chaîne X509Certificate2 sur les binaires exécutables (.exe, .dll).
+- [x] **Métadonnées de certification complètes** : Affichage de l'éditeur certifié (CN), autorité émettrice (CA), dates de validité, algorithme de signature et empreinte SHA-1 du certificat.
+- [x] **Distinction formelle des 4 statuts** : `Signé & Valide`, `Non signé`, `Signature altérée / Invalide`, `Certificat expiré ou non reconnu`.
+- [x] **Règle déontologique appliquée** : Ne jamais déclarer un binaire malveillant uniquement parce qu'il n'est pas signé (explications pédagogiques sur les outils open-source et portables).
 
 ### Empreintes et réputation
 
-- [ ] Calculer SHA-256 à la demande ou pendant un scan contrôlé.
-- [ ] Ajouter une intégration facultative à un service de réputation tel que VirusTotal.
-- [ ] Expliquer qu’une consultation externe peut divulguer une empreinte et des métadonnées ; demander le consentement avant tout envoi.
-- [ ] Ne pas téléverser de fichiers automatiquement.
-- [ ] Présenter les résultats comme des indicateurs, pas comme une preuve définitive.
+- [x] **Calcul d'empreinte SHA-256 haute performance** : Calcul asynchrone non-bloquant avec accès partagé (`FileShare.ReadWrite | FileShare.Delete`) pour les exécutables actifs.
+- [x] **Intégration facultative à VirusTotal (API v3)** : Interrogation de la réputation publique avec ratio de détection (ex: 0/72), score communautaire, menaces identifiées et lien direct vers le rapport.
+- [x] **Consentement explicite et protection de la vie privée** : Fenêtre modale et paramètre dédié expliquant le transfert de l'empreinte ; aucun appel réseau sans validation préalable de l'utilisateur.
+- [x] **Zéro téléversement de fichier** : Seule l'empreinte SHA-256 est transmise par l'URL d'API ; aucun octet de binaire n'est envoyé sur Internet.
+- [x] **Avertissement de transparence** : Les scores de réputation sont systématiquement présentés comme des indicateurs d'orientation, jamais comme une preuve absolue d'innocuité ou de malveillance.
 
 ### Logiciels potentiellement indésirables
 
-- [ ] Utiliser des sources et listes identifiées et datées.
-- [ ] Expliquer la règle ayant déclenché une alerte.
-- [ ] Prévoir un moyen de signaler les faux positifs.
-- [ ] Ne jamais supprimer automatiquement un logiciel sur la seule base d’un score de réputation.
+- [x] **Catalogue identifié et daté** : Base de détection PUA v2026.10 documentée avec sources publiques (Microsoft Defender PUA Catalog, Malwarebytes Research, CERT-FR).
+- [x] **Règles explicites et motivées** : Identification des adwares (`PUA.ADWARE.01`), barres d'outils obsolètes (`PUA.TOOLBAR.01`), détourneurs de recherche (`PUA.HIJACK.01`), installateurs bundleware (`PUA.BUNDLE.01`) et faux optimiseurs alarmistes (`PUA.DECEPTIVE.01`) avec explications circonstanciées.
+- [x] **Gestion des faux positifs** : Bouton 1-clic pour approuver un logiciel détecté ou réactiver une alerte.
+- [x] **Interdiction absolue de suppression automatique** : Aucun logiciel n'est supprimé sur la foi d'un score de réputation ; l'utilisateur conserve la maîtrise totale de son poste.
 
 ---
 

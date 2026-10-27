@@ -23,6 +23,7 @@ public partial class SoftwareListViewModel : ObservableObject
     private readonly ISoftwareStorage _storage;
     private readonly IOrphanSoftwareCleaner _orphanCleaner;
     private readonly Func<Task> _refreshParentCallback;
+    private readonly Application.Analysis.Security.ISoftwareSecurityService? _securityService;
 
     [ObservableProperty]
     private ObservableCollection<InstalledSoftware> _allSoftware = new();
@@ -32,6 +33,12 @@ public partial class SoftwareListViewModel : ObservableObject
 
     [ObservableProperty]
     private InstalledSoftware? _selectedSoftware;
+
+    [ObservableProperty]
+    private Application.Analysis.Security.SoftwareSecurityReport? _selectedSoftwareSecurity;
+
+    [ObservableProperty]
+    private bool _isAuditingSelectedSecurity;
 
     [ObservableProperty]
     private string _searchText = "";
@@ -111,7 +118,8 @@ public partial class SoftwareListViewModel : ObservableObject
         ResidualAnalyzer residualAnalyzer,
         ISoftwareStorage storage,
         Func<Task> refreshParentCallback,
-        IOrphanSoftwareCleaner? orphanCleaner = null)
+        IOrphanSoftwareCleaner? orphanCleaner = null,
+        Application.Analysis.Security.ISoftwareSecurityService? securityService = null)
     {
         _dialogService = dialogService;
         _sizeCalculator = sizeCalculator;
@@ -121,6 +129,29 @@ public partial class SoftwareListViewModel : ObservableObject
         _storage = storage;
         _refreshParentCallback = refreshParentCallback;
         _orphanCleaner = orphanCleaner ?? new OrphanSoftwareCleaner();
+        _securityService = securityService;
+    }
+
+    partial void OnSelectedSoftwareChanged(InstalledSoftware? value)
+    {
+        SelectedSoftwareSecurity = null;
+        IsAuditingSelectedSecurity = false;
+    }
+
+    [RelayCommand]
+    public async Task AuditSelectedSecurityAsync()
+    {
+        if (SelectedSoftware == null || _securityService == null) return;
+        IsAuditingSelectedSecurity = true;
+        try
+        {
+            SelectedSoftwareSecurity = await _securityService.AuditSoftwareAsync(SelectedSoftware);
+        }
+        catch { }
+        finally
+        {
+            IsAuditingSelectedSecurity = false;
+        }
     }
 
     public void LoadSoftware(IEnumerable<InstalledSoftware> software)

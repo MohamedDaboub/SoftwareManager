@@ -21,6 +21,17 @@ public partial class SettingsView : UserControl
                 PushKeyToBox(vm);
             }
         };
+
+        ApiKeyBox.PasswordChanged += OnApiKeyChanged;
+        VtKeyBox.PasswordChanged += OnVtKeyChanged;
+    }
+
+    private void OnVtKeyChanged(object sender, System.Windows.RoutedEventArgs e)
+    {
+        if (_syncing || DataContext is not SettingsViewModel vm) return;
+        _syncing = true;
+        vm.VirusTotalApiKey = VtKeyBox.Password;
+        _syncing = false;
     }
 
     // PasswordBox.Password n'est pas une propriété de dépendance : on synchronise à la main, dans les deux sens.
@@ -35,8 +46,11 @@ public partial class SettingsView : UserControl
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(SettingsViewModel.AiApiKey) && sender is SettingsViewModel vm)
+        if (sender is not SettingsViewModel vm) return;
+        if (e.PropertyName == nameof(SettingsViewModel.AiApiKey))
             PushKeyToBox(vm);
+        else if (e.PropertyName == nameof(SettingsViewModel.VirusTotalApiKey))
+            PushVtKeyToBox(vm);
     }
 
     private void PushKeyToBox(SettingsViewModel vm)
@@ -45,6 +59,15 @@ public partial class SettingsView : UserControl
 
         _syncing = true;
         ApiKeyBox.Password = vm.AiApiKey ?? "";
+        _syncing = false;
+    }
+
+    private void PushVtKeyToBox(SettingsViewModel vm)
+    {
+        if (_syncing || VtKeyBox.Password == vm.VirusTotalApiKey) return;
+
+        _syncing = true;
+        VtKeyBox.Password = vm.VirusTotalApiKey ?? "";
         _syncing = false;
     }
 }

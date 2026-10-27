@@ -35,6 +35,22 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private string _defaultExportDir = "";
 
+    // ───────────────────────── Sécurité & Réputation (VirusTotal) ─────────────────────────
+    [ObservableProperty]
+    private string _virusTotalApiKey = "";
+
+    [ObservableProperty]
+    private bool _virusTotalConsentGiven;
+
+    [ObservableProperty]
+    private bool _virusTotalAutoCheck;
+
+    [ObservableProperty]
+    private bool _showVirusTotalKey;
+
+    [RelayCommand]
+    public void ToggleVirusTotalKeyVisibility() => ShowVirusTotalKey = !ShowVirusTotalKey;
+
     // ───────────────────────── Assistant IA ─────────────────────────
 
     [ObservableProperty]
@@ -231,6 +247,10 @@ public partial class SettingsViewModel : ObservableObject
             AiApiKey = settings.AiApiKey;
             AiEndpointUrl = settings.AiEndpointUrl;
             AiModelName = settings.AiModelName;
+
+            VirusTotalApiKey = settings.VirusTotalApiKey;
+            VirusTotalConsentGiven = settings.VirusTotalConsentGiven;
+            VirusTotalAutoCheck = settings.VirusTotalAutoCheck;
         }
         finally
         {
@@ -256,7 +276,10 @@ public partial class SettingsViewModel : ObservableObject
             AiProvider = AiProvider,
             AiApiKey = AiApiKey,
             AiEndpointUrl = AiEndpointUrl,
-            AiModelName = AiModelName
+            AiModelName = AiModelName,
+            VirusTotalApiKey = VirusTotalApiKey,
+            VirusTotalConsentGiven = VirusTotalConsentGiven,
+            VirusTotalAutoCheck = VirusTotalAutoCheck
         };
 
         await _storage.SaveSettingsAsync(settings);
