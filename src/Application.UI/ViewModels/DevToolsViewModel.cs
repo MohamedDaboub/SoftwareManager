@@ -97,6 +97,14 @@ public partial class DevToolsViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public void CloseDetails()
+    {
+        SelectedDevTool = null;
+        SelectedCache = null;
+        OnPropertyChanged(nameof(HasSelection));
+    }
+
+    [RelayCommand]
     public async Task LoadCacheAdviceAsync(DevCacheItem? item)
     {
         var cache = item ?? SelectedCache;

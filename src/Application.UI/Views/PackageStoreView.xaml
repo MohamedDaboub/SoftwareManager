@@ -94,7 +94,7 @@
                         <Grid>
                             <!-- Vue quand la liste est vide -->
                             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"
-                                        Visibility="{Binding AvailableUpdates.Count, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                        Visibility="{Binding HasUpdates, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                                 <TextBlock Text="🎉" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,8" />
                                 <TextBlock Text="Tous vos logiciels gérés sont parfaitement à jour !" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                 <TextBlock Text="Cliquez sur « Vérifier les Mises à jour » pour interroger les catalogues en direct." Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" />
@@ -106,7 +106,7 @@
                                       Background="Transparent" BorderThickness="0" HeadersVisibility="Column"
                                       RowBackground="#121620" AlternatingRowBackground="#181D2A" GridLinesVisibility="Horizontal"
                                       HorizontalGridLinesBrush="#1F2637" SelectionMode="Single"
-                                      Visibility="{Binding AvailableUpdates.Count, Converter={StaticResource BoolToVis}}">
+                                      Visibility="{Binding HasUpdates, Converter={StaticResource BoolToVis}}">
                                 <DataGrid.Columns>
                                     <!-- Sélection -->
                                     <DataGridTemplateColumn Width="45">
@@ -237,15 +237,15 @@
                     <Grid Grid.Row="1">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="380" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
                         <!-- Liste des résultats -->
-                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="2" Margin="0,0,10,0">
+                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="2">
                             <Grid>
                                 <!-- Indicateur recherche vide -->
                                 <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20"
-                                            Visibility="{Binding SearchResults.Count, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                            Visibility="{Binding HasSearchResults, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                                     <TextBlock Text="🔎" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,8" />
                                     <TextBlock Text="Recherchez un logiciel dans les catalogues officiels" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
                                     <TextBlock Text="Exemples : VLC, Git, VS Code, Python, 7-Zip, Discord, Blender…" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" />
@@ -257,7 +257,7 @@
                                           Background="Transparent" BorderThickness="0" HeadersVisibility="Column"
                                           RowBackground="#121620" AlternatingRowBackground="#181D2A" GridLinesVisibility="Horizontal"
                                           HorizontalGridLinesBrush="#1F2637" SelectionMode="Single"
-                                          Visibility="{Binding SearchResults.Count, Converter={StaticResource BoolToVis}}">
+                                          Visibility="{Binding HasSearchResults, Converter={StaticResource BoolToVis}}">
                                     <DataGrid.Columns>
                                         <DataGridTemplateColumn Header="Nom &amp; Identifiant" Width="2*">
                                             <DataGridTemplateColumn.CellTemplate>
@@ -307,23 +307,34 @@
                         </Border>
 
                         <!-- Volet latéral de détails du paquet -->
-                        <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14">
+                        <Border Grid.Column="1" 
+                                Width="380"
+                                Margin="12,0,0,0"
+                                Background="{StaticResource CardBgBrush}" 
+                                BorderBrush="{StaticResource BorderBrush}" 
+                                BorderThickness="1" 
+                                CornerRadius="5" 
+                                Padding="14"
+                                Visibility="{Binding SelectedPackage, Converter={StaticResource NullToVis}}">
                             <Grid>
-                                <!-- Message aucun paquet sélectionné -->
-                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-                                            Visibility="{Binding SelectedPackage, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
-                                    <TextBlock Text="📋" FontSize="32" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                                    <TextBlock Text="Sélectionnez un résultat pour afficher" Foreground="{StaticResource TextSecondaryBrush}" FontSize="13" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                    <TextBlock Text="l'éditeur, la licence et l'empreinte SHA-256." Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" HorizontalAlignment="Center" />
-                                </StackPanel>
-
                                 <!-- Fiche détaillée -->
-                                <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                              Visibility="{Binding SelectedPackage, Converter={StaticResource NullToVis}}">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <StackPanel>
-                                        <!-- En-tête de la fiche -->
-                                        <TextBlock Text="{Binding SelectedPackage.Name}" Foreground="White" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding SelectedPackage.PackageId}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,2,0,8" />
+                                        <!-- En-tête de la fiche avec bouton ✕ -->
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding SelectedPackage.Name}" Foreground="White" FontSize="16" FontWeight="Bold" TextWrapping="Wrap" />
+                                            <Button Grid.Column="1" Content="✕" 
+                                                    Command="{Binding ClearSelectedPackageCommand}"
+                                                    Style="{StaticResource SecondaryButton}" 
+                                                    Width="26" Height="26" Padding="0" 
+                                                    VerticalAlignment="Top" HorizontalAlignment="Right"
+                                                    ToolTip="Fermer les détails" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding SelectedPackage.PackageId}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" Margin="0,0,0,8" />
 
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                             <Border Background="#064E3B" CornerRadius="5" Padding="8,2" Margin="0,0,6,0">

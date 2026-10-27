@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace Application.Analysis.Packages;
 
@@ -58,7 +59,7 @@ public record PackageSourceItem(
 /// <summary>
 /// Logiciel pour lequel une mise à jour officielle a été détectée.
 /// </summary>
-public class PackageUpdateItem
+public class PackageUpdateItem : INotifyPropertyChanged
 {
     public required string SoftwareName { get; init; }
     public required string PackageId { get; init; }
@@ -67,12 +68,56 @@ public class PackageUpdateItem
     public required string AvailableVersion { get; init; }
     public required string Source { get; init; }
 
-    public bool IsSelected { get; set; } = true;
-    public string? ConflictWarning { get; init; }
+    private bool _isSelected = true;
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected != value)
+            {
+                _isSelected = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+            }
+        }
+    }
+
+    private string? _conflictWarning;
+    public string? ConflictWarning
+    {
+        get => _conflictWarning;
+        init => _conflictWarning = value;
+    }
+
     public bool HasConflictRisk => !string.IsNullOrEmpty(ConflictWarning);
 
-    public string StatusText { get; set; } = "Prête pour mise à jour";
-    public string StatusColor { get; set; } = "#38BDF8";
+    private string _statusText = "Prête pour mise à jour";
+    public string StatusText
+    {
+        get => _statusText;
+        set
+        {
+            if (_statusText != value)
+            {
+                _statusText = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusText)));
+            }
+        }
+    }
+
+    private string _statusColor = "#38BDF8";
+    public string StatusColor
+    {
+        get => _statusColor;
+        set
+        {
+            if (_statusColor != value)
+            {
+                _statusColor = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(StatusColor)));
+            }
+        }
+    }
 
     public string ManagerLabel => ManagerKind switch
     {
@@ -83,6 +128,8 @@ public class PackageUpdateItem
     };
 
     public string VersionTransition => $"{InstalledVersion} ➔ {AvailableVersion}";
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
 /// <summary>

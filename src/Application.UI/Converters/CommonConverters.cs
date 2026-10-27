@@ -13,7 +13,14 @@ public sealed class BoolToVisibilityConverter : IValueConverter
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        bool b = value is bool flag && flag;
+        bool b = value switch
+        {
+            bool flag => flag,
+            int count => count > 0,
+            long countLong => countLong > 0,
+            System.Collections.ICollection col => col.Count > 0,
+            _ => false
+        };
         bool invert = Invert || (parameter is string p && p.Equals("invert", StringComparison.OrdinalIgnoreCase));
         if (invert) b = !b;
         return b ? Visibility.Visible : Visibility.Collapsed;
@@ -49,6 +56,9 @@ public sealed class NullToVisibilityConverter : IValueConverter
         {
             null => true,
             string s => string.IsNullOrWhiteSpace(s),
+            int count => count == 0,
+            long countLong => countLong == 0,
+            System.Collections.ICollection col => col.Count == 0,
             _ => false
         };
 

@@ -36,6 +36,26 @@ public partial class InstallationMonitorViewModel : ObservableObject
     [ObservableProperty]
     private SnapshotDiff? _selectedTrace;
 
+    public bool HasTraceSelection => SelectedTrace != null || IsInGuidedCleanupMode;
+
+    partial void OnSelectedTraceChanged(SnapshotDiff? value)
+    {
+        OnPropertyChanged(nameof(HasTraceSelection));
+    }
+
+    partial void OnIsInGuidedCleanupModeChanged(bool value)
+    {
+        OnPropertyChanged(nameof(HasTraceSelection));
+    }
+
+    [RelayCommand]
+    public void ClearSelectedTrace()
+    {
+        SelectedTrace = null;
+        IsInGuidedCleanupMode = false;
+        OnPropertyChanged(nameof(HasTraceSelection));
+    }
+
     [ObservableProperty]
     private bool _isBusy;
 

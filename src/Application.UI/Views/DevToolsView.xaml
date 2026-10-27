@@ -38,11 +38,11 @@
                 <!-- Liste des outils par onglets / sections -->
                 <ColumnDefinition Width="*" />
                 <!-- Inspecteur et terminal de test -->
-                <ColumnDefinition Width="380" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
             <!-- Volet gauche : Onglets d'outils -->
-            <TabControl Grid.Column="0" Background="Transparent" BorderThickness="0" Margin="0,0,12,0">
+            <TabControl Grid.Column="0" Background="Transparent" BorderThickness="0" Margin="0,0,0,0">
                 <!-- 1. SDKs .NET -->
                 <TabItem Header=".NET SDKs" FontSize="13">
                     <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
@@ -198,23 +198,37 @@
             </TabControl>
 
             <!-- Volet droit : Inspecteur et console d'exécution -->
-            <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
+            <Border Grid.Column="1" 
+                    Width="380"
+                    Margin="12,0,0,0"
+                    Background="{StaticResource CardBgBrush}" 
+                    BorderBrush="{StaticResource BorderBrush}" 
+                    BorderThickness="1" 
+                    CornerRadius="5" 
+                    Padding="16"
+                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
                 <Grid>
-                    <!-- Aucun outil ni cache sélectionné -->
-                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
-                                Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
-                        <TextBlock Text="⚡" FontSize="36" HorizontalAlignment="Center" Margin="0,0,0,10" />
-                        <TextBlock Text="Inspecteur &amp; Conseiller IA" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                        <TextBlock Text="Sélectionnez un composant ou un cache de développement pour inspecter ses risques, ses dépendances ou vider l'espace." 
-                                   Foreground="{StaticResource TextMutedBrush}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,0" />
-                    </StackPanel>
-
                     <!-- Détails de l'outil sélectionné -->
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   Visibility="{Binding SelectedDevTool, Converter={StaticResource NullToVis}}">
                         <StackPanel>
-                            <TextBox Text="{Binding SelectedDevTool.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
-                            <TextBlock Text="{Binding SelectedDevTool.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,12" />
+                            <!-- Entête avec bouton ✕ -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBox Text="{Binding SelectedDevTool.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding SelectedDevTool.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="✕" 
+                                        Command="{Binding CloseDetailsCommand}"
+                                        Style="{StaticResource SecondaryButton}" 
+                                        Width="26" Height="26" Padding="0" 
+                                        VerticalAlignment="Top" HorizontalAlignment="Right"
+                                        ToolTip="Fermer les détails" />
+                            </Grid>
 
                             <TextBlock Text="DÉPENDANCES ET USAGE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                             <TextBox Text="{Binding SelectedDevTool.KnownDependencies, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,12" />
@@ -249,8 +263,23 @@
                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                   Visibility="{Binding SelectedCache, Converter={StaticResource NullToVis}}">
                         <StackPanel>
-                            <TextBox Text="{Binding SelectedCache.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
-                            <TextBlock Text="{Binding SelectedCache.ToolName, StringFormat='Environnement : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,10" />
+                            <!-- Entête avec bouton ✕ -->
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBox Text="{Binding SelectedCache.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding SelectedCache.ToolName, StringFormat='Environnement : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="✕" 
+                                        Command="{Binding CloseDetailsCommand}"
+                                        Style="{StaticResource SecondaryButton}" 
+                                        Width="26" Height="26" Padding="0" 
+                                        VerticalAlignment="Top" HorizontalAlignment="Right"
+                                        ToolTip="Fermer les détails" />
+                            </Grid>
 
                             <!-- Espace récupérable -->
                             <Border Background="#1F1B12" BorderBrush="#854D0E" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,12">

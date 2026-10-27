@@ -170,6 +170,12 @@ public partial class SmartCleanupViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public void ClearSelection()
+    {
+        SelectedItem = null;
+    }
+
+    [RelayCommand]
     public void SelectProfile(UserProfileDefinition profile)
     {
         SelectedProfile = profile;

@@ -39,6 +39,8 @@ public partial class PackageStoreViewModel : ObservableObject
 
     public ObservableCollection<PackageUpdateItem> AvailableUpdates { get; } = new();
 
+    public bool HasUpdates => AvailableUpdates.Count > 0;
+
     [ObservableProperty]
     private int _availableUpdatesCount;
 
@@ -56,6 +58,8 @@ public partial class PackageStoreViewModel : ObservableObject
     private bool _isLoadingDetails;
 
     public ObservableCollection<PackageSearchResult> SearchResults { get; } = new();
+
+    public bool HasSearchResults => SearchResults.Count > 0;
 
     [ObservableProperty]
     private PackageSearchResult? _selectedPackage;
@@ -157,6 +161,7 @@ public partial class PackageStoreViewModel : ObservableObject
             }
 
             AvailableUpdatesCount = AvailableUpdates.Count;
+            OnPropertyChanged(nameof(HasUpdates));
             StatusMessage = AvailableUpdatesCount > 0
                 ? $"{AvailableUpdatesCount} mise(s) à jour officielle(s) disponible(s)."
                 : "Tous vos logiciels gérés sont à jour.";
@@ -258,6 +263,7 @@ public partial class PackageStoreViewModel : ObservableObject
             {
                 SearchResults.Add(r);
             }
+            OnPropertyChanged(nameof(HasSearchResults));
 
             StatusMessage = SearchResults.Count > 0
                 ? $"{SearchResults.Count} résultat(s) trouvé(s) pour « {SearchQuery.Trim()} »."
@@ -283,6 +289,12 @@ public partial class PackageStoreViewModel : ObservableObject
         {
             CurrentPackageDetails = null;
         }
+    }
+
+    [RelayCommand]
+    public void ClearSelectedPackage()
+    {
+        SelectedPackage = null;
     }
 
     private async Task LoadPackageDetailsAsync(PackageSearchResult result)
