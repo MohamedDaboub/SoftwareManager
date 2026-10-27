@@ -1,5 +1,6 @@
 using System.Windows;
 using Application.Analysis.Cleanup;
+using Application.Analysis.Packages;
 using Application.Analysis.Residuals;
 using Application.Analysis.Size;
 using Application.Analysis.Snapshots;
@@ -74,12 +75,13 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<PathGuard>()));
         services.AddSingleton<IOrphanSoftwareCleaner, OrphanSoftwareCleaner>();
 
-        // Analyse, Taille & Caches
+        // Analyse, Taille, Caches & Gestionnaires de paquets (Version 1.6)
         services.AddSingleton(sp => new DiskSizeCalculator(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new ResidualAnalyzer(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new CleanupAnalyzer());
         services.AddSingleton(sp => new Application.Analysis.Disk.DiskSpaceAnalyzer(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new Application.Analysis.Caches.DevCacheCleaner(sp.GetRequiredService<PathGuard>()));
+        services.AddSingleton<IPackageManagerService, PackageManagerService>();
 
         // Instantanés & Moniteur d'Installation (Version 1.4)
         services.AddSingleton(sp => new SnapshotEngine(sp.GetRequiredService<PathGuard>()));
@@ -130,6 +132,10 @@ public partial class App : System.Windows.Application
 
         services.AddSingleton<ResidualsViewModel>(sp => new ResidualsViewModel(
             sp.GetRequiredService<ResidualAnalyzer>(),
+            sp.GetRequiredService<IDialogService>()));
+        services.AddSingleton<PackageStoreViewModel>(sp => new PackageStoreViewModel(
+            sp.GetRequiredService<IPackageManagerService>(),
+            sp.GetRequiredService<ISoftwareStorage>(),
             sp.GetRequiredService<IDialogService>()));
         services.AddSingleton<InstallationMonitorViewModel>(sp => new InstallationMonitorViewModel(
             sp.GetRequiredService<SnapshotEngine>(),

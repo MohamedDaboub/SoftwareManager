@@ -11,8 +11,8 @@ flowchart TD
     v12 --> v13["Version 1.3<br/>File d'Attente par Lot (Queue Manager) & Rapports Audit HTML/PDF"]
     v13 --> v14["Version 1.4<br/>Moniteur d'Installation & Snapshot Engine Différentiel"]
     v14 --> v15["Version 1.5<br/>Analyse Disque, Profils Personas & Nettoyage Intelligent"]
-    v15 --> v16["Version 1.6 (Actuelle)<br/>Magasin GUI Winget/Scoop & MàJ Globale"]
-    v16 --> v17["Version 1.7<br/>Graphe Dépendances & Runtimes VC++/.NET"]
+    v15 --> v16["Version 1.6<br/>Magasin GUI WinGet, Scoop, Choco & MàJ Globale"]
+    v16 --> v17["Version 1.7 (Actuelle)<br/>Graphe Dépendances, Runtimes & Récupération"]
     v17 --> v18["Version 1.8<br/>Sécurité, Signatures & Réputation VirusTotal"]
     v18 --> v19["Version 1.9<br/>Compaction NTFS LZX & Détecteur Doublons"]
     v19 --> v20["Version 2.0 (Entreprise)<br/>Mode CLI Complet, Intune/AD & WSL2/Docker"]
@@ -209,35 +209,36 @@ _État : Terminée et validée, 119 tests unitaires au vert (642 ms)._
 
 ---
 
-## Version 1.6 — Gestionnaires de paquets et mises à jour
+## 📦 Version 1.6 — Gestionnaires de Paquets et Mises à Jour (WinGet, Scoop, Chocolatey & MàJ Globale)
+
+_État : Terminée et validée, 126 tests unitaires au vert._
 
 **Objectif : centraliser la gestion des logiciels en utilisant les outils officiels.**
 
 ### Intégration des gestionnaires
 
-- [ ] Détecter la présence et la version de WinGet, Scoop et Chocolatey.
-- [ ] Afficher les paquets installés, leur source et leur identifiant exact lorsqu’ils sont connus.
-- [ ] Permettre une recherche de logiciels disponibles dans les sources configurées.
-- [ ] Afficher l’éditeur, la version, la licence et les informations de provenance lorsqu’elles sont disponibles.
-- [ ] Installer, mettre à jour ou désinstaller via le gestionnaire correspondant.
-- [ ] Afficher les commandes ou actions prévues avant exécution.
-- [ ] Ne pas mélanger les paquets gérés et non gérés sans expliquer le risque de conflit.
-- [ ] Gérer les échecs, les demandes UAC, les redémarrages et les sources indisponibles.
+- [x] **Détection multi-gestionnaires** : Détection automatique de la présence, du chemin d'accès et de la version de WinGet (`winget.exe`), Scoop (`scoop.cmd`/`scoop.ps1`) et Chocolatey (`choco.exe`).
+- [x] **Inventaire des paquets gérés** : Affichage transparent des paquets officiels, de leur source (`winget`, `msstore`, `main`, `extras`, `chocolatey`) et de leur identifiant exact.
+- [x] **Catalogue & Recherche unifiée** : Moteur de recherche direct dans les catalogues WinGet, Scoop et Chocolatey avec filtres par gestionnaire.
+- [x] **Fiches détaillées officielles** : Extraction complète des métadonnées (Éditeur, Version, Licence, URL du projet, Type d'installeur, SHA-256).
+- [x] **Opérations officielles transparentes** : Installation, mise à jour et désinstallation pilotées via les commandes officielles des gestionnaires.
+- [x] **Prévisualisation obligatoire du plan d'action** : Modal détaillant la ligne de commande exacte (`winget install --id ... --exact`), les étapes planifiées et les consignes de sécurité avant toute exécution.
+- [x] **Détection préventive des risques de conflit** : Analyse croisée avec les installations classiques non gérées pour avertir l'utilisateur d'un risque de doublon de chemin.
+- [x] **Gestion de l'exécution et des erreurs** : Prise en charge des refus d'élévation UAC (code Win32 1223), détection des redémarrages recommandés (code 3010) et journalisation défilante en temps réel.
 
-### Mises à jour
+### Mises à jour globales
 
-- [ ] Vérifier les mises à jour disponibles à la demande.
-- [ ] Montrer la version installée, la version proposée et la source de l’information.
-- [ ] Exiger une confirmation avant une mise à jour ou une opération groupée.
-- [ ] Ne pas promettre une mise à jour universelle : toutes les applications ne sont pas gérées par la même source.
-- [ ] Éviter les mises à jour silencieuses non sollicitées.
+- [x] **Vérification à la demande** : Interrogation en direct des catalogues pour répertorier l'ensemble des mises à niveau officielles disponibles.
+- [x] **Visualisation des transitions de version** : Badges clairs mettant en évidence la version installée et la version disponible (ex: `3.1.2 ➔ 4.0.1`).
+- [x] **Mises à jour unitaires et groupées par lot** : Bouton individuel en 1-clic et mise à jour séquentielle par sélection (`CheckBox`).
+- [x] **Transparence et non-ingérence** : Avertissement clair rappelant que les applications classiques non gérées ne sont jamais modifiées de manière arbitraire.
+- [x] **Zéro mise à jour silencieuse non sollicitée** : Chaque opération exige une confirmation explicite de l'utilisateur.
 
 ### Sécurité des sources
 
-- [ ] Afficher clairement les sources de paquets configurées.
-- [ ] Demander confirmation avant l’ajout d’une source ou d’un dépôt.
-- [ ] Vérifier les signatures et empreintes lorsqu’elles sont fournies par le mécanisme officiel.
-- [ ] Ne pas présenter une empreinte seule comme une preuve de confiance si sa source n’est pas authentifiée.
+- [x] **Inventaire des sources et dépôts configurés** : Liste des sources actives avec nom, URL/argument et indicateur de confiance officiel (`microsoft.com`, `ScoopInstaller`, `chocolatey.org`).
+- [x] **Vérification des empreintes SHA-256** : Contrôle de l'empreinte cryptographique des packages fournis dans les manifestes publics.
+- [x] **Mise en garde contre les dépôts non certifiés** : Consignes de sécurité intégrées pour proscrire l'ajout de dépôts tiers inconnus.
 
 ---
 

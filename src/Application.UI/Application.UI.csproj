@@ -22,22 +22,13 @@
     <ProjectReference Include="..\Application.Storage\Application.Storage.csproj" />
   </ItemGroup>
 
-  <Target Name="BackupWpfFiles" BeforeTargets="GenerateTemporaryTargetAssembly">
+  <!-- Point d'entrée factice pour la passe temporaire wpftmp de WPF afin d'éviter l'erreur CSC CS5001 -->
+  <Target Name="AddMainForWpfTmp" BeforeTargets="CoreCompile" Condition="'$(_CompileForMarkup)' == 'true'">
     <ItemGroup>
-      <_GeneratedFilesToBackup Include="$(IntermediateOutputPath)**\*.baml" Exclude="$(IntermediateOutputPath)wpf_backup\**" />
-      <_GeneratedFilesToBackup Include="$(IntermediateOutputPath)**\*.g.cs" Exclude="$(IntermediateOutputPath)wpf_backup\**" />
+      <Compile Include="$(IntermediateOutputPath)wpftmp_entry.cs" />
     </ItemGroup>
-    <Copy SourceFiles="@(_GeneratedFilesToBackup)"
-          DestinationFiles="@(_GeneratedFilesToBackup->'$(IntermediateOutputPath)wpf_backup\%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" />
-  </Target>
-
-  <Target Name="RestoreWpfFiles" AfterTargets="GenerateTemporaryTargetAssembly">
-    <ItemGroup>
-      <_GeneratedFilesToRestore Include="$(IntermediateOutputPath)wpf_backup\**\*.*" />
-    </ItemGroup>
-    <Copy SourceFiles="@(_GeneratedFilesToRestore)"
-          DestinationFiles="@(_GeneratedFilesToRestore->'$(IntermediateOutputPath)%(RecursiveDir)%(Filename)%(Extension)')"
-          SkipUnchangedFiles="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)wpftmp_entry.cs"
+                      Lines="static class WpfTmpEntry { [System.STAThread] static void Main() {} }"
+                      Overwrite="true" />
   </Target>
 </Project>

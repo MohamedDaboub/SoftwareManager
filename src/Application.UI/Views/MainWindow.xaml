@@ -75,6 +75,18 @@
                             <TextBlock Text="Nettoyage intelligent" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="Packages"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=Packages}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Download}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Magasin et paquets" VerticalAlignment="Center" />
+                            <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="999" Background="#064E3B" VerticalAlignment="Center"
+                                    Visibility="{Binding PackageStoreVm.AvailableUpdatesCount, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding PackageStoreVm.AvailableUpdatesCount}" FontSize="10" FontWeight="Bold" Foreground="#34D399" />
+                            </Border>
+                        </StackPanel>
+                    </RadioButton>
                     <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="DevTools"
                                  IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=DevTools}"
                                  Style="{StaticResource NavRadioButtonStyle}">
@@ -237,6 +249,9 @@
 
                 <views:DevToolsView DataContext="{Binding DevToolsVm}" 
                                     Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=DevTools}" />
+
+                <views:PackageStoreView DataContext="{Binding PackageStoreVm}" 
+                                        Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=Packages}" />
 
                 <views:InstallationMonitorView DataContext="{Binding InstallationMonitorVm}" 
                                                Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=Snapshot}" />
