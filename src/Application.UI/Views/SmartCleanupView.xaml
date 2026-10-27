@@ -283,7 +283,7 @@
                             <!-- Barre segmentée -->
                             <Border CornerRadius="5" ClipToBounds="True" Height="22" Background="#1E2333" Margin="0,0,0,14">
                                 <Grid>
-                                    <ProgressBar Value="{Binding SelectedDrive.PercentUsed, FallbackValue=0}" Maximum="100" Height="22" 
+                                    <ProgressBar Value="{Binding SelectedDrive.PercentUsed, Mode=OneWay, FallbackValue=0}" Maximum="100" Height="22" 
                                                  Foreground="{StaticResource PrimaryAccentBrush}" Background="#12151F" BorderThickness="0" />
                                 </Grid>
                             </Border>

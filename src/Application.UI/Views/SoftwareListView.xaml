@@ -503,7 +503,7 @@
                                 <Run Text=" traité(s)" />
                             </TextBlock>
                         </Grid>
-                        <ProgressBar Value="{Binding BatchCurrentIndex}" Maximum="{Binding BatchTotalCount}" Height="8" Foreground="{StaticResource PrimaryAccentBrush}" Background="#1A2030" BorderThickness="0" />
+                        <ProgressBar Value="{Binding BatchCurrentIndex, Mode=OneWay}" Maximum="{Binding BatchTotalCount, Mode=OneWay}" Height="8" Foreground="{StaticResource PrimaryAccentBrush}" Background="#1A2030" BorderThickness="0" />
                     </StackPanel>
 
                     <!-- Journal d'exécution en direct -->

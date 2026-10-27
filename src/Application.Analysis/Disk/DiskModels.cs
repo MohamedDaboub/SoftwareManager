@@ -13,8 +13,17 @@ public sealed record DiskDriveInfo(
     string DriveFormat,
     DriveType DriveType)
 {
-    public double PercentUsed => TotalSizeBytes > 0 ? (double)UsedSpaceBytes / TotalSizeBytes * 100.0 : 0.0;
-    public double PercentFree => TotalSizeBytes > 0 ? (double)FreeSpaceBytes / TotalSizeBytes * 100.0 : 0.0;
+    public double PercentUsed
+    {
+        get => TotalSizeBytes > 0 ? (double)UsedSpaceBytes / TotalSizeBytes * 100.0 : 0.0;
+        init { }
+    }
+
+    public double PercentFree
+    {
+        get => TotalSizeBytes > 0 ? (double)FreeSpaceBytes / TotalSizeBytes * 100.0 : 0.0;
+        init { }
+    }
 
     public string DisplayName => string.IsNullOrWhiteSpace(VolumeLabel)
         ? $"Disque local ({DriveLetter})"
