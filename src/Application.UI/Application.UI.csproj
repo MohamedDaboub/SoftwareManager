@@ -21,4 +21,7 @@
     <ProjectReference Include="..\Application.Security\Application.Security.csproj" />
     <ProjectReference Include="..\Application.Storage\Application.Storage.csproj" />
   </ItemGroup>
+
+  <!-- Évite la suppression accidentelle des fichiers BAML compilés lors de la passe 1 par IncrementalClean -->
+  <Target Name="IncrementalClean" />
 </Project>
