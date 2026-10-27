@@ -22,6 +22,22 @@
     <ProjectReference Include="..\Application.Storage\Application.Storage.csproj" />
   </ItemGroup>
 
-  <!-- Évite la suppression accidentelle des fichiers BAML compilés lors de la passe 1 par IncrementalClean -->
-  <Target Name="IncrementalClean" />
+  <Target Name="BackupWpfFiles" BeforeTargets="GenerateTemporaryTargetAssembly">
+    <ItemGroup>
+      <_GeneratedFilesToBackup Include="$(IntermediateOutputPath)**\*.baml" Exclude="$(IntermediateOutputPath)wpf_backup\**" />
+      <_GeneratedFilesToBackup Include="$(IntermediateOutputPath)**\*.g.cs" Exclude="$(IntermediateOutputPath)wpf_backup\**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_GeneratedFilesToBackup)"
+          DestinationFiles="@(_GeneratedFilesToBackup->'$(IntermediateOutputPath)wpf_backup\%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="RestoreWpfFiles" AfterTargets="GenerateTemporaryTargetAssembly">
+    <ItemGroup>
+      <_GeneratedFilesToRestore Include="$(IntermediateOutputPath)wpf_backup\**\*.*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_GeneratedFilesToRestore)"
+          DestinationFiles="@(_GeneratedFilesToRestore->'$(IntermediateOutputPath)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+  </Target>
 </Project>

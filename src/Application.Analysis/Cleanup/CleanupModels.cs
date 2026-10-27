@@ -1,16 +1,18 @@
+using System;
+using System.Collections.Generic;
 using Application.Core.Models;
 
 namespace Application.Analysis.Cleanup;
 
 public enum CleanupCategory
 {
-    /// <summary>Probablement inutile : version remplacée par un correctif plus récent de la même branche, sans dépendance connue.</summary>
+    /// <summary>Probablement inutile : version remplacée par un correctif plus récent de la même branche, application orpheline ou composant non utilisé sans dépendance connue.</summary>
     LikelyUnneeded = 0,
-    /// <summary>À vérifier : utilité non déterminable automatiquement.</summary>
+    /// <summary>À vérifier : utilité non déterminable automatiquement ou application non alignée avec le profil utilisateur.</summary>
     NeedsReview = 1,
-    /// <summary>Potentiellement nécessaire : utilisé ou susceptible d'être requis par d'autres applications.</summary>
+    /// <summary>Potentiellement nécessaire : utilisé ou susceptible d'être requis par d'autres applications ou protégé par le profil.</summary>
     PotentiallyRequired = 2,
-    /// <summary>Composant système protégé : jamais proposé à la suppression.</summary>
+    /// <summary>Composant système protégé ou exclu manuellement : jamais proposé à la suppression.</summary>
     ProtectedSystem = 3,
 }
 
@@ -23,6 +25,11 @@ public sealed record CleanupRecommendation(
     string Advice,
     bool ManagedByVisualStudio,
     bool CanBeSelected);
+
+public sealed record CleanupExclusionItem(
+    string SoftwareId,
+    string SoftwareName,
+    DateTime ExcludedAt);
 
 public sealed record CleanupSummary(int SelectedCount, long KnownBytes, int UnknownSizeCount)
 {

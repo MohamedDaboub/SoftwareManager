@@ -180,9 +180,9 @@ public class AiProviderTests
     }
 
     [Fact]
-    public void DigitalEditions_IsNotMistakenForGit()
+    public async Task DigitalEditions_IsNotMistakenForGit()
     {
-        var analysis = new AiSoftwareAssistant().AnalyzeSoftwareAsync(Sw("Adobe Digital Editions")).GetAwaiter().GetResult();
+        var analysis = await new AiSoftwareAssistant().AnalyzeSoftwareAsync(Sw("Adobe Digital Editions"));
         Assert.DoesNotContain("contrôle de version", analysis.Summary);
     }
 }

@@ -78,6 +78,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton(sp => new DiskSizeCalculator(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new ResidualAnalyzer(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new CleanupAnalyzer());
+        services.AddSingleton(sp => new Application.Analysis.Disk.DiskSpaceAnalyzer(sp.GetRequiredService<PathGuard>()));
         services.AddSingleton(sp => new Application.Analysis.Caches.DevCacheCleaner(sp.GetRequiredService<PathGuard>()));
 
         // Instantanés & Moniteur d'Installation (Version 1.4)
@@ -111,6 +112,7 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<UninstallExecutor>(),
             sp.GetRequiredService<IDialogService>(),
             sp.GetRequiredService<ISoftwareStorage>(),
+            sp.GetRequiredService<Application.Analysis.Disk.DiskSpaceAnalyzer>(),
             () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null)));
 
         // Assistant IA

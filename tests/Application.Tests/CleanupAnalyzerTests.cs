@@ -103,4 +103,45 @@ public class CleanupAnalyzerTests
         Assert.Equal(0, summary.KnownBytes);
         Assert.Equal(1, summary.UnknownSizeCount);
     }
+
+    [Fact]
+    public void Persona_Gamer_ProtectsGamePlatform()
+    {
+        var steam = T.Sw("Steam", publisher: "Valve Corporation", uninstall: @"C:\Windows\regedit.exe") with { DevTool = DevToolKind.None };
+        var analyzer = new CleanupAnalyzer();
+
+        var standardRec = analyzer.Analyze(new[] { steam }, UserProfileKind.StandardUser).Single();
+        Assert.Equal(CleanupCategory.NeedsReview, standardRec.Category);
+
+        var gamerRec = analyzer.Analyze(new[] { steam }, UserProfileKind.Gamer).Single();
+        Assert.Equal(CleanupCategory.PotentiallyRequired, gamerRec.Category);
+        Assert.Contains(gamerRec.Reasons, r => r.Contains("Joueur PC"));
+    }
+
+    [Fact]
+    public void ExclusionList_ProtectsSoftwareFromRecommendation()
+    {
+        var app = T.Sw("VLC Media Player", publisher: "VideoLAN") with { DevTool = DevToolKind.None };
+        var exclusions = new HashSet<string> { app.Id };
+
+        var rec = new CleanupAnalyzer().Analyze(new[] { app }, UserProfileKind.StandardUser, exclusions).Single();
+
+        Assert.Equal(CleanupCategory.ProtectedSystem, rec.Category);
+        Assert.False(rec.CanBeSelected);
+        Assert.Contains(rec.Reasons, r => r.Contains("exclusions personnalisée"));
+    }
+
+    [Fact]
+    public void OrphanApp_IsMarkedLikelyUnneeded()
+    {
+        var orphan = T.Sw("Old Removed Game", publisher: "Old Studio", uninstall: @"Z:\unconnected_drive\uninstall.exe") with
+        {
+            DevTool = DevToolKind.None
+        };
+
+        var rec = new CleanupAnalyzer().Analyze(new[] { orphan }, UserProfileKind.StandardUser).Single();
+
+        Assert.Equal(CleanupCategory.LikelyUnneeded, rec.Category);
+        Assert.Contains(rec.Reasons, r => r.Contains("orpheline"));
+    }
 }

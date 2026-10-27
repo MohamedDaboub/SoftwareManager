@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Application.Core.Models;
 
 namespace Application.Analysis.Cleanup;
@@ -9,7 +12,6 @@ namespace Application.Analysis.Cleanup;
 /// </summary>
 public sealed class CleanupAnalyzer
 {
-    // Applications susceptibles de consommer un outil. Heuristique par nom : affichée comme telle, jamais comme une preuve.
     private static readonly Dictionary<DevToolKind, string[]> ConsumerHints = new()
     {
         [DevToolKind.Java] = new[] { "Android Studio", "IntelliJ", "Eclipse", "NetBeans", "Minecraft", "Gradle", "Maven", "Ghidra", "DBeaver", "Tomcat" },
@@ -25,28 +27,87 @@ public sealed class CleanupAnalyzer
         [DevToolKind.MSBuild] = new[] { "Visual Studio" },
     };
 
+    private static readonly string[] GamingPlatformKeywords =
+    {
+        "Steam", "Epic Games", "EA App", "Origin", "Ubisoft", "Battle.net",
+        "Riot Games", "GOG GALAXY", "Discord", "GeForce Experience", "NVIDIA App", "Radeon"
+    };
+
+    /// <summary>
+    /// Surcharge pour compatibilité ascendante existante.
+    /// </summary>
     public IReadOnlyList<CleanupRecommendation> Analyze(IReadOnlyList<InstalledSoftware> all)
     {
-        var tools = all.Where(s => s.DevTool != DevToolKind.None).ToList();
-        return tools.Select(t => Evaluate(t, tools, all))
-                    .OrderBy(r => r.Category)
-                    .ThenByDescending(r => r.EstimatedSizeBytes ?? -1)
-                    .ToList();
+        return Analyze(all, UserProfileKind.StandardUser, null);
     }
 
-    private CleanupRecommendation Evaluate(InstalledSoftware item, List<InstalledSoftware> tools, IReadOnlyList<InstalledSoftware> all)
+    /// <summary>
+    /// Analyse complète avec prise en compte du profil utilisateur et de la liste d'exclusions.
+    /// </summary>
+    public IReadOnlyList<CleanupRecommendation> Analyze(
+        IReadOnlyList<InstalledSoftware> all,
+        UserProfileKind persona,
+        IReadOnlySet<string>? excludedIds = null)
+    {
+        var tools = all.Where(s => s.DevTool != DevToolKind.None).ToList();
+        var recommendations = new List<CleanupRecommendation>();
+
+        foreach (var item in all)
+        {
+            // Vérification de la liste d'exclusions personnalisée
+            if (excludedIds != null && excludedIds.Contains(item.Id))
+            {
+                recommendations.Add(new CleanupRecommendation(
+                    Item: item,
+                    Category: CleanupCategory.ProtectedSystem,
+                    Reasons: new[] { "Élément protégé : présent dans votre liste d'exclusions personnalisée." },
+                    Dependents: Array.Empty<string>(),
+                    EstimatedSizeBytes: item.EstimatedSizeBytes,
+                    Advice: "Cet élément est exclu de toutes les recommandations.",
+                    ManagedByVisualStudio: false,
+                    CanBeSelected: false));
+                continue;
+            }
+
+            if (item.DevTool != DevToolKind.None)
+            {
+                recommendations.Add(EvaluateDevTool(item, tools, all, persona));
+            }
+            else
+            {
+                // Évaluation des applications générales, jeux et entrées orphelines
+                recommendations.Add(EvaluateGeneralSoftware(item, all, persona));
+            }
+        }
+
+        return recommendations
+            .OrderBy(r => r.Category)
+            .ThenByDescending(r => r.EstimatedSizeBytes ?? -1)
+            .ToList();
+    }
+
+    private CleanupRecommendation EvaluateDevTool(
+        InstalledSoftware item,
+        List<InstalledSoftware> tools,
+        IReadOnlyList<InstalledSoftware> all,
+        UserProfileKind persona)
     {
         var reasons = new List<string>();
         var vs = VisualStudioDetection.IsManagedByVisualStudio(item);
         var consumers = FindConsumers(item, all);
-        var cat = Classify(item, tools, reasons);
+        var cat = ClassifyDevTool(item, tools, reasons);
 
+        // Ajustement selon les dépendances consommées
         if (cat == CleanupCategory.NeedsReview && consumers.Count > 0)
         {
             cat = CleanupCategory.PotentiallyRequired;
             reasons.Add($"Des applications susceptibles de l'utiliser sont installées ({string.Join(", ", consumers)}). " +
                         "Il est impossible de savoir quelle version elles utilisent réellement.");
         }
+
+        // Ajustement selon le profil utilisateur
+        ApplyPersonaToDevTool(item, persona, consumers, ref cat, reasons);
+
         if (vs) reasons.Add("Ce composant est géré par Visual Studio : le retirer isolément peut casser l'installation de Visual Studio.");
         if (item.EstimatedSizeBytes is null) reasons.Add("Taille inconnue.");
 
@@ -55,7 +116,132 @@ public sealed class CleanupAnalyzer
             BuildAdvice(item, cat, vs), vs, canSelect);
     }
 
-    private static CleanupCategory Classify(InstalledSoftware item, List<InstalledSoftware> tools, List<string> reasons)
+    private CleanupRecommendation EvaluateGeneralSoftware(
+        InstalledSoftware item,
+        IReadOnlyList<InstalledSoftware> all,
+        UserProfileKind persona)
+    {
+        var reasons = new List<string>();
+        var cat = CleanupCategory.NeedsReview;
+
+        if (item.IsSystemComponent)
+        {
+            reasons.Add("Entrée marquée « composant système » dans Windows : elle n'est jamais proposée à la suppression.");
+            cat = CleanupCategory.ProtectedSystem;
+        }
+        else if (item.IsOrphanEntry)
+        {
+            reasons.Add("Entrée orpheline : le désinstalleur officiel ou les fichiers sur le disque n'existent plus.");
+            reasons.Add("Le nettoyage permettra d'assainir la base de registre sans impacter le système.");
+            cat = CleanupCategory.LikelyUnneeded;
+        }
+        else
+        {
+            // Vérifier s'il y a une version plus récente de la même application
+            var baseName = ExtractBaseAppName(item.Name);
+            var newerVersion = all.FirstOrDefault(o =>
+                o.Id != item.Id &&
+                !o.IsSystemComponent &&
+                ExtractBaseAppName(o.Name).Equals(baseName, StringComparison.OrdinalIgnoreCase) &&
+                o.DisplayVersion != null && item.DisplayVersion != null &&
+                Version.TryParse(CleanVersion(o.DisplayVersion), out var vOther) &&
+                Version.TryParse(CleanVersion(item.DisplayVersion), out var vSelf) &&
+                vOther > vSelf);
+
+            if (newerVersion != null)
+            {
+                reasons.Add($"Une version plus récente ({newerVersion.DisplayVersion}) de '{baseName}' est également installée.");
+                reasons.Add("Cette version antérieure est probablement redondante.");
+                cat = CleanupCategory.LikelyUnneeded;
+            }
+            else
+            {
+                // Ajustement selon le profil utilisateur
+                ApplyPersonaToGeneralApp(item, persona, ref cat, reasons);
+            }
+        }
+
+        if (item.EstimatedSizeBytes is null) reasons.Add("Taille inconnue.");
+
+        bool canSelect = cat != CleanupCategory.ProtectedSystem && item.HasUninstaller;
+        return new CleanupRecommendation(
+            Item: item,
+            Category: cat,
+            Reasons: reasons,
+            Dependents: Array.Empty<string>(),
+            EstimatedSizeBytes: item.EstimatedSizeBytes,
+            Advice: BuildAdvice(item, cat, false),
+            ManagedByVisualStudio: false,
+            CanBeSelected: canSelect);
+    }
+
+    private static void ApplyPersonaToDevTool(
+        InstalledSoftware item,
+        UserProfileKind persona,
+        List<string> consumers,
+        ref CleanupCategory cat,
+        List<string> reasons)
+    {
+        switch (persona)
+        {
+            case UserProfileKind.StandardUser:
+                if (consumers.Count == 0 && cat == CleanupCategory.NeedsReview)
+                {
+                    reasons.Add("Profil Utilisateur Standard : aucun outil de bureautique ou jeu ne semble utiliser cet environnement technique.");
+                }
+                break;
+
+            case UserProfileKind.DotNetDeveloper:
+                if (item.DevTool is DevToolKind.DotNetSdk or DevToolKind.DotNetRuntime or DevToolKind.MSBuild)
+                {
+                    if (cat != CleanupCategory.LikelyUnneeded)
+                    {
+                        cat = CleanupCategory.PotentiallyRequired;
+                        reasons.Add("Profil Développeur .NET : cet outil fait partie de votre environnement de travail quotidien.");
+                    }
+                }
+                break;
+
+            case UserProfileKind.CppDeveloper:
+                if (item.DevTool is DevToolKind.CMake or DevToolKind.Ninja or DevToolKind.Gcc or DevToolKind.Clang or DevToolKind.MSBuild)
+                {
+                    cat = CleanupCategory.PotentiallyRequired;
+                    reasons.Add("Profil Développeur C/C++ : chaîne de compilation protégée pour vos projets natifs.");
+                }
+                break;
+
+            case UserProfileKind.WebDeveloper:
+                if (item.DevTool is DevToolKind.NodeJs or DevToolKind.Python or DevToolKind.Git)
+                {
+                    cat = CleanupCategory.PotentiallyRequired;
+                    reasons.Add("Profil Développeur Web : outil indispensable pour vos applications JavaScript / Python.");
+                }
+                break;
+        }
+    }
+
+    private static void ApplyPersonaToGeneralApp(
+        InstalledSoftware item,
+        UserProfileKind persona,
+        ref CleanupCategory cat,
+        List<string> reasons)
+    {
+        var name = item.Name;
+
+        if (persona == UserProfileKind.Gamer)
+        {
+            if (GamingPlatformKeywords.Any(k => name.Contains(k, StringComparison.OrdinalIgnoreCase)))
+            {
+                cat = CleanupCategory.PotentiallyRequired;
+                reasons.Add("Profil Joueur PC : plateforme ou composant gaming protégé.");
+                return;
+            }
+        }
+
+        reasons.Add("Application standard installée. Vérifiez si vous l'utilisez toujours.");
+    }
+
+    private static CleanupCategory ClassifyDevTool(InstalledSoftware item, List<InstalledSoftware> tools, List<string> reasons)
     {
         if (item.IsSystemComponent)
         {
@@ -181,5 +367,17 @@ public sealed class CleanupAnalyzer
         if (vs) return "Géré par Visual Studio : utilisez Visual Studio Installer (Modifier) pour retirer ce composant.";
         if (item.HasUninstaller) return "Désinstallation possible via le désinstalleur officiel enregistré par le logiciel.";
         return "Désinstallation automatique indisponible : utilisez Paramètres > Applications ou la procédure documentée de l'outil.";
+    }
+
+    private static string ExtractBaseAppName(string name)
+    {
+        var parts = name.Split(new[] { ' ', '-', '_' }, StringSplitOptions.RemoveEmptyEntries);
+        return parts.Length > 0 ? parts[0] : name;
+    }
+
+    private static string CleanVersion(string v)
+    {
+        var idx = v.IndexOf('-');
+        return idx > 0 ? v[..idx] : v;
     }
 }

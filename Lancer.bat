@@ -5,7 +5,8 @@ echo   SoftwareManager - Clean Windows Suite
 echo ========================================================
 echo.
 
-echo [1/2] Compilation du projet (build en cours)...
+echo [1/2] Fermeture des instances existantes et compilation du projet...
+taskkill /F /IM Application.UI.exe >nul 2>&1
 dotnet build src\Application.UI\Application.UI.csproj -c Release --nologo
 if errorlevel 1 (
     echo.

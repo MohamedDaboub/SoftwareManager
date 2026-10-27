@@ -1,5 +1,14 @@
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using Application.Analysis.Cleanup;
+using Application.Analysis.Disk;
 using Application.Core.Models;
 using Application.Storage;
 using Application.UI.Services;
@@ -46,15 +55,28 @@ public partial class SmartCleanupViewModel : ObservableObject
     private readonly UninstallExecutor _executor;
     private readonly IDialogService _dialogService;
     private readonly ISoftwareStorage _storage;
+    private readonly DiskSpaceAnalyzer _diskAnalyzer;
     private readonly Func<Task> _refreshParentCallback;
+    private readonly string _exclusionsFilePath;
 
     private IReadOnlyList<InstalledSoftware> _currentSoftwareList = Array.Empty<InstalledSoftware>();
+    private readonly HashSet<string> _excludedIds = new(StringComparer.OrdinalIgnoreCase);
+
+    // --- 1. Recommandations & Profils ---
+    [ObservableProperty]
+    private ObservableCollection<UserProfileDefinition> _availableProfiles = new(UserProfileDefinition.GetAllProfiles());
+
+    [ObservableProperty]
+    private UserProfileDefinition _selectedProfile;
 
     [ObservableProperty]
     private ObservableCollection<CleanupItemViewModel> _recommendations = new();
 
     [ObservableProperty]
     private ObservableCollection<CleanupItemViewModel> _filteredRecommendations = new();
+
+    [ObservableProperty]
+    private ObservableCollection<CleanupExclusionItem> _exclusionsList = new();
 
     [ObservableProperty]
     private CleanupItemViewModel? _selectedItem;
@@ -74,6 +96,35 @@ public partial class SmartCleanupViewModel : ObservableObject
     [ObservableProperty]
     private int _unknownSizeCount;
 
+    // --- 2. Tableau de bord Espace Disque & Ventilation ---
+    [ObservableProperty]
+    private ObservableCollection<DiskDriveInfo> _drives = new();
+
+    [ObservableProperty]
+    private DiskDriveInfo? _selectedDrive;
+
+    [ObservableProperty]
+    private DiskCategoryBreakdown? _categoryBreakdown;
+
+    [ObservableProperty]
+    private bool _isAnalyzingDisk;
+
+    // --- 3. Gros Dossiers & Fichiers ---
+    [ObservableProperty]
+    private ObservableCollection<LargeFolderItem> _largeFolders = new();
+
+    [ObservableProperty]
+    private ObservableCollection<LargeFileItem> _largeFiles = new();
+
+    [ObservableProperty]
+    private DiskScanStatistics? _scanStatistics;
+
+    [ObservableProperty]
+    private bool _isScanningLargeItems;
+
+    [ObservableProperty]
+    private string _statusMessage = "Prêt.";
+
     public IReadOnlyList<string> CategoryFilters { get; } = new[]
     {
         "Tous",
@@ -89,6 +140,7 @@ public partial class SmartCleanupViewModel : ObservableObject
         UninstallExecutor executor,
         IDialogService dialogService,
         ISoftwareStorage storage,
+        DiskSpaceAnalyzer diskAnalyzer,
         Func<Task> refreshParentCallback)
     {
         _analyzer = analyzer;
@@ -96,12 +148,31 @@ public partial class SmartCleanupViewModel : ObservableObject
         _executor = executor;
         _dialogService = dialogService;
         _storage = storage;
+        _diskAnalyzer = diskAnalyzer;
         _refreshParentCallback = refreshParentCallback;
+
+        _selectedProfile = AvailableProfiles[0]; // Standard par défaut
+
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        var baseDir = Path.Combine(appData, "SoftwareManager");
+        Directory.CreateDirectory(baseDir);
+        _exclusionsFilePath = Path.Combine(baseDir, "Exclusions.json");
+
+        LoadExclusions();
+        RefreshDrives();
     }
 
     public void LoadFromSoftware(IReadOnlyList<InstalledSoftware> allSoftware)
     {
         _currentSoftwareList = allSoftware;
+        RunAnalysis();
+        _ = RefreshDiskDashboardAsync();
+    }
+
+    [RelayCommand]
+    public void SelectProfile(UserProfileDefinition profile)
+    {
+        SelectedProfile = profile;
         RunAnalysis();
     }
 
@@ -114,7 +185,7 @@ public partial class SmartCleanupViewModel : ObservableObject
 
     private void RunAnalysis()
     {
-        var rawRecommendations = _analyzer.Analyze(_currentSoftwareList);
+        var rawRecommendations = _analyzer.Analyze(_currentSoftwareList, SelectedProfile.Kind, _excludedIds);
         var viewModels = rawRecommendations.Select(r =>
         {
             var vm = new CleanupItemViewModel(r);
@@ -160,7 +231,7 @@ public partial class SmartCleanupViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SelectAllLikelyUnneeded()
+    public void SelectAllLikelyUnneeded()
     {
         foreach (var item in Recommendations)
         {
@@ -173,7 +244,7 @@ public partial class SmartCleanupViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void DeselectAll()
+    public void DeselectAll()
     {
         foreach (var item in Recommendations)
         {
@@ -182,8 +253,189 @@ public partial class SmartCleanupViewModel : ObservableObject
         UpdateSummary();
     }
 
+    // --- Gestion des exclusions ---
     [RelayCommand]
-    private async Task UninstallSelectedAsync()
+    public void AddToExclusions(CleanupItemViewModel? item)
+    {
+        var target = item ?? SelectedItem;
+        if (target == null) return;
+
+        if (_excludedIds.Add(target.Item.Id))
+        {
+            SaveExclusions();
+            RunAnalysis();
+            _dialogService.ShowMessage("Exclusion ajoutée", $"'{target.Name}' a été ajouté à votre liste d'exclusions et ne sera plus proposé au nettoyage.");
+        }
+    }
+
+    [RelayCommand]
+    public void RemoveFromExclusions(CleanupExclusionItem? item)
+    {
+        if (item == null) return;
+
+        if (_excludedIds.Remove(item.SoftwareId))
+        {
+            SaveExclusions();
+            RunAnalysis();
+        }
+    }
+
+    [RelayCommand]
+    public void ResetExclusions()
+    {
+        if (!_dialogService.ShowConfirmation("Réinitialiser les exclusions", "Voulez-vous réinitialiser l'ensemble de votre liste d'exclusions ?"))
+            return;
+
+        _excludedIds.Clear();
+        SaveExclusions();
+        RunAnalysis();
+    }
+
+    private void LoadExclusions()
+    {
+        try
+        {
+            if (File.Exists(_exclusionsFilePath))
+            {
+                var json = File.ReadAllText(_exclusionsFilePath);
+                var items = JsonSerializer.Deserialize<List<CleanupExclusionItem>>(json);
+                if (items != null)
+                {
+                    _excludedIds.Clear();
+                    foreach (var i in items) _excludedIds.Add(i.SoftwareId);
+                    ExclusionsList = new ObservableCollection<CleanupExclusionItem>(items);
+                }
+            }
+        }
+        catch { }
+    }
+
+    private void SaveExclusions()
+    {
+        try
+        {
+            var list = _excludedIds.Select(id =>
+            {
+                var s = _currentSoftwareList.FirstOrDefault(x => x.Id == id);
+                return new CleanupExclusionItem(id, s?.Name ?? id, DateTime.Now);
+            }).ToList();
+
+            ExclusionsList = new ObservableCollection<CleanupExclusionItem>(list);
+            var json = JsonSerializer.Serialize(list, new JsonSerializerOptions { WriteIndented = true });
+            File.WriteAllText(_exclusionsFilePath, json);
+        }
+        catch { }
+    }
+
+    // --- Tableau de bord Disque ---
+    public void RefreshDrives()
+    {
+        var drives = _diskAnalyzer.GetDrives();
+        Drives = new ObservableCollection<DiskDriveInfo>(drives);
+        if (SelectedDrive == null && Drives.Count > 0)
+        {
+            SelectedDrive = Drives[0];
+        }
+    }
+
+    [RelayCommand]
+    public async Task RefreshDiskDashboardAsync()
+    {
+        try
+        {
+            IsAnalyzingDisk = true;
+            RefreshDrives();
+
+            var drive = SelectedDrive?.DriveLetter ?? "C:";
+            long totalAppsBytes = _currentSoftwareList.Sum(s => s.EstimatedSizeBytes ?? 0);
+
+            var breakdown = await _diskAnalyzer.GetCategoryBreakdownAsync(drive, totalAppsBytes, cachesTotalBytes: 0);
+            CategoryBreakdown = breakdown;
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur Disque", ex.Message, isError: true);
+        }
+        finally
+        {
+            IsAnalyzingDisk = false;
+        }
+    }
+
+    partial void OnSelectedDriveChanged(DiskDriveInfo? value)
+    {
+        if (value != null)
+        {
+            _ = RefreshDiskDashboardAsync();
+        }
+    }
+
+    // --- Scan des Gros Dossiers & Fichiers ---
+    [RelayCommand]
+    public async Task ScanLargeItemsAsync()
+    {
+        var drive = SelectedDrive?.DriveLetter ?? "C:";
+        try
+        {
+            IsScanningLargeItems = true;
+            StatusMessage = $"Scan approfondi des répertoires et fichiers sur {drive}...";
+            var progress = new Progress<string>(msg => StatusMessage = msg);
+
+            var (folders, stats) = await _diskAnalyzer.ScanLargeFoldersAsync(drive + @"\", 300 * 1024 * 1024, maxDepth: 4, progress);
+            LargeFolders = new ObservableCollection<LargeFolderItem>(folders);
+            ScanStatistics = stats;
+
+            var files = await _diskAnalyzer.ScanLargeFilesAsync(drive + @"\", 100 * 1024 * 1024, topCount: 50, progress);
+            LargeFiles = new ObservableCollection<LargeFileItem>(files);
+
+            StatusMessage = $"Scan terminé : {LargeFolders.Count} gros dossiers et {LargeFiles.Count} gros fichiers détectés en {stats.Duration.TotalSeconds:F1}s.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Erreur lors du scan : {ex.Message}";
+            _dialogService.ShowMessage("Erreur de scan", ex.Message, isError: true);
+        }
+        finally
+        {
+            IsScanningLargeItems = false;
+        }
+    }
+
+    [RelayCommand]
+    public void OpenInExplorer(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return;
+
+        try
+        {
+            if (File.Exists(path))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = $"/select,\"{path}\"",
+                    UseShellExecute = true
+                });
+            }
+            else if (Directory.Exists(path))
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "explorer.exe",
+                    Arguments = $"\"{path}\"",
+                    UseShellExecute = true
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur", ex.Message, isError: true);
+        }
+    }
+
+    // --- Exécution du nettoyage ---
+    [RelayCommand]
+    public async Task UninstallSelectedAsync()
     {
         var selected = Recommendations.Where(r => r.IsSelected).Select(r => r.Recommendation).ToList();
         if (selected.Count == 0)
@@ -205,6 +457,7 @@ public partial class SmartCleanupViewModel : ObservableObject
 
         var modeLabel = IsDryRun ? "MODE SIMULATION (aucune modification réelle)" : "DÉSINSTALLATION RÉELLE";
         var confirmMsg = $"Récapitulatif du nettoyage ({modeLabel}) :\n\n" +
+                         $"• Profil actif : {SelectedProfile.Name}\n" +
                          $"• Nombre d'opérations planifiées : {plan.Operations.Count}\n" +
                          $"• Espace disque estimé à libérer : {FreedSpaceFormatted}\n" +
                          (plan.Skipped.Count > 0 ? $"• Éléments ignorés/protégés : {plan.Skipped.Count}\n" : "") +

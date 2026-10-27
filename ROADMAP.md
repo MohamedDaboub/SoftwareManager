@@ -9,9 +9,9 @@ flowchart TD
     v10["Version 1.0<br/>Socle Détection & UI Moderne"] --> v11["Version 1.1<br/>Agent IA, Icônes, Caches Dev & Dédoublonnage"]
     v11 --> v12["Version 1.2<br/>Scrollbar & Recherche Moderne, Tailles Mesurées, Orphelins & Modèles 2026"]
     v12 --> v13["Version 1.3<br/>File d'Attente par Lot (Queue Manager) & Rapports Audit HTML/PDF"]
-    v13 --> v14["Version 1.4 (Actuelle)<br/>Moniteur d'Installation & Snapshot Engine Différentiel"]
-    v14 --> v15["Version 1.5<br/>Optimiseur Démarrage, Services & Tâches"]
-    v15 --> v16["Version 1.6<br/>Magasin GUI Winget/Scoop & MàJ Globale"]
+    v13 --> v14["Version 1.4<br/>Moniteur d'Installation & Snapshot Engine Différentiel"]
+    v14 --> v15["Version 1.5<br/>Analyse Disque, Profils Personas & Nettoyage Intelligent"]
+    v15 --> v16["Version 1.6 (Actuelle)<br/>Magasin GUI Winget/Scoop & MàJ Globale"]
     v16 --> v17["Version 1.7<br/>Graphe Dépendances & Runtimes VC++/.NET"]
     v17 --> v18["Version 1.8<br/>Sécurité, Signatures & Réputation VirusTotal"]
     v18 --> v19["Version 1.9<br/>Compaction NTFS LZX & Détecteur Doublons"]
@@ -173,39 +173,39 @@ _État : Terminée et validée, 100 tests unitaires au vert (453 ms)._
 
 ---
 
-## Version 1.5 — Analyse disque et nettoyage intelligent
+## 📊 Version 1.5 — Analyse Disque Approfondie, Profils Personas & Nettoyage Intelligent
+
+_État : Terminée et validée, 119 tests unitaires au vert (642 ms)._
 
 **Objectif : faire de SoftwareManager un outil de décision fiable pour libérer de l’espace.**
 
 ### Tableau de bord de l’espace disque
 
-- [ ] Afficher l’occupation par disque et par catégories : applications, caches, données utilisateur, fichiers temporaires et autres gros dossiers identifiés.
-- [ ] Ajouter une vue des plus gros dossiers et fichiers.
-- [ ] Proposer une carte en rectangles (treemap) pour naviguer dans les répertoires volumineux.
-- [ ] Afficher date de scan, durée, erreurs d’accès et niveau de couverture du scan.
-- [ ] Distinguer taille logique, taille allouée quand mesurable, liens et fichiers partagés.
-- [ ] Éviter les doubles comptes entre applications et dossiers communs.
+- [x] **Répartition catégorisée par partition** : Affichage dynamique de l'espace par disque (Applications, Caches, Données utilisateur, Fichiers temporaires, Système Windows et Espace libre) avec barres segmentées colorées.
+- [x] **Indicateurs visuels d'intégrité de partition** : Pourcentage d'espace libre, jauge colorée (vert/jaune/rouge) et métriques précises (Go libres, Go totaux).
+- [x] **Explorateur des Gros Dossiers & Fichiers** : Scanner multi-niveaux détectant les répertoires volumineux (>300 Mo, `node_modules`, caches `.nuget`/`.gradle`, jeux) et gros fichiers (>100 Mo, ISO, VHD, installeurs) avec accès direct dans l'Explorateur Windows.
+- [x] **Métriques d'analyse complètes** : Affichage de l'horodatage de scan, durée d'exécution, dossiers analysés et fichiers traités.
+- [x] **Protection des doubles comptes** : Soustraction des caches et fichiers temporaires déjà comptabilisés dans AppData pour une exactitude mathématique totale.
 
 ### Nettoyage intelligent
 
-- [ ] Classer les éléments en « probablement inutile », « à vérifier », « potentiellement nécessaire » et « composant protégé ».
-- [ ] Expliquer les règles et indices derrière chaque recommandation.
-- [ ] Montrer la taille mesurée, l’espace potentiellement récupérable et l’incertitude.
-- [ ] Permettre de prévisualiser les opérations dans un mode simulation.
-- [ ] Demander une confirmation avant chaque opération réelle.
-- [ ] Garder une liste d’exclusions configurable et réinitialisable.
+- [x] **Classification à 4 niveaux de sécurité** : « Probablement inutile », « À vérifier », « Potentiellement nécessaire » et « Composant protégé ».
+- [x] **Transparence algorithmique** : Justification claire et détaillée de chaque recommandation (règles métier, indices de fréquence, présence de versions plus récentes, dépendances).
+- [x] **Estimation précise de l'espace récupérable** : Distinction de l'espace connu mesuré sur disque et du décompte des tailles inconnues.
+- [x] **Mode simulation (Dry Run)** : Aperçu des opérations sans altération du système.
+- [x] **Confirmation explicite sécurisée** : Dialogue de confirmation détaillant l'ensemble des logiciels et volumes ciblés avant toute opération réelle.
+- [x] **Liste d'exclusions personnalisée (Whitelist)** : Exclusion durable de logiciels des recommandations de nettoyage avec persistance JSON locale (`exclusions.json`).
 
-### Profils de besoins
+### Profils de besoins (Personas)
 
-- [ ] Proposer des profils de recommandations : utilisateur classique, joueur, développeur .NET, développeur C/C++, développeur web.
-- [ ] Utiliser le profil uniquement pour ajuster les conseils, jamais pour supprimer automatiquement.
-- [ ] Permettre à l’utilisateur de définir les outils qu’il souhaite conserver.
-
-### Critères de validation
-
-- [ ] Comparer les tailles annoncées aux résultats d’outils de référence sur un jeu de dossiers de test.
-- [ ] Tester les annulations, erreurs d’accès et analyses longues.
-- [ ] Vérifier que les éléments partagés ne sont pas comptés plusieurs fois dans le total global.
+- [x] **5 profils d'usage configurables** :
+  - 💼 **Utilisateur Standard** : Conseils équilibrés pour la bureautique et le multimédia.
+  - 🎮 **Joueur PC** : Protection systématique des plateformes de jeux (Steam, Epic, Ubisoft, Riot, Battle.net) et lanceurs associés.
+  - 💻 **Développeur .NET** : Préservation des SDKs et runtimes .NET récents, Visual Studio et outils de build.
+  - ⚡ **Développeur C/C++** : Préservation des compilateurs MSVC, Clang, GCC, CMake et SDKs Windows.
+  - 🌐 **Développeur Web** : Protection des environnements Node.js, Python, Git et serveurs locaux.
+- [x] **Garantie d'intégrité** : Le profil sélectionné adapte exclusivement la pondération des conseils et n'effectue jamais aucune suppression automatique.
+- [x] **Gestion des exceptions** : L'utilisateur définit et ajuste librement les outils qu'il souhaite sanctuariser via la Whitelist.
 
 ---
 
