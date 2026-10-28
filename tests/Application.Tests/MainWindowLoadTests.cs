@@ -31,6 +31,7 @@ public class MainWindowLoadTests
     [InlineData("HistoryLogsView")]
     [InlineData("AiAssistantView")]
     [InlineData("StartupAndServicesView")]
+    [InlineData("AppHealthView")]
     [InlineData("SettingsView")]
     public void Test_View_Loads(string viewName)
     {

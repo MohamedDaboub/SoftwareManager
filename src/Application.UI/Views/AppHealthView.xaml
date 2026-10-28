@@ -1,0 +1,642 @@
+<UserControl x:Class="Application.UI.Views.AppHealthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:AppHealthViewModel}"
+             d:DesignHeight="850" d:DesignWidth="1250"
+             Background="{StaticResource BgDarkBrush}"
+             Foreground="{StaticResource TextPrimaryBrush}">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:FileSizeConverter x:Key="FileSize" />
+        <converters:ScoreToBrushConverter x:Key="ScoreFg" Background="False" />
+        <converters:ScoreToBrushConverter x:Key="ScoreBg" Background="True" />
+
+        <Style x:Key="SubTabButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Background="{StaticResource CardBgBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource CardHoverBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <!-- 0. Header & KPI Cards -->
+            <RowDefinition Height="Auto" />
+            <!-- 1. Navigation Sub-Tabs -->
+            <RowDefinition Height="Auto" />
+            <!-- 2. Main Content -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 0. Header & KPI Cards -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#1A2333" CornerRadius="8" Width="44" Height="44" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="HeartPulse" Width="24" Height="24" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Santé des Applications, Processus Actifs &amp; Verrous" Style="{StaticResource PageTitle}" FontSize="18" />
+                            <TextBlock Text="Mesurez l'empreinte mémoire vive, détectez les processus fantômes et identifiez les verrous bloquant la désinstallation." Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource PrimaryButton}" Height="36" Padding="16,0" Command="{Binding LoadAllCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Actualiser le diagnostic" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- KPI Summary Cards -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- KPI 1 -->
+                <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="LOGICIELS EN EXÉCUTION" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding RunningSoftwareCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text=" applications" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                            </StackPanel>
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Memory" Width="26" Height="26" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+
+                <!-- KPI 2 -->
+                <Border Grid.Column="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="MÉMOIRE VIVE OCCUPÉE" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalMemoryFormatted}" FontSize="20" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="ChartDonut" Width="26" Height="26" Foreground="#38BDF8" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+
+                <!-- KPI 3 -->
+                <Border Grid.Column="4" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="PROCESSUS FANTÔMES" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding GhostProcessCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" />
+                                <TextBlock Text=" orphelins" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                            </StackPanel>
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Ghost" Width="26" Height="26" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+
+                <!-- KPI 4 -->
+                <Border Grid.Column="6" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="INDICE DE STABILITÉ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding AverageStabilityScore}" FontSize="20" FontWeight="Bold" Foreground="{Binding AverageStabilityScore, Converter={StaticResource ScoreFg}}" />
+                                <TextBlock Text=" / 100" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2" />
+                            </StackPanel>
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="ShieldCheck" Width="26" Height="26" Foreground="{Binding AverageStabilityScore, Converter={StaticResource ScoreFg}}" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </StackPanel>
+
+        <!-- 1. Sub-Tabs Selector & Search/Filter Bar -->
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Tab Selectors -->
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource SubTabButton}" Content="Diagnostic des verrous &amp; Restart Manager"
+                                 IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=0}"
+                                 Click="OnSelectTab0" Margin="0,0,8,0" />
+                    <RadioButton Style="{StaticResource SubTabButton}" Content="Empreinte mémoire &amp; Processus actifs"
+                                 IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=1}"
+                                 Click="OnSelectTab1" Margin="0,0,8,0" />
+                    <RadioButton Style="{StaticResource SubTabButton}" Content="Journal de stabilité &amp; Plantages"
+                                 IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=2}"
+                                 Click="OnSelectTab2" />
+                </StackPanel>
+
+                <!-- Search Box -->
+                <TextBox Grid.Column="2" Width="280" Height="36" Style="{StaticResource SearchBoxStyle}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+        </Border>
+
+        <!-- 2. Main Content Panels -->
+        <Grid Grid.Row="2">
+            <!-- TAB 0 : DIAGNOSTIC DES VERROUS -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=0, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Target Path Selection Card -->
+                <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <materialDesign:PackIcon Kind="FileLockOutline" Width="18" Height="18" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Analyser les verrous sur un fichier ou dossier d'installation" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBox Style="{StaticResource SearchBoxStyle}" Height="38"
+                                     Text="{Binding LockTargetPath, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Height="38" Padding="14,0" Margin="8,0,0,0"
+                                    Command="{Binding BrowseLockPathCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Parcourir" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
+                            <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Height="38" Padding="16,0" Margin="8,0,0,0"
+                                    Command="{Binding DiagnoseLocksCommand}" CommandParameter="{Binding LockTargetPath}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Diagnostiquer les verrous" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Diagnostic Alert Banner -->
+                <Border Grid.Row="1" Margin="0,0,0,12" Padding="14,10" CornerRadius="6"
+                        Visibility="{Binding CurrentLockDiagnostic, Converter={StaticResource NullToVis}}">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{StaticResource CardBgBrush}" />
+                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                            <Setter Property="BorderThickness" Value="1" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding CurrentLockDiagnostic.IsLocked}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding CurrentLockDiagnostic.IsLocked}" Value="False">
+                                    <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
+                                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <materialDesign:PackIcon Kind="InformationOutline" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"
+                                                 Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding CurrentLockDiagnostic.DiagnosticMessage}"
+                                   FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                    </Grid>
+                </Border>
+
+                <!-- Locking Processes DataGrid -->
+                <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                    <DataGrid ItemsSource="{Binding LockingProcesses}"
+                              Style="{DynamicResource ModernDataGrid}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <!-- PID -->
+                            <DataGridTextColumn Header="PID" Binding="{Binding ProcessId}" Width="80" />
+
+                            <!-- Nom Processus & Fenêtre -->
+                            <DataGridTemplateColumn Header="Processus Bloquant" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding MainWindowTitle}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                                       Visibility="{Binding HasWindow, Converter={StaticResource BoolToVis}}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11" Foreground="{StaticResource AccentTextBrush}"
+                                                       Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
+                                                <Run Text="Logiciel : " /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Type Restart Manager -->
+                            <DataGridTextColumn Header="Type Application" Binding="{Binding ApplicationType}" Width="1.2*" />
+
+                            <!-- Chemin exécutable -->
+                            <DataGridTextColumn Header="Exécutable" Binding="{Binding ExecutablePath}" Width="2.5*" />
+
+                            <!-- Action de Fermeture Gracieuse -->
+                            <DataGridTemplateColumn Header="Action Recommandée" Width="180">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0"
+                                                Command="{Binding DataContext.CloseLockingProcessCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                IsEnabled="{Binding IsProtected, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                                                ToolTip="Envoie un signal de fermeture standard pour sauvegarder les documents avant arrêt">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="WindowClose" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{StaticResource WarningBrush}" />
+                                                <TextBlock Text="Arrêt gracieux" VerticalAlignment="Center" FontSize="11.5" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 1 : EMPREINTE MÉMOIRE & PROCESSUS ACTIFS -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=1, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Table: Aggregated Software Footprints -->
+                <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Filter bar -->
+                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox Content="Afficher uniquement les logiciels ayant des processus fantômes"
+                                          IsChecked="{Binding OnlyGhostProcesses, Mode=TwoWay}"
+                                          FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredFootprints}"
+                                  SelectedItem="{Binding SelectedFootprint, Mode=TwoWay}"
+                                  Style="{DynamicResource ModernDataGrid}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <!-- Nom Logiciel -->
+                                <DataGridTemplateColumn Header="Logiciel" Width="2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding SoftwareName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Processus actifs -->
+                                <DataGridTextColumn Header="Processus" Binding="{Binding ActiveProcessCount}" Width="80" />
+
+                                <!-- RAM Working Set -->
+                                <DataGridTemplateColumn Header="Mémoire Vive (RAM)" Width="140">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding TotalWorkingSetBytes, Converter={StaticResource FileSize}}"
+                                                       FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Fantômes indicator -->
+                                <DataGridTemplateColumn Header="Statut" Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="4" Padding="6,2" HorizontalAlignment="Left"
+                                                    Visibility="{Binding HasGhostProcesses, Converter={StaticResource BoolToVis}}"
+                                                    Background="{StaticResource WarningSoftBrush}" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="Ghost" Width="12" Height="12" Foreground="{StaticResource WarningBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Fantôme(s)" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" />
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+
+                <!-- Right Detail Panel: Sub-processes of Selected Software -->
+                <Border Grid.Column="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                    <Grid>
+                        <!-- Empty State if no selection -->
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Visibility="{Binding SelectedFootprint, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
+                            <materialDesign:PackIcon Kind="Memory" Width="40" Height="40" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                            <TextBlock Text="Sélectionnez un logiciel" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                            <TextBlock Text="Visualisez le détail de ses processus actifs et fermez les agents fantômes." Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,4,0,0" />
+                        </StackPanel>
+
+                        <!-- Process Details List -->
+                        <Grid Visibility="{Binding SelectedFootprint, Converter={StaticResource NullToVis}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel Grid.Row="0" Margin="0,0,0,12">
+                                <TextBlock Text="{Binding SelectedFootprint.SoftwareName}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0">
+                                    <Run Text="Empreinte totale : " /><Run Text="{Binding SelectedFootprint.TotalWorkingSetBytes, Converter={StaticResource FileSize}, Mode=OneWay}" FontWeight="SemiBold" Foreground="#38BDF8" />
+                                    <Run Text=" — " /><Run Text="{Binding SelectedFootprint.ActiveProcessCount, Mode=OneWay}" /><Run Text=" processus" />
+                                </TextBlock>
+                            </StackPanel>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding SelectedFootprint.Processes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#131B2A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
+                                                            <TextBlock Text=" (PID " FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                                            <TextBlock Text="{Binding ProcessId}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                                            <TextBlock Text=")" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
+                                                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{StaticResource WarningSoftBrush}"
+                                                                    Visibility="{Binding IsGhostProcess, Converter={StaticResource BoolToVis}}">
+                                                                <TextBlock Text="Fantôme" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" />
+                                                            </Border>
+                                                        </StackPanel>
+
+                                                        <TextBlock Text="{Binding WorkingSetBytes, Converter={StaticResource FileSize}}"
+                                                                   FontSize="11.5" Foreground="#38BDF8" FontWeight="Medium" Margin="0,3,0,0" />
+
+                                                        <TextBlock Text="{Binding GhostReason}" FontSize="11" Foreground="{StaticResource WarningBrush}" Margin="0,3,0,0"
+                                                                   Visibility="{Binding GhostReason, Converter={StaticResource NullToVis}}" />
+                                                    </StackPanel>
+
+                                                    <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" VerticalAlignment="Center"
+                                                            Command="{Binding DataContext.TerminateGhostProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Visibility="{Binding IsGhostProcess, Converter={StaticResource BoolToVis}}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="WindowClose" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{StaticResource DangerBrush}" />
+                                                            <TextBlock Text="Arrêter" FontSize="11" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 2 : JOURNAL DE STABILITÉ & PLANTAGES -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=2, Mode=OneWay}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Software Selection & Report Card -->
+                <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="320" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="Évaluer la stabilité d'un logiciel :" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+
+                            <ComboBox Grid.Column="1" Height="36" Style="{StaticResource ModernComboBox}"
+                                      ItemsSource="{Binding AvailableSoftware}"
+                                      SelectedItem="{Binding SelectedSoftwareForReport}"
+                                      DisplayMemberPath="Name" />
+
+                            <Button Grid.Column="2" Style="{StaticResource PrimaryButton}" Height="36" Padding="16,0" Margin="10,0,0,0"
+                                    Command="{Binding GenerateStabilityReportCommand}" CommandParameter="{Binding SelectedSoftwareForReport}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="ChartBoxOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Générer le rapport de santé" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+
+                        <!-- Stability Dossier Result -->
+                        <Border Grid.Row="1" Background="#131B2A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,12"
+                                Visibility="{Binding CurrentStabilityReport, Converter={StaticResource NullToVis}}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Score Badge -->
+                                <Border Background="{Binding CurrentStabilityReport.StabilityScore, Converter={StaticResource ScoreBg}}"
+                                        BorderBrush="{Binding CurrentStabilityReport.StabilityScore, Converter={StaticResource ScoreFg}}"
+                                        BorderThickness="1" CornerRadius="8" Padding="10" VerticalAlignment="Center">
+                                    <StackPanel HorizontalAlignment="Center">
+                                        <TextBlock Text="{Binding CurrentStabilityReport.StabilityScore}" FontSize="24" FontWeight="Bold"
+                                                   Foreground="{Binding CurrentStabilityReport.StabilityScore, Converter={StaticResource ScoreFg}}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="/ 100" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Diagnostic & Recommendations -->
+                                <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding CurrentStabilityReport.SoftwareName}" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text=" — Verdict : " FontSize="13" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0" />
+                                        <TextBlock Text="{Binding CurrentStabilityReport.StabilityVerdict}" FontSize="13" FontWeight="SemiBold"
+                                                   Foreground="{Binding CurrentStabilityReport.StabilityScore, Converter={StaticResource ScoreFg}}" />
+                                    </StackPanel>
+
+                                    <TextBlock Text="{Binding CurrentStabilityReport.DiagnosticSummary}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,6" />
+
+                                    <!-- Recommendations list -->
+                                    <ItemsControl ItemsSource="{Binding CurrentStabilityReport.Recommendations}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" Margin="0,2">
+                                                    <materialDesign:PackIcon Kind="CheckCircleOutline" Width="13" Height="13" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,1,6,0" VerticalAlignment="Top" />
+                                                    <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Recent Crash Events DataGrid -->
+                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                    <DataGrid ItemsSource="{Binding FilteredCrashes}"
+                              Style="{DynamicResource ModernDataGrid}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <!-- Date / Heure -->
+                            <DataGridTextColumn Header="Horodatage" Binding="{Binding Timestamp, StringFormat='dd/MM/yyyy HH:mm:ss'}" Width="150" />
+
+                            <!-- Application défaillante -->
+                            <DataGridTemplateColumn Header="Application Défaillante" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding ApplicationName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding ApplicationPath}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11.5" Foreground="{StaticResource AccentTextBrush}"
+                                                       Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
+                                                <Run Text="Logiciel : " /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Module défaillant -->
+                            <DataGridTextColumn Header="Module défaillant" Binding="{Binding FaultingModuleName}" Width="1.5*" />
+
+                            <!-- Code d'exception -->
+                            <DataGridTemplateColumn Header="Code Exception" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding ExceptionCode}" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource WarningBrush}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Décalage d'erreur -->
+                            <DataGridTextColumn Header="Décalage (Offset)" Binding="{Binding FaultOffset}" Width="130" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -368,22 +368,22 @@ _État : Terminée et validée, 139 tests unitaires au vert._
 
 ### Diagnostic des verrous & Restart Manager
 
-- [ ] Intégrer l'API Windows Restart Manager (`rstrtmgr.dll`) pour détecter les processus verrouillant des fichiers ou dossiers applicatifs.
-- [ ] Afficher clairement quel processus ou service empêche la mise à jour ou la désinstallation d'un logiciel.
-- [ ] Proposer une demande d'arrêt propre et gracieuse (signal de fermeture standard) avant tout recours à l'arrêt forcé.
-- [ ] Avertir solennellement des risques de perte de documents non enregistrés avant toute fermeture de processus.
+- [x] Intégrer l'API Windows Restart Manager (`rstrtmgr.dll`) pour détecter les processus verrouillant des fichiers ou dossiers applicatifs.
+- [x] Afficher clairement quel processus ou service empêche la mise à jour ou la désinstallation d'un logiciel.
+- [x] Proposer une demande d'arrêt propre et gracieuse (signal de fermeture standard) avant tout recours à l'arrêt forcé.
+- [x] Avertir solennellement des risques de perte de documents non enregistrés avant toute fermeture de processus.
 
 ### Empreinte mémoire & Processus actifs
 
-- [ ] Associer en temps réel les processus en cours d'exécution aux logiciels de l'inventaire.
-- [ ] Mesurer et agréger la consommation mémoire vive (Working Set, mémoire privée) et processeur par logiciel.
-- [ ] Détecter les processus d'arrière-plan "fantômes" continuant de s'exécuter après la fermeture de la fenêtre principale (ex: crash handlers orphelins, updaters résiduels).
+- [x] Associer en temps réel les processus en cours d'exécution aux logiciels de l'inventaire.
+- [x] Mesurer et agréger la consommation mémoire vive (Working Set, mémoire privée) et processeur par logiciel.
+- [x] Détecter les processus d'arrière-plan "fantômes" continuant de s'exécuter après la fermeture de la fenêtre principale (ex: crash handlers orphelins, updaters résiduels).
 
 ### Journal de stabilité & Plantages
 
-- [ ] Consulter les événements d'erreur récents (Event ID 1000/1001) du Journal des applications Windows associés aux exécutables du logiciel.
-- [ ] Fournir un indice de stabilité indicatif permettant à l'utilisateur de comprendre pourquoi un logiciel plante fréquemment.
-- [ ] Ne jamais recommander la suppression sur un simple historique d'erreur sans diagnostic complémentaire.
+- [x] Consulter les événements d'erreur récents (Event ID 1000/1001) du Journal des applications Windows associés aux exécutables du logiciel.
+- [x] Fournir un indice de stabilité indicatif permettant à l'utilisateur de comprendre pourquoi un logiciel plante fréquemment.
+- [x] Ne jamais recommander la suppression sur un simple historique d'erreur sans diagnostic complémentaire.
 
 ---
 

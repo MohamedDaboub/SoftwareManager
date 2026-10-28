@@ -121,6 +121,11 @@ public partial class App : System.Windows.Application
         services.AddSingleton<Application.Analysis.Startup.IStartupManagerService, Application.Analysis.Startup.StartupManagerService>();
         services.AddSingleton<StartupAndServicesViewModel>();
 
+        // Santé des applications, Processus actifs & Diagnostic des verrous (Version 1.11)
+        services.AddSingleton<Application.Analysis.Health.IRestartManagerService, Application.Analysis.Health.RestartManagerService>();
+        services.AddSingleton<Application.Analysis.Health.IApplicationHealthService, Application.Analysis.Health.ApplicationHealthService>();
+        services.AddSingleton<AppHealthViewModel>();
+
         // ViewModels
         services.AddSingleton<SoftwareListViewModel>(sp => new SoftwareListViewModel(
             sp.GetRequiredService<IDialogService>(),
