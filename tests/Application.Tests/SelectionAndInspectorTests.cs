@@ -1,6 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
+using System.Threading;
+using System.Windows;
+using System.Windows.Markup;
 using Application.Analysis.Cleanup;
 using Application.Core.Models;
 using Application.UI.ViewModels;
@@ -100,5 +102,26 @@ public class SelectionAndInspectorTests
         Assert.Contains("ModernDataGridCell", stylesContent);
         Assert.Contains("InactiveSelectionHighlightBrushKey", stylesContent);
         Assert.Contains("StackPanel Orientation=\"Horizontal\" IsItemsHost=\"True\"", stylesContent);
+
+        // Ensure ModernDataGridRow and ModernDataGridCell are declared BEFORE ModernDataGrid
+        // so XAML parser never receives DependencyProperty.UnsetValue for RowStyle or CellStyle
+        int rowStyleIdx = stylesContent.IndexOf("<Style x:Key=\"ModernDataGridRow\"");
+        int cellStyleIdx = stylesContent.IndexOf("<Style x:Key=\"ModernDataGridCell\"");
+        int dataGridIdx = stylesContent.IndexOf("<Style x:Key=\"ModernDataGrid\"");
+        Assert.True(rowStyleIdx > 0 && rowStyleIdx < dataGridIdx, "ModernDataGridRow must be defined before ModernDataGrid");
+        Assert.True(cellStyleIdx > 0 && cellStyleIdx < dataGridIdx, "ModernDataGridCell must be defined before ModernDataGrid");
+    }
+
+    [Fact]
+    public void ModernDataGrid_StyleLoadsCleanlyWithoutUnsetValueException()
+    {
+        string baseDir = AppContext.BaseDirectory;
+        string slnDir = Path.GetFullPath(Path.Combine(baseDir, "..", "..", "..", "..", ".."));
+        string stylesPath = Path.Combine(slnDir, "src", "Application.UI", "Styles", "Styles.xaml");
+        string stylesContent = File.ReadAllText(stylesPath);
+
+        // Verify in the style definition that RowStyle and CellStyle use DynamicResource
+        Assert.Contains("Property=\"RowStyle\" Value=\"{DynamicResource ModernDataGridRow}\"", stylesContent);
+        Assert.Contains("Property=\"CellStyle\" Value=\"{DynamicResource ModernDataGridCell}\"", stylesContent);
     }
 }

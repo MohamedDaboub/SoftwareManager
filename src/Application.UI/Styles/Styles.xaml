@@ -691,35 +691,6 @@
     </Style>
 
     <!-- ═════════════ Tableaux ═════════════ -->
-    <Style x:Key="ModernDataGrid" TargetType="DataGrid">
-        <Setter Property="Background" Value="{StaticResource CardBgBrush}" />
-        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="RowBackground" Value="Transparent" />
-        <Setter Property="AlternatingRowBackground" Value="Transparent" />
-        <Setter Property="GridLinesVisibility" Value="Horizontal" />
-        <Setter Property="HorizontalGridLinesBrush" Value="#1B2233" />
-        <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
-        <Setter Property="HeadersVisibility" Value="Column" />
-        <Setter Property="AutoGenerateColumns" Value="False" />
-        <Setter Property="CanUserAddRows" Value="False" />
-        <Setter Property="CanUserDeleteRows" Value="False" />
-        <Setter Property="IsReadOnly" Value="True" />
-        <Setter Property="SelectionMode" Value="Single" />
-        <Setter Property="SelectionUnit" Value="FullRow" />
-        <Setter Property="MinRowHeight" Value="40" />
-        <Setter Property="FontSize" Value="13" />
-        <Setter Property="RowStyle" Value="{StaticResource ModernDataGridRow}" />
-        <Setter Property="CellStyle" Value="{StaticResource ModernDataGridCell}" />
-        <Style.Resources>
-            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#1E2A48" />
-            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#F8FAFC" />
-            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#19233C" />
-            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#F8FAFC" />
-        </Style.Resources>
-    </Style>
-
     <Style TargetType="DataGridColumnHeader">
         <Setter Property="Background" Value="{StaticResource SidebarBgBrush}" />
         <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
@@ -823,6 +794,35 @@
     </Style>
 
     <Style TargetType="DataGridCell" BasedOn="{StaticResource ModernDataGridCell}" />
+
+    <Style x:Key="ModernDataGrid" TargetType="DataGrid">
+        <Setter Property="Background" Value="{StaticResource CardBgBrush}" />
+        <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="RowBackground" Value="Transparent" />
+        <Setter Property="AlternatingRowBackground" Value="Transparent" />
+        <Setter Property="GridLinesVisibility" Value="Horizontal" />
+        <Setter Property="HorizontalGridLinesBrush" Value="#1B2233" />
+        <Setter Property="VerticalGridLinesBrush" Value="Transparent" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="CanUserAddRows" Value="False" />
+        <Setter Property="CanUserDeleteRows" Value="False" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="SelectionUnit" Value="FullRow" />
+        <Setter Property="MinRowHeight" Value="40" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="RowStyle" Value="{DynamicResource ModernDataGridRow}" />
+        <Setter Property="CellStyle" Value="{DynamicResource ModernDataGridCell}" />
+        <Style.Resources>
+            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#1E2A48" />
+            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#F8FAFC" />
+            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#19233C" />
+            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#F8FAFC" />
+        </Style.Resources>
+    </Style>
 
     <!-- ═════════════ Barres de défilement ═════════════ -->
     <Style x:Key="ScrollBarTrackButton" TargetType="{x:Type RepeatButton}">
