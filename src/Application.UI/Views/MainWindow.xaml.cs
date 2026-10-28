@@ -27,16 +27,23 @@ public sealed class TabToVisConverter : IValueConverter
 
 public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
+    public MainWindow() : this(null!)
+    {
+    }
+
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
-        DataContext = viewModel;
-
-        Loaded += async (_, _) =>
+        if (viewModel != null)
         {
-            // Charger les paramètres et lancer l'analyse initiale automatiquement
-            await viewModel.SettingsVm.LoadSettingsAsync();
-            await viewModel.ScanAllCommand.ExecuteAsync(null);
-        };
+            DataContext = viewModel;
+
+            Loaded += async (_, _) =>
+            {
+                // Charger les paramètres et lancer l'analyse initiale automatiquement
+                await viewModel.SettingsVm.LoadSettingsAsync();
+                await viewModel.ScanAllCommand.ExecuteAsync(null);
+            };
+        }
     }
 }
