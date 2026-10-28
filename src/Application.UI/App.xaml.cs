@@ -117,6 +117,10 @@ public partial class App : System.Windows.Application
         services.AddSingleton<IFolderCompressionService, FolderCompressionService>();
         services.AddSingleton<DiskOptimizationViewModel>();
 
+        // Gestionnaire de démarrage, Services & Tâches (Version 1.10)
+        services.AddSingleton<Application.Analysis.Startup.IStartupManagerService, Application.Analysis.Startup.StartupManagerService>();
+        services.AddSingleton<StartupAndServicesViewModel>();
+
         // ViewModels
         services.AddSingleton<SoftwareListViewModel>(sp => new SoftwareListViewModel(
             sp.GetRequiredService<IDialogService>(),

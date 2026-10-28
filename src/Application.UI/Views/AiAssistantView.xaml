@@ -241,8 +241,8 @@
                         <ProgressBar IsIndeterminate="{Binding IsAnalyzing}" Height="4" />
                     </StackPanel>
 
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding CurrentAnalysis, Converter={StaticResource NullToVis}}">
-                        <StackPanel Margin="22,22,22,20">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,4,20" Visibility="{Binding CurrentAnalysis, Converter={StaticResource NullToVis}}">
+                        <StackPanel Margin="20,18,20,24">
                             <!-- Identité + verdict -->
                             <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions>
@@ -259,13 +259,15 @@
                                 </StackPanel>
                             </Grid>
 
-                            <Border HorizontalAlignment="Left" CornerRadius="999" Padding="12,6" Margin="0,0,0,4"
-                                    Background="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyBg}}">
-                                <StackPanel Orientation="Horizontal">
-                                    <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                            <Border HorizontalAlignment="Left" CornerRadius="6" Padding="10,4" Margin="0,0,0,8"
+                                    Background="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyBg}}"
+                                    BorderBrush="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}"
+                                    BorderThickness="1">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse Width="7" Height="7" Margin="0,0,7,0" VerticalAlignment="Center"
                                              Fill="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" />
-                                    <TextBlock Text="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyLabel}}" FontWeight="SemiBold" FontSize="12.5"
-                                               Foreground="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" />
+                                    <TextBlock Text="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyLabel}}" FontWeight="SemiBold" FontSize="12"
+                                               Foreground="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
 
@@ -277,8 +279,8 @@
                                 <TextBlock Text="À quoi ça sert" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.Summary}" Style="{StaticResource BodyText}" />
-                            <TextBlock Style="{StaticResource MutedText}" Margin="0,8,0,0">
-                                <Run Text="Public : " FontWeight="SemiBold" /><Run Text="{Binding CurrentAnalysis.TargetAudience, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource MutedText}" Foreground="#CBD5E1" Margin="0,8,0,0">
+                                <Run Text="Public : " FontWeight="SemiBold" Foreground="{StaticResource PrimaryAccentBrush}" /><Run Text="{Binding CurrentAnalysis.TargetAudience, Mode=OneWay}" />
                             </TextBlock>
 
                             <Separator Margin="0,16,0,16" />
@@ -402,10 +404,9 @@
                                             </Border>
 
                                             <StackPanel Grid.Column="1" HorizontalAlignment="Left" MaxWidth="640">
-                                                <Border Padding="16,12" CornerRadius="4,14,14,14" BorderThickness="1" BorderBrush="{StaticResource BorderBrush}">
+                                                <Border Padding="16,14" CornerRadius="4,12,12,12" BorderThickness="1" BorderBrush="#2D3A54" Background="#162032">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <Setter Property="Background" Value="{StaticResource CardRaisedBrush}" />
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsError}" Value="True">
                                                                     <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
@@ -416,7 +417,7 @@
                                                     </Border.Style>
                                                     <Grid>
                                                         <RichTextBox controls:MarkdownText.Source="{Binding Text}" Background="Transparent" BorderThickness="0"
-                                                                     Padding="0" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}"
+                                                                     Padding="0" FontSize="13.5" Foreground="#F8FAFC"
                                                                      SelectionBrush="{StaticResource PrimaryAccentBrush}" IsReadOnly="True"
                                                                      VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
                                                                      FocusVisualStyle="{x:Null}" />
@@ -481,7 +482,7 @@
                     </ScrollViewer>
 
                     <!-- Suggestions -->
-                    <ItemsControl Grid.Row="2" ItemsSource="{Binding SuggestedPrompts}" Margin="20,4,20,6"
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding SuggestedPrompts}" Margin="20,6,20,8"
                                   Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -490,20 +491,24 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Content="{Binding}" Style="{StaticResource ChipButton}" Margin="0,0,8,8"
+                                <Button Style="{StaticResource ChipButton}" Margin="0,0,8,8"
                                         Command="{Binding DataContext.AskSuggestedPromptCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                        CommandParameter="{Binding}" />
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="HelpCircleOutline" Width="13" Height="13" Margin="0,0,6,0"
+                                                                Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" />
+                                    </StackPanel>
+                                </Button>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
                     <!-- Saisie -->
                     <StackPanel Grid.Row="3" Margin="16,4,16,14">
-                        <Border Background="{StaticResource InputBgBrush}" CornerRadius="12" Padding="14,6,6,6">
+                        <Border Background="#101724" BorderBrush="#24334B" BorderThickness="1" CornerRadius="12" Padding="14,6,6,6">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="BorderThickness" Value="1" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
                                     <Style.Triggers>
                                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                                             <Setter Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
@@ -522,7 +527,7 @@
                                              Text="{Binding CurrentQuestion, UpdateSourceTrigger=PropertyChanged}"
                                              PreviewKeyDown="OnQuestionKeyDown" />
                                     <TextBlock Text="Posez une question sur ce logiciel…" IsHitTestVisible="False" FontSize="13.5"
-                                               Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"
+                                               Foreground="#64748B" VerticalAlignment="Center"
                                                Visibility="{Binding CurrentQuestion, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
                                 </Grid>
 

@@ -22,6 +22,7 @@ public enum MainNavigationTab
     Dependencies,
     SecurityAudit,
     DiskOptimization,
+    StartupAndServices,
     History,
     AiAssistant,
     Settings
@@ -76,6 +77,7 @@ public partial class MainViewModel : ObservableObject
     public DependencyGraphViewModel DependencyGraphVm { get; }
     public SecurityAuditViewModel SecurityAuditVm { get; }
     public DiskOptimizationViewModel DiskOptimizationVm { get; }
+    public StartupAndServicesViewModel StartupVm { get; }
     public HistoryViewModel HistoryVm { get; }
     public AiAssistantViewModel AiAssistantVm { get; }
     public SettingsViewModel SettingsVm { get; }
@@ -94,6 +96,7 @@ public partial class MainViewModel : ObservableObject
         DependencyGraphViewModel dependencyGraphVm,
         SecurityAuditViewModel securityAuditVm,
         DiskOptimizationViewModel diskOptimizationVm,
+        StartupAndServicesViewModel startupVm,
         HistoryViewModel historyVm,
         AiAssistantViewModel aiAssistantVm,
         SettingsViewModel settingsVm)
@@ -112,6 +115,7 @@ public partial class MainViewModel : ObservableObject
         DependencyGraphVm = dependencyGraphVm;
         SecurityAuditVm = securityAuditVm;
         DiskOptimizationVm = diskOptimizationVm;
+        StartupVm = startupVm;
         HistoryVm = historyVm;
         AiAssistantVm = aiAssistantVm;
         SettingsVm = settingsVm;
@@ -157,6 +161,10 @@ public partial class MainViewModel : ObservableObject
             else if (tab == MainNavigationTab.DiskOptimization)
             {
                 DiskOptimizationVm.LoadFromSoftware(SoftwareListVm.AllSoftware);
+            }
+            else if (tab == MainNavigationTab.StartupAndServices)
+            {
+                _ = StartupVm.LoadAllAsync();
             }
         }
     }

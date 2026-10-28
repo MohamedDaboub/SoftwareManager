@@ -91,7 +91,7 @@
     <!-- Rayons : une hiérarchie, pas un rayon unique -->
     <CornerRadius x:Key="RadiusCard">12</CornerRadius>
     <CornerRadius x:Key="RadiusControl">8</CornerRadius>
-    <CornerRadius x:Key="RadiusPill">999</CornerRadius>
+    <CornerRadius x:Key="RadiusPill">6</CornerRadius>
 
     <!-- Typographie -->
     <FontFamily x:Key="UiFont">Segoe UI Variable Text, Segoe UI</FontFamily>

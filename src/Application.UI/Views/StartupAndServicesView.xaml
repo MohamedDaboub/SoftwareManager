@@ -1,0 +1,495 @@
+<UserControl x:Class="Application.UI.Views.StartupAndServicesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
+             xmlns:converters="clr-namespace:Application.UI.Converters"
+             xmlns:startup="clr-namespace:Application.Analysis.Startup"
+             mc:Ignorable="d" 
+             d:DataContext="{d:DesignInstance Type=viewmodels:StartupAndServicesViewModel}"
+             d:DesignHeight="850" d:DesignWidth="1250"
+             Background="{StaticResource BgDarkBrush}"
+             Foreground="{StaticResource TextPrimaryBrush}">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:NullToVisibilityConverter x:Key="NullToVis" />
+        <converters:StartupImpactToBrushConverter x:Key="ImpactFg" Background="False" />
+        <converters:StartupImpactToBrushConverter x:Key="ImpactBg" Background="True" />
+        <converters:StartupImpactToLabelConverter x:Key="ImpactLabel" />
+        <converters:ServiceStatusToBrushConverter x:Key="StatusFg" Background="False" />
+        <converters:ServiceStatusToBrushConverter x:Key="StatusBg" Background="True" />
+        <converters:ServiceStatusToLabelConverter x:Key="StatusLabel" />
+        <converters:ServiceStartupTypeToLabelConverter x:Key="StartupTypeLabel" />
+
+        <Style x:Key="SubTabButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Background="{StaticResource CardBgBrush}"
+                                BorderBrush="{StaticResource BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource CardHoverBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
+                                <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <!-- 0. Header & KPI -->
+            <RowDefinition Height="Auto" />
+            <!-- 1. Navigation Sub-Tabs -->
+            <RowDefinition Height="Auto" />
+            <!-- 2. Main Content -->
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 0. Header & KPI Cards -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="#1A2333" CornerRadius="8" Width="44" Height="44" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="24" Height="24" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Gestionnaire de Démarrage, Services &amp; Tâches" Style="{StaticResource PageTitle}" FontSize="18" />
+                            <TextBlock Text="Mesurez et maîtrisez l'empreinte de vos logiciels au démarrage et en arrière-plan sans perturber Windows." Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Style="{StaticResource PrimaryButton}" Height="36" Padding="16,0" Command="{Binding LoadAllCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Actualiser l'inventaire" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- KPI Summary Cards -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- KPI 1 -->
+                <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="DÉMARRAGE ACTIF" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding EnabledStartupCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text=" / " FontSize="16" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="2,0,2,2" />
+                                <TextBlock Text="{Binding TotalStartupCount}" FontSize="15" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                            </StackPanel>
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Power" Width="26" Height="26" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+
+                <!-- KPI 2 -->
+                <Border Grid.Column="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="IMPACT ÉLEVÉ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding HighImpactStartupCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,4,0,0" />
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Speedometer" Width="26" Height="26" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+
+                <!-- KPI 3 -->
+                <Border Grid.Column="4" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="SERVICES TIERS" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding ThirdPartyServicesCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text=" détectés" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                            </StackPanel>
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="CogSyncOutline" Width="26" Height="26" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+
+                <!-- KPI 4 -->
+                <Border Grid.Column="6" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="TÂCHES PLANIFIÉES" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                <TextBlock Text="{Binding EnabledTasksCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <TextBlock Text=" actives" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                            </StackPanel>
+                        </StackPanel>
+                        <materialDesign:PackIcon Grid.Column="1" Kind="CalendarClock" Width="26" Height="26" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </StackPanel>
+
+        <!-- 1. Sub-Tabs Selector & Search/Filter Bar -->
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Tab Selectors -->
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource SubTabButton}" Content="Programmes au démarrage"
+                                 IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=0}"
+                                 Click="OnSelectTab0" Margin="0,0,8,0" />
+                    <RadioButton Style="{StaticResource SubTabButton}" Content="Services Windows applicatifs"
+                                 IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=1}"
+                                 Click="OnSelectTab1" Margin="0,0,8,0" />
+                    <RadioButton Style="{StaticResource SubTabButton}" Content="Tâches planifiées applicatives"
+                                 IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=2}"
+                                 Click="OnSelectTab2" />
+                </StackPanel>
+
+                <!-- Search Box -->
+                <TextBox Grid.Column="2" Width="280" Height="36" Style="{StaticResource SearchBoxStyle}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+        </Border>
+
+        <!-- 2. Main Content Panels -->
+        <Grid Grid.Row="2">
+            <!-- TAB 0 : PROGRAMMES AU DÉMARRAGE -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=0, Mode=OneWay}">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                    <DataGrid ItemsSource="{Binding FilteredStartupItems}"
+                              SelectedItem="{Binding SelectedStartupItem}"
+                              Style="{DynamicResource ModernDataGrid}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal">
+                        <DataGrid.Columns>
+                            <!-- Activer / Désactiver -->
+                            <DataGridTemplateColumn Header="État" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ToggleButton IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                      Command="{Binding DataContext.ToggleStartupItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                      CommandParameter="{Binding}"
+                                                      HorizontalAlignment="Center"
+                                                      ToolTip="Activer ou désactiver ce programme au démarrage">
+                                            <ToggleButton.Style>
+                                                <Style TargetType="ToggleButton">
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ToggleButton">
+                                                                <Border x:Name="bd" Width="40" Height="22" CornerRadius="11" Background="#334155" Padding="2" Cursor="Hand">
+                                                                    <Ellipse x:Name="thumb" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" />
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsChecked" Value="True">
+                                                                        <Setter TargetName="bd" Property="Background" Value="{StaticResource PrimaryAccentBrush}" />
+                                                                        <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ToggleButton.Style>
+                                        </ToggleButton>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Nom & Logiciel associé -->
+                            <DataGridTemplateColumn Header="Programme" Width="2*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                                                       Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
+                                                <Run Text="Logiciel : " /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" Foreground="{StaticResource AccentTextBrush}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Éditeur -->
+                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher, TargetNullValue='Inconnu'}" Width="1.4*" />
+
+                            <!-- Emplacement -->
+                            <DataGridTextColumn Header="Emplacement" Binding="{Binding LocationDisplay}" Width="1.8*" />
+
+                            <!-- Impact -->
+                            <DataGridTemplateColumn Header="Impact Démarrage" Width="130">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="4" Padding="8,3" HorizontalAlignment="Left"
+                                                Background="{Binding Impact, Converter={StaticResource ImpactBg}}"
+                                                BorderBrush="{Binding Impact, Converter={StaticResource ImpactFg}}"
+                                                BorderThickness="1"
+                                                ToolTip="{Binding ImpactReason}">
+                                            <TextBlock Text="{Binding Impact, Converter={StaticResource ImpactLabel}}"
+                                                       Foreground="{Binding Impact, Converter={StaticResource ImpactFg}}"
+                                                       FontSize="11.5" FontWeight="SemiBold" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Commande -->
+                            <DataGridTextColumn Header="Ligne de commande" Binding="{Binding CommandLine}" Width="2*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 1 : SERVICES WINDOWS APPLICATIFS -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=1, Mode=OneWay}">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Filtre services tiers -->
+                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox Content="Masquer les services Windows natifs (Afficher uniquement les tiers)"
+                                          IsChecked="{Binding OnlyThirdPartyServices, Mode=TwoWay}"
+                                          FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredServices}"
+                                  SelectedItem="{Binding SelectedService}"
+                                  Style="{DynamicResource ModernDataGrid}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <!-- État (Running / Stopped) -->
+                                <DataGridTemplateColumn Header="Statut" Width="100">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border CornerRadius="4" Padding="8,3" HorizontalAlignment="Left"
+                                                    Background="{Binding Status, Converter={StaticResource StatusBg}}"
+                                                    BorderBrush="{Binding Status, Converter={StaticResource StatusFg}}"
+                                                    BorderThickness="1">
+                                                <TextBlock Text="{Binding Status, Converter={StaticResource StatusLabel}}"
+                                                           Foreground="{Binding Status, Converter={StaticResource StatusFg}}"
+                                                           FontSize="11" FontWeight="SemiBold" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Nom Service -->
+                                <DataGridTemplateColumn Header="Service" Width="2.2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding ServiceName}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="11.5" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis"
+                                                           Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
+                                                    <Run Text="Associé à : " /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Type Démarrage -->
+                                <DataGridTemplateColumn Header="Type" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                                <TextBlock Text="{Binding StartupType, Converter={StaticResource StartupTypeLabel}}"
+                                                           FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Éditeur -->
+                                <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher, TargetNullValue='Inconnu'}" Width="1.3*" />
+
+                                <!-- Protection / Tiers -->
+                                <DataGridTemplateColumn Header="Sécurité" Width="110">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border CornerRadius="4" Padding="6,2" Background="#1E1B4B" BorderBrush="#6366F1" BorderThickness="1"
+                                                        Visibility="{Binding IsProtected, Converter={StaticResource BoolToVis}}"
+                                                        ToolTip="Composant critique sanctuarisé par Windows">
+                                                    <TextBlock Text="Protégé" Foreground="#A5B4FC" FontSize="11" FontWeight="SemiBold" />
+                                                </Border>
+                                                <Border CornerRadius="4" Padding="6,2" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1"
+                                                        Visibility="{Binding IsThirdParty, Converter={StaticResource BoolToVis}}">
+                                                    <TextBlock Text="Tiers" Foreground="#6EE7B7" FontSize="11" FontWeight="SemiBold" />
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Actions : Démarrer/Arrêter -->
+                                <DataGridTemplateColumn Header="Actions" Width="140">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.ToggleServiceStateCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding IsProtected, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                                    <TextBlock Text="{Binding Status, Converter={x:Static converters:ServiceActionLabelConverter.Instance}}" FontSize="11.5" />
+                                                </Button>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- TAB 2 : TÂCHES PLANIFIÉES APPLICATIVES -->
+            <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=2, Mode=OneWay}">
+                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Filtre tâches tierces -->
+                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox Content="Masquer les tâches système Windows (Afficher uniquement les tiers)"
+                                          IsChecked="{Binding OnlyThirdPartyTasks, Mode=TwoWay}"
+                                          FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredScheduledTasks}"
+                                  SelectedItem="{Binding SelectedTask}"
+                                  Style="{DynamicResource ModernDataGrid}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  GridLinesVisibility="Horizontal">
+                            <DataGrid.Columns>
+                                <!-- État Toggle -->
+                                <DataGridTemplateColumn Header="État" Width="70">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                      Command="{Binding DataContext.ToggleScheduledTaskCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                      CommandParameter="{Binding}"
+                                                      IsEnabled="{Binding IsProtected, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                                                      HorizontalAlignment="Center"
+                                                      ToolTip="Activer ou suspendre cette tâche planifiée" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Nom de la tâche -->
+                                <DataGridTemplateColumn Header="Tâche Planifiée" Width="2*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding TaskName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="11" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis"
+                                                           Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
+                                                    <Run Text="Logiciel : " /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Auteur / Éditeur -->
+                                <DataGridTextColumn Header="Auteur" Binding="{Binding Author, TargetNullValue='Inconnu'}" Width="1.2*" />
+
+                                <!-- Action exécutée -->
+                                <DataGridTextColumn Header="Action / Commande" Binding="{Binding Action}" Width="2*" />
+
+                                <!-- Déclencheur / Fréquence -->
+                                <DataGridTextColumn Header="Planification" Binding="{Binding TriggerDescription}" Width="1.4*" />
+
+                                <!-- Prochaine Exécution -->
+                                <DataGridTextColumn Header="Prochaine exécution" Binding="{Binding NextRunTime, StringFormat='dd/MM/yyyy HH:mm', TargetNullValue='N/A'}" Width="130" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

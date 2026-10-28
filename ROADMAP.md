@@ -342,23 +342,23 @@ _État : Terminée et validée, 139 tests unitaires au vert._
 
 ### Points de démarrage (Auto-Start)
 
-- [ ] Cartographier exhaustivement les entrées de démarrage applicatives : Registre `HKCU\...\Run`, `HKLM\...\Run`, `RunOnce`, dossiers Startup utilisateur et système (`Shell:Startup`, `Shell:Common Startup`).
-- [ ] Associer automatiquement chaque entrée de démarrage au logiciel installé correspondant (`InstalledSoftware.Id`).
-- [ ] Évaluer l'impact estimé sur le temps de démarrage (Faible, Moyen, Élevé) d'après les métriques de lancement Windows.
-- [ ] Proposer l'activation/désactivation réversible d'un élément de démarrage avec sauvegarde dans le registre de SoftwareManager.
+- [x] Cartographier exhaustivement les entrées de démarrage applicatives : Registre `HKCU\...\Run`, `HKLM\...\Run`, `RunOnce`, dossiers Startup utilisateur et système (`Shell:Startup`, `Shell:Common Startup`).
+- [x] Associer automatiquement chaque entrée de démarrage au logiciel installé correspondant (`InstalledSoftware.Id`).
+- [x] Évaluer l'impact estimé sur le temps de démarrage (Faible, Moyen, Élevé) d'après les métriques de lancement Windows.
+- [x] Proposer l'activation/désactivation réversible d'un élément de démarrage avec sauvegarde dans le registre de SoftwareManager.
 
 ### Services Windows applicatifs
 
-- [ ] Énumérer les services Windows tiers créés par les logiciels installés (updaters d'arrière-plan, services de launchers, serveurs locaux).
-- [ ] Afficher l'état en temps réel (En cours d'exécution / Arrêté), le type de démarrage (Automatique, Manuel, Désactivé) et le compte d'exécution.
-- [ ] Permettre de basculer un service tiers en mode "Manuel" ou "Désactivé" pour libérer des ressources sans désinstaller l'application.
-- [ ] Sanctuariser strictement les services Windows natifs, pilotes matériels et composants de sécurité (Windows Defender).
+- [x] Énumérer les services Windows tiers créés par les logiciels installés (updaters d'arrière-plan, services de launchers, serveurs locaux).
+- [x] Afficher l'état en temps réel (En cours d'exécution / Arrêté), le type de démarrage (Automatique, Manuel, Désactivé) et le compte d'exécution.
+- [x] Permettre de basculer un service tiers en mode "Manuel" ou "Désactivé" pour libérer des ressources sans désinstaller l'application.
+- [x] Sanctuariser strictement les services Windows natifs, pilotes matériels et composants de sécurité (Windows Defender).
 
 ### Tâches planifiées applicatives
 
-- [ ] Identifier les tâches planifiées créées dans le Planificateur de tâches Windows par des éditeurs tiers (télémétrie périodique, vérificateurs d'actualisations).
-- [ ] Présenter l'action exécutée, la fréquence et le statut actif/inactif.
-- [ ] Permettre la suspension sécurisée d'une tâche avec historique de réactivation.
+- [x] Identifier les tâches planifiées créées dans le Planificateur de tâches Windows par des éditeurs tiers (télémétrie périodique, vérificateurs d'actualisations).
+- [x] Présenter l'action exécutée, la fréquence et le statut actif/inactif.
+- [x] Permettre la suspension sécurisée d'une tâche avec historique de réactivation.
 
 ---
 

@@ -175,6 +175,15 @@
                                 </StackPanel>
                             </RadioButton>
 
+                            <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="StartupAndServices"
+                                         IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=StartupAndServices}"
+                                         Style="{StaticResource NavRadioButtonStyle}">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#38BDF8" />
+                                    <TextBlock Text="Démarrage &amp; Services" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </RadioButton>
+
                             <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="History"
                                          IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=History}"
                                          Style="{StaticResource NavRadioButtonStyle}">
@@ -396,6 +405,9 @@
 
                     <views:DiskOptimizationView DataContext="{Binding DiskOptimizationVm}" 
                                                 Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=DiskOptimization}" />
+
+                    <views:StartupAndServicesView DataContext="{Binding StartupVm}" 
+                                                  Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=StartupAndServices}" />
 
                     <views:HistoryLogsView DataContext="{Binding HistoryVm}" 
                                            Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=History}" />

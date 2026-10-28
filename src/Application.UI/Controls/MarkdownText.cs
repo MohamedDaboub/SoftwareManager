@@ -98,8 +98,10 @@ public static class MarkdownText
             if (Regex.IsMatch(trimmed, @"^#{1,4}\s+"))
             {
                 string title = Regex.Replace(trimmed, @"^#{1,4}\s+", "");
-                p.FontWeight = FontWeights.SemiBold;
-                p.Margin = new Thickness(0, 4, 0, 6);
+                p.FontWeight = FontWeights.Bold;
+                p.FontSize = host.FontSize + 1.5;
+                p.Foreground = Res("AccentTextBrush", Brushes.DeepSkyBlue);
+                p.Margin = new Thickness(0, 6, 0, 4);
                 AddInlines(p.Inlines, title, codeBg, codeFg, mono);
             }
             else if (Regex.IsMatch(trimmed, @"^([-*•])\s+"))
@@ -107,7 +109,7 @@ public static class MarkdownText
                 string item = Regex.Replace(trimmed, @"^([-*•])\s+", "");
                 p.Margin = new Thickness(16, 0, 0, 4);
                 p.TextIndent = -14;
-                p.Inlines.Add(new Run("•  ") { Foreground = Res("PrimaryAccentBrush", Brushes.DodgerBlue) });
+                p.Inlines.Add(new Run("•  ") { Foreground = Res("PrimaryAccentBrush", Brushes.DodgerBlue), FontWeight = FontWeights.Bold });
                 AddInlines(p.Inlines, item, codeBg, codeFg, mono);
             }
             else if (Regex.IsMatch(trimmed, @"^\d+[.)]\s+"))
@@ -115,7 +117,7 @@ public static class MarkdownText
                 var m = Regex.Match(trimmed, @"^(\d+[.)])\s+(.*)$");
                 p.Margin = new Thickness(18, 0, 0, 4);
                 p.TextIndent = -18;
-                p.Inlines.Add(new Run(m.Groups[1].Value + "  ") { Foreground = Res("TextSecondaryBrush", Brushes.Gray), FontWeight = FontWeights.SemiBold });
+                p.Inlines.Add(new Run(m.Groups[1].Value + "  ") { Foreground = Res("AccentTextBrush", Brushes.SkyBlue), FontWeight = FontWeights.SemiBold });
                 AddInlines(p.Inlines, m.Groups[2].Value, codeBg, codeFg, mono);
             }
             else
@@ -152,9 +154,9 @@ public static class MarkdownText
             if (m.Index > pos) target.Add(new Run(text[pos..m.Index]));
 
             if (m.Groups["b"].Success || m.Groups["b2"].Success)
-                target.Add(new Bold(new Run(m.Groups["b"].Success ? m.Groups["b"].Value : m.Groups["b2"].Value)));
+                target.Add(new Bold(new Run(m.Groups["b"].Success ? m.Groups["b"].Value : m.Groups["b2"].Value)) { Foreground = Brushes.White });
             else if (m.Groups["c"].Success)
-                target.Add(new Run(m.Groups["c"].Value) { FontFamily = mono, Background = codeBg, Foreground = codeFg });
+                target.Add(new Run(m.Groups["c"].Value) { FontFamily = mono, Background = codeBg, Foreground = codeFg, FontWeight = FontWeights.Medium });
             else if (m.Groups["i"].Success)
                 target.Add(new Italic(new Run(m.Groups["i"].Value)));
 

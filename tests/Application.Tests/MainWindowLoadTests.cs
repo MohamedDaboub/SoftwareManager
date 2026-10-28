@@ -30,6 +30,7 @@ public class MainWindowLoadTests
     [InlineData("DiskOptimizationView")]
     [InlineData("HistoryLogsView")]
     [InlineData("AiAssistantView")]
+    [InlineData("StartupAndServicesView")]
     [InlineData("SettingsView")]
     public void Test_View_Loads(string viewName)
     {
