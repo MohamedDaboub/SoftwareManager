@@ -274,9 +274,15 @@
                                             <StackPanel VerticalAlignment="Center">
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="280" />
-                                                    <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="999" Background="#064E3B" VerticalAlignment="Center"
+                                                    <Border Margin="8,0,0,0" Padding="6,2" CornerRadius="4" 
+                                                            Background="#102A20" BorderBrush="#059669" BorderThickness="1" 
+                                                            VerticalAlignment="Center"
+                                                            ToolTip="Mise à jour disponible"
                                                             Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="MàJ" FontSize="9.5" FontWeight="Bold" Foreground="#34D399" />
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <materialDesign:PackIcon Kind="ArrowUpBold" Width="10" Height="10" Foreground="#34D399" Margin="0,0,3,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="MÀJ" FontSize="9.5" FontWeight="Bold" Foreground="#34D399" VerticalAlignment="Center" />
+                                                        </StackPanel>
                                                     </Border>
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding Publisher, TargetNullValue='Éditeur inconnu'}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="280" />

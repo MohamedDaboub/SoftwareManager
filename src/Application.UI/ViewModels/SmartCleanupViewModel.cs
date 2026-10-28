@@ -79,7 +79,10 @@ public partial class SmartCleanupViewModel : ObservableObject
     private ObservableCollection<CleanupExclusionItem> _exclusionsList = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
     private CleanupItemViewModel? _selectedItem;
+
+    public bool HasSelection => SelectedItem != null;
 
     [ObservableProperty]
     private bool _isDryRun = false;

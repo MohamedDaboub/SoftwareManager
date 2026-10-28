@@ -32,7 +32,10 @@ public partial class SoftwareListViewModel : ObservableObject
     private ObservableCollection<InstalledSoftware> _filteredSoftware = new();
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelection))]
     private InstalledSoftware? _selectedSoftware;
+
+    public bool HasSelection => SelectedSoftware != null;
 
     [ObservableProperty]
     private Application.Analysis.Security.SoftwareSecurityReport? _selectedSoftwareSecurity;
