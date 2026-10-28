@@ -213,7 +213,7 @@
                                     FontSize="12" Padding="10,5"
                                     Margin="0,0,8,0">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <materialDesign:PackIcon Kind="CalculatorOutline" Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <materialDesign:PackIcon Kind="Calculator" Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Calculer les tailles" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
@@ -585,7 +585,7 @@
                                     Style="{StaticResource SecondaryButton}" 
                                     Margin="0,0,0,6">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <materialDesign:PackIcon Kind="CalculatorOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <materialDesign:PackIcon Kind="Calculator" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Calculer la taille réelle" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
