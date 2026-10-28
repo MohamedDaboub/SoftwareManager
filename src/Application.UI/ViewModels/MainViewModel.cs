@@ -21,6 +21,7 @@ public enum MainNavigationTab
     Residuals,
     Dependencies,
     SecurityAudit,
+    DiskOptimization,
     History,
     AiAssistant,
     Settings
@@ -74,6 +75,7 @@ public partial class MainViewModel : ObservableObject
     public ResidualsViewModel ResidualsVm { get; }
     public DependencyGraphViewModel DependencyGraphVm { get; }
     public SecurityAuditViewModel SecurityAuditVm { get; }
+    public DiskOptimizationViewModel DiskOptimizationVm { get; }
     public HistoryViewModel HistoryVm { get; }
     public AiAssistantViewModel AiAssistantVm { get; }
     public SettingsViewModel SettingsVm { get; }
@@ -91,6 +93,7 @@ public partial class MainViewModel : ObservableObject
         ResidualsViewModel residualsVm,
         DependencyGraphViewModel dependencyGraphVm,
         SecurityAuditViewModel securityAuditVm,
+        DiskOptimizationViewModel diskOptimizationVm,
         HistoryViewModel historyVm,
         AiAssistantViewModel aiAssistantVm,
         SettingsViewModel settingsVm)
@@ -108,6 +111,7 @@ public partial class MainViewModel : ObservableObject
         ResidualsVm = residualsVm;
         DependencyGraphVm = dependencyGraphVm;
         SecurityAuditVm = securityAuditVm;
+        DiskOptimizationVm = diskOptimizationVm;
         HistoryVm = historyVm;
         AiAssistantVm = aiAssistantVm;
         SettingsVm = settingsVm;
@@ -149,6 +153,10 @@ public partial class MainViewModel : ObservableObject
             else if (tab == MainNavigationTab.SecurityAudit)
             {
                 SecurityAuditVm.LoadInitialSoftware(SoftwareListVm.AllSoftware);
+            }
+            else if (tab == MainNavigationTab.DiskOptimization)
+            {
+                DiskOptimizationVm.LoadFromSoftware(SoftwareListVm.AllSoftware);
             }
         }
     }
@@ -195,6 +203,7 @@ public partial class MainViewModel : ObservableObject
             PackageStoreVm.LoadFromSoftware(enriched);
             DependencyGraphVm.LoadFromSoftware(enriched);
             SecurityAuditVm.LoadInitialSoftware(enriched);
+            DiskOptimizationVm.LoadFromSoftware(enriched);
 
             // Calculer les statistiques globales
             UpdateGlobalStats(enriched);

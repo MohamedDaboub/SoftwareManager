@@ -34,6 +34,11 @@ public class DependencyInjectionTests
         Assert.NotNull(mainVm.ResidualsVm);
         Assert.NotNull(mainVm.HistoryVm);
         Assert.NotNull(mainVm.AiAssistantVm);
+        Assert.NotNull(mainVm.DiskOptimizationVm);
         Assert.NotNull(mainVm.SettingsVm);
+
+        // Services d'optimisation disque
+        Assert.NotNull(provider.GetService<Application.Analysis.Duplicates.IDuplicateFinderService>());
+        Assert.NotNull(provider.GetService<Application.Analysis.Compression.IFolderCompressionService>());
     }
 }

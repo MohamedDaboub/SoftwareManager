@@ -1,6 +1,8 @@
 using System.Windows;
 using Application.Analysis.Cleanup;
+using Application.Analysis.Compression;
 using Application.Analysis.Dependencies;
+using Application.Analysis.Duplicates;
 using Application.Analysis.Packages;
 using Application.Analysis.Recovery;
 using Application.Analysis.Residuals;
@@ -109,6 +111,11 @@ public partial class App : System.Windows.Application
         services.AddSingleton<Application.Security.Reputation.IVirusTotalClient, Application.Security.Reputation.VirusTotalClient>();
         services.AddSingleton<Application.Security.Pua.IPuaDetector, Application.Security.Pua.PuaDetector>();
         services.AddSingleton<Application.Analysis.Security.ISoftwareSecurityService, Application.Analysis.Security.SoftwareSecurityService>();
+
+        // Optimisation Disque : Doublons & Compression NTFS / CompactOS (Version 1.9)
+        services.AddSingleton<IDuplicateFinderService, DuplicateFinderService>();
+        services.AddSingleton<IFolderCompressionService, FolderCompressionService>();
+        services.AddSingleton<DiskOptimizationViewModel>();
 
         // ViewModels
         services.AddSingleton<SoftwareListViewModel>(sp => new SoftwareListViewModel(

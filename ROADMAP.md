@@ -313,26 +313,100 @@ _État : Terminée et validée, 139 tests unitaires au vert._
 
 ### Détection de doublons
 
-- [ ] Détecter les fichiers potentiellement identiques par taille puis empreinte SHA-256.
-- [ ] Distinguer les fichiers identiques des fichiers portant seulement le même nom.
-- [ ] Afficher les chemins, tailles, dates et applications susceptibles d’utiliser les fichiers.
-- [ ] Exclure par défaut les emplacements système et les bibliothèques partagées.
-- [ ] Ne jamais supprimer ou remplacer automatiquement des DLL ou exécutables en doublon.
+- [x] **Regroupement 2-phases haute performance** : Détection par taille exacte en octets d'abord, puis empreinte SHA-256 en flux pour les seuls candidats éligibles.
+- [x] **Distinction cryptographique des homonymes** : Distinction formelle entre doublons identiques (même SHA-256) et faux-positifs homonymes (même nom mais contenu distinct).
+- [x] **Traçabilité logicielle & Métadonnées complètes** : Affichage des chemins, tailles, dates de modification et rattachement automatique aux logiciels installés connus.
+- [x] **Protection absolue du système et des DLL** : Exclusion stricte par PathGuard ; bibliothèques partagées (`.dll`, `.sys`, `.drv`, etc.) et exécutables protégés contre toute suppression automatique.
+- [x] **Sélection intelligente & Révélation** : Outils « Garder le plus récent », « Garder le plus ancien », copie 1-clic et ouverture dans l'Explorateur Windows.
 
 ### Compression facultative
 
-- [ ] Étudier la compatibilité des mécanismes de compression Windows avant implémentation.
-- [ ] Mesurer ou estimer le gain sur les fichiers sélectionnés.
-- [ ] Afficher les compromis possibles en performances et compatibilité.
-- [ ] Exclure par défaut les composants système, les fichiers actifs et les emplacements sensibles.
-- [ ] Proposer une action de décompression lorsque le mécanisme la prend en charge.
-- [ ] Valider les résultats sur des environnements de test ; ne pas garantir un pourcentage fixe de gain.
+- [x] **Compatibilité native NTFS & CompactOS (WOF)** : Prise en charge des algorithmes `XPRESS8K`, `XPRESS4K`, `LZX` et `NTFS Standard` (LZNT1).
+- [x] **Mesure physique sur clusters (`GetCompressedFileSizeW`)** : Mesure exacte de l'espace alloué réel sur disque avant et après compression sans estimation opaque.
+- [x] **Transparence des compromis & Charge CPU** : Fiches techniques détaillant la vitesse de décompression, le ratio moyen, l'usage recommandé et l'impact processeur.
+- [x] **Exclusion automatique des dossiers protégés** : Empêche la compression des répertoires Windows vitaux ou des binaires système sensibles.
+- [x] **Décompression intégrale et réversible** : Restauration immédiate de l'état non compressé standard via commande WOF réversible.
+- [x] **Absence de fausses promesses** : Pas de pourcentages fixes garantis ; affichage des résultats réels mesurés sur le disque.
 
 ### Validation
 
-- [ ] Comparer l’occupation avant et après une opération.
-- [ ] Vérifier l’intégrité des fichiers lorsque cela est pertinent.
-- [ ] Permettre l’arrêt des scans sans laisser l’état de l’interface incohérent.
+- [x] **Comparateur physique avant/après** : Mesure et affichage transparent du gain d'octets et du ratio de réduction effectif.
+- [x] **Intégrité et accessibilité totale** : Fichiers compressés demeurant 100% lisibles et exécutables en mémoire sans intervention manuelle.
+- [x] **Interruption fluide des scans** : Bouton d'annulation asynchrone sécurisé (`CancellationToken`) sans laisser l'interface ou le modèle dans un état incohérent.
+
+---
+
+## Version 1.10 — Gestionnaire de démarrage, Services tiers & Tâches planifiées
+
+**Objectif : mesurer et maîtriser l'empreinte des logiciels au démarrage et en arrière-plan sans perturber Windows.**
+
+### Points de démarrage (Auto-Start)
+
+- [ ] Cartographier exhaustivement les entrées de démarrage applicatives : Registre `HKCU\...\Run`, `HKLM\...\Run`, `RunOnce`, dossiers Startup utilisateur et système (`Shell:Startup`, `Shell:Common Startup`).
+- [ ] Associer automatiquement chaque entrée de démarrage au logiciel installé correspondant (`InstalledSoftware.Id`).
+- [ ] Évaluer l'impact estimé sur le temps de démarrage (Faible, Moyen, Élevé) d'après les métriques de lancement Windows.
+- [ ] Proposer l'activation/désactivation réversible d'un élément de démarrage avec sauvegarde dans le registre de SoftwareManager.
+
+### Services Windows applicatifs
+
+- [ ] Énumérer les services Windows tiers créés par les logiciels installés (updaters d'arrière-plan, services de launchers, serveurs locaux).
+- [ ] Afficher l'état en temps réel (En cours d'exécution / Arrêté), le type de démarrage (Automatique, Manuel, Désactivé) et le compte d'exécution.
+- [ ] Permettre de basculer un service tiers en mode "Manuel" ou "Désactivé" pour libérer des ressources sans désinstaller l'application.
+- [ ] Sanctuariser strictement les services Windows natifs, pilotes matériels et composants de sécurité (Windows Defender).
+
+### Tâches planifiées applicatives
+
+- [ ] Identifier les tâches planifiées créées dans le Planificateur de tâches Windows par des éditeurs tiers (télémétrie périodique, vérificateurs d'actualisations).
+- [ ] Présenter l'action exécutée, la fréquence et le statut actif/inactif.
+- [ ] Permettre la suspension sécurisée d'une tâche avec historique de réactivation.
+
+---
+
+## Version 1.11 — Santé des applications, Processus actifs & Diagnostic des verrous
+
+**Objectif : diagnostiquer l'activité en temps réel des applications et prévenir les échecs de désinstallation.**
+
+### Diagnostic des verrous & Restart Manager
+
+- [ ] Intégrer l'API Windows Restart Manager (`rstrtmgr.dll`) pour détecter les processus verrouillant des fichiers ou dossiers applicatifs.
+- [ ] Afficher clairement quel processus ou service empêche la mise à jour ou la désinstallation d'un logiciel.
+- [ ] Proposer une demande d'arrêt propre et gracieuse (signal de fermeture standard) avant tout recours à l'arrêt forcé.
+- [ ] Avertir solennellement des risques de perte de documents non enregistrés avant toute fermeture de processus.
+
+### Empreinte mémoire & Processus actifs
+
+- [ ] Associer en temps réel les processus en cours d'exécution aux logiciels de l'inventaire.
+- [ ] Mesurer et agréger la consommation mémoire vive (Working Set, mémoire privée) et processeur par logiciel.
+- [ ] Détecter les processus d'arrière-plan "fantômes" continuant de s'exécuter après la fermeture de la fenêtre principale (ex: crash handlers orphelins, updaters résiduels).
+
+### Journal de stabilité & Plantages
+
+- [ ] Consulter les événements d'erreur récents (Event ID 1000/1001) du Journal des applications Windows associés aux exécutables du logiciel.
+- [ ] Fournir un indice de stabilité indicatif permettant à l'utilisateur de comprendre pourquoi un logiciel plante fréquemment.
+- [ ] Ne jamais recommander la suppression sur un simple historique d'erreur sans diagnostic complémentaire.
+
+---
+
+## Version 1.12 — Portabilité, Sauvegarde complète & Profils de synchronisation
+
+**Objectif : permettre l'exportation, la sauvegarde et la réplication reproductible de sa logithèque.**
+
+### Manifestes d'installation déclaratifs (WinGet Bundle & Scoopfile)
+
+- [ ] Générer en 1 clic un manifeste d'export standardisé (fichier JSON de bundle WinGet officiel ou script Scoopfile).
+- [ ] Produire un script de déploiement automatisé PowerShell documenté pour réinstaller l'intégralité de sa logithèque après formatage ou sur un nouveau PC.
+- [ ] Permettre la sélection fine des applications à inclure dans le bundle d'export.
+
+### Sauvegarde et restauration des données et configurations
+
+- [ ] Proposer la sauvegarde ciblée des configurations applicatives (`%AppData%\Roaming` et `%LocalAppData%`) sous forme d'archive compressée standard `.zip`.
+- [ ] Permettre la restauration pas-à-pas des paramètres utilisateur après réinstallation d'un logiciel.
+- [ ] Appliquer les garde-fous PathGuard pour interdire toute restauration dans des dossiers système protégés.
+
+### Mode autonome & Comparateur multi-machines
+
+- [ ] Assurer le fonctionnement de SoftwareManager en mode "Portable" sans installation préalable, directement depuis une clé USB ou un disque externe.
+- [ ] Intégrer un comparateur d'inventaires permettant de confronter deux exports JSON (ex: PC Portable vs PC Fixe) et de visualiser les logiciels manquants d'un côté.
 
 ---
 

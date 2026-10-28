@@ -130,6 +130,14 @@
                             <TextBlock Text="Sécurité &amp; Réputation" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
+                    <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="DiskOptimization"
+                                 IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=DiskOptimization}"
+                                 Style="{StaticResource NavRadioButtonStyle}">
+                        <StackPanel Orientation="Horizontal">
+                            <controls:Icon Data="{StaticResource Icon.Drive}" Width="18" Height="18" Margin="0,0,12,0" />
+                            <TextBlock Text="Optimisation disque" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
                     <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="History"
                                  IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=History}"
                                  Style="{StaticResource NavRadioButtonStyle}">
@@ -280,6 +288,9 @@
 
                 <views:SecurityAuditView DataContext="{Binding SecurityAuditVm}" 
                                          Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=SecurityAudit}" />
+
+                <views:DiskOptimizationView DataContext="{Binding DiskOptimizationVm}" 
+                                            Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=DiskOptimization}" />
 
                 <views:HistoryLogsView DataContext="{Binding HistoryVm}" 
                                        Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=History}" />
