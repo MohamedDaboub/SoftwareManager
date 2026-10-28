@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              mc:Ignorable="d" 
@@ -24,22 +26,37 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête principal -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,12">
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Dépendances, Runtimes &amp; Composants Partagés" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
-                    <TextBlock Text="Cartographie des dépendances déclarées et détectées, analyse des versions multiples (Side-by-Side) et sanctuarisation des redistribuables critiques." 
-                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                        <materialDesign:PackIcon Kind="FamilyTree" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Dépendances, Runtimes &amp; Composants Partagés" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                        <TextBlock Text="Cartographie des dépendances déclarées et détectées, analyse des versions multiples (Side-by-Side) et sanctuarisation des redistribuables critiques." 
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                    </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="🛡️ Règle de Préservation" Command="{Binding ShowProtectionAdviceCommand}" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,0" />
-                    <Button Content="🔄 Actualiser le Graphe" Command="{Binding RefreshGraphCommand}" Style="{StaticResource PrimaryButton}" Padding="14,6" />
+                    <Button Command="{Binding ShowProtectionAdviceCommand}" Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Règle de Préservation" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding RefreshGraphCommand}" Style="{StaticResource PrimaryButton}" Height="34" Padding="14,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Actualiser le Graphe" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -48,7 +65,13 @@
         <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
 
             <!-- 1. GRAPHE DE DÉPENDANCES ET RELATIONS -->
-            <TabItem Header="🌐 Graphe de Dépendances" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="FamilyTree" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Graphe de Dépendances" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <!-- Barre de filtre et recherche -->
@@ -58,7 +81,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Barre d'outils et de filtrage -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="280" />
@@ -68,13 +91,13 @@
 
                             <!-- Recherche -->
                             <TextBox Grid.Column="0" Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource ModernTextBox}" Height="32" Margin="0,0,12,0" />
+                                     Style="{StaticResource SearchBoxStyle}" Height="32" Margin="0,0,12,0" Tag="Filtrer les composants..." />
 
                             <!-- Filtre de catégorie -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="Filtrer :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategoryFilter}" 
-                                          Width="210" Height="32" Style="{StaticResource ModernComboBox}" />
+                                          Width="210" Height="32" />
                             </StackPanel>
 
                             <TextBlock Grid.Column="2" Text="{Binding StatusMessage}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -91,7 +114,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Tableau des profils de dépendances -->
-                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="2">
+                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
                             <DataGrid ItemsSource="{Binding FilteredProfiles}"
                                       SelectedItem="{Binding SelectedProfile}"
                                       Style="{StaticResource ModernDataGrid}">
@@ -143,7 +166,7 @@
                                 Background="{StaticResource CardBgBrush}" 
                                 BorderBrush="{StaticResource BorderBrush}" 
                                 BorderThickness="1" 
-                                CornerRadius="5" 
+                                CornerRadius="6" 
                                 Padding="16"
                                 Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
                             <Grid>
@@ -161,12 +184,14 @@
                                                 <TextBlock Text="{Binding SelectedProfile.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="12" Margin="0,2,0,0" />
                                             </StackPanel>
 
-                                            <Button Grid.Column="1" Content="✕" 
+                                            <Button Grid.Column="1"
                                                     Command="{Binding ClearSelectedProfileCommand}"
                                                     Style="{StaticResource SecondaryButton}" 
-                                                    Width="26" Height="26" Padding="0" 
+                                                    Width="28" Height="28" Padding="0" 
                                                     VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                    ToolTip="Fermer les détails" />
+                                                    ToolTip="Fermer les détails">
+                                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                            </Button>
                                         </Grid>
 
                                         <!-- Badges d'état -->
@@ -181,10 +206,13 @@
                                         </WrapPanel>
 
                                         <!-- Alerte si composant critique partagé -->
-                                        <Border Background="#2B1414" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,14"
+                                        <Border Background="#2B1414" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,14"
                                                 Visibility="{Binding SelectedProfile.IsSharedComponent, Converter={StaticResource BoolToVis}}">
                                             <StackPanel>
-                                                <TextBlock Text="🛡️ COMPOSANT PARTAGÉ CRITIQUE" Foreground="#EF4444" FontWeight="Bold" FontSize="12" Margin="0,0,0,4" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                                    <materialDesign:PackIcon Kind="ShieldAlertOutline" Width="16" Height="16" Foreground="#EF4444" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <TextBlock Text="COMPOSANT PARTAGÉ CRITIQUE" Foreground="#EF4444" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                                </StackPanel>
                                                 <TextBlock Text="Ne jamais désinstaller ce composant sur la seule base de son ancienneté. De nombreux jeux, applications et outils portables en dépendent pour fonctionner." 
                                                            Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap" />
                                             </StackPanel>
@@ -195,7 +223,7 @@
                                         <ItemsControl ItemsSource="{Binding SelectedProfile.Dependencies}" Margin="0,0,0,14">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10,8" Margin="0,0,0,6">
+                                                    <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                                                         <StackPanel>
                                                             <Grid>
                                                                 <Grid.ColumnDefinitions>
@@ -217,7 +245,7 @@
 
                                         <!-- 2. Dépendants (Qui utilise ce composant sur votre PC) -->
                                         <TextBlock Text="APPLICATIONS QUI UTILISENT CE COMPOSANT" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
-                                        <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,14">
+                                        <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
                                             <StackPanel>
                                                 <ItemsControl ItemsSource="{Binding SelectedProfile.Dependents}">
                                                     <ItemsControl.ItemTemplate>
@@ -234,7 +262,7 @@
 
                                         <!-- Emplacement sur le disque -->
                                         <TextBlock Text="EMPLACEMENT SUR DISQUE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                                        <Border Background="#0F131C" CornerRadius="5" Padding="8,6" Margin="0,0,0,10">
+                                        <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,0,0,10">
                                             <TextBox Text="{Binding SelectedProfile.Software.InstallLocation, Mode=OneWay, TargetNullValue='Répertoire standard Windows'}" 
                                                      Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
                                         </Border>
@@ -247,7 +275,13 @@
             </TabItem>
 
             <!-- 2. VERSIONS MULTIPLES ET RUNTIMES DE DEV CÔTE À CÔTE -->
-            <TabItem Header="⚙️ SDKs &amp; Runtimes (Side-by-Side)" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="CodeBrackets" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="SDKs &amp; Runtimes (Side-by-Side)" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <!-- Bandeau explicatif -->
@@ -256,7 +290,7 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -267,14 +301,14 @@
                                 <TextBlock Text="Visualisez les SDKs (.NET, Java JDK, Python, Node.js) coexistant sur votre système avec leurs emplacements réels et préconisations de conservation." 
                                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                             </StackPanel>
-                            <Border Grid.Column="1" Background="#141925" CornerRadius="5" Padding="10,6">
+                            <Border Grid.Column="1" Background="#141925" CornerRadius="6" Padding="10,6">
                                 <TextBlock Text="{Binding DevRuntimes.Count, StringFormat='{}📦 {0} environnements répertoriés'}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" />
                             </Border>
                         </Grid>
                     </Border>
 
                     <!-- Table des runtimes côte à côte -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="2">
+                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
                         <DataGrid ItemsSource="{Binding DevRuntimes}" Style="{StaticResource ModernDataGrid}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Environnement / Outil" Binding="{Binding Name}" Width="2*" />
@@ -292,25 +326,31 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <!-- Emplacement -->
-                                <DataGridTemplateColumn Header="Emplacement sur Disque" Width="2.5*">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <TextBox Text="{Binding InstallPath, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" VerticalAlignment="Center" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
+                                    <!-- Emplacement -->
+                                    <DataGridTemplateColumn Header="Emplacement sur Disque" Width="2.5*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBox Text="{Binding InstallPath, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" VerticalAlignment="Center" />
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
 
-                                <!-- Recommandation personnalisée -->
-                                <DataGridTextColumn Header="Recommandation" Binding="{Binding Recommendation}" Width="3*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </Border>
-                </Grid>
-            </TabItem>
+                                    <!-- Recommandation personnalisée -->
+                                    <DataGridTextColumn Header="Recommandation" Binding="{Binding Recommendation}" Width="3*" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </Grid>
+                </TabItem>
 
             <!-- 3. REDISTRIBUABLES VISUAL C++ & COMPOSANTS SYSTÈME CRITIQUES -->
-            <TabItem Header="🛡️ Redistribuables Visual C++ &amp; Partagés" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ShieldCheck" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Redistribuables Visual C++ &amp; Partagés" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <!-- Bannière Sanctuarisation -->
@@ -320,13 +360,15 @@
                     </Grid.RowDefinitions>
 
                     <!-- Bannière d'intégrité absolue -->
-                    <Border Grid.Row="0" Background="#1F1B12" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="#1F1B12" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="🛡️" FontSize="28" Margin="0,0,14,0" VerticalAlignment="Center" />
+                            <Border Grid.Column="0" Background="#3B2610" CornerRadius="8" Width="42" Height="42" Margin="0,0,14,0">
+                                <materialDesign:PackIcon Kind="ShieldLock" Width="24" Height="24" Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="Principe de Précaution : Préservation Intégrale des Runtimes Partagés" Foreground="#F59E0B" FontWeight="Bold" FontSize="13" />
                                 <TextBlock Text="Ces bibliothèques ne doivent JAMAIS être désinstallées sous prétexte qu'elles sont anciennes (ex: Visual C++ 2008 ou 2012). Les applications tierces et jeux compilés avec ces versions ne peuvent pas fonctionner sans elles." 
@@ -336,7 +378,7 @@
                     </Border>
 
                     <!-- Table des composants partagés -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="2">
+                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
                         <DataGrid ItemsSource="{Binding SharedComponents}" Style="{StaticResource ModernDataGrid}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="Redistribuable / Runtime" Binding="{Binding Software.Name}" Width="2.5*" />

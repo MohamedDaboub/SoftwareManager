@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              xmlns:controls="clr-namespace:Application.UI.Controls"
              xmlns:converters="clr-namespace:Application.UI.Converters"
@@ -21,7 +23,7 @@
             <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="Medium" />
-            <Setter Property="Height" Value="32" />
+            <Setter Property="Height" Value="34" />
             <Setter Property="Padding" Value="14,0" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
@@ -31,7 +33,7 @@
                         <Border x:Name="bd" Background="{StaticResource CardBgBrush}"
                                 BorderBrush="{StaticResource BorderBrush}"
                                 BorderThickness="1"
-                                CornerRadius="5"
+                                CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
@@ -62,27 +64,43 @@
         </Grid.RowDefinitions>
 
         <!-- 0. En-tête -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,12">
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Disque &amp; Optimisation Avancée" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
-                    <TextBlock Text="Détection rigoureuse de doublons par empreinte SHA-256 et compression transparente NTFS / CompactOS sans perte."
-                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                        <materialDesign:PackIcon Kind="Harddisk" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Disque &amp; Optimisation Avancée" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                        <TextBlock Text="Détection rigoureuse de doublons par empreinte SHA-256 et compression transparente NTFS / CompactOS sans perte."
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                    </StackPanel>
                 </StackPanel>
 
                 <!-- Sélecteur d'onglets / sections -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <RadioButton Content="🔍 Détection de doublons (SHA-256)" Style="{StaticResource FilterChipRadio}"
+                    <RadioButton Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding ActiveSection, Converter={StaticResource StrEq}, ConverterParameter=duplicates}"
-                                 Command="{Binding SwitchSectionCommand}" CommandParameter="duplicates" Margin="0,0,8,0" />
-                    <RadioButton Content="🗜️ Compression NTFS / CompactOS" Style="{StaticResource FilterChipRadio}"
+                                 Command="{Binding SwitchSectionCommand}" CommandParameter="duplicates" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FileMultipleOutline" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Détection de doublons (SHA-256)" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
+
+                    <RadioButton Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding ActiveSection, Converter={StaticResource StrEq}, ConverterParameter=compression}"
-                                 Command="{Binding SwitchSectionCommand}" CommandParameter="compression" />
+                                 Command="{Binding SwitchSectionCommand}" CommandParameter="compression">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FolderZipOutline" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Compression NTFS / CompactOS" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </RadioButton>
                 </StackPanel>
             </Grid>
         </Border>
@@ -107,40 +125,55 @@
 
                 <!-- KPI Métriques Doublons -->
                 <UniformGrid Grid.Row="0" Columns="5" Margin="0,0,0,10">
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,6,0">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,6,0">
                         <StackPanel>
-                            <TextBlock Text="Fichiers scannés" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <materialDesign:PackIcon Kind="FileSearchOutline" Width="14" Height="14" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Fichiers scannés" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
                             <TextBlock Text="{Binding ScannedFilesCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,6,0">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,6,0">
                         <StackPanel>
-                            <TextBlock Text="Groupes de doublons" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <materialDesign:PackIcon Kind="ContentCopy" Width="14" Height="14" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Groupes de doublons" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
                             <TextBlock Text="{Binding DuplicateGroupsCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentTextBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,6,0">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,6,0">
                         <StackPanel>
-                            <TextBlock Text="Fichiers en double" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <materialDesign:PackIcon Kind="FileMultipleOutline" Width="14" Height="14" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Fichiers en double" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
                             <TextBlock Text="{Binding TotalDuplicateFilesCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,6,0">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,6,0">
                         <StackPanel>
-                            <TextBlock Text="Espace gaspillé" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Foreground="#F59E0B" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Espace gaspillé" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
                             <TextBlock Text="{Binding TotalWastedSpaceFormatted}" FontSize="18" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10">
                         <StackPanel>
-                            <TextBlock Text="Homonymes distincts" FontSize="11" Foreground="{StaticResource TextMutedBrush}" ToolTip="Fichiers portant le même nom mais ayant un contenu SHA-256 différent. Faux-positifs évités avec succès." />
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="14" Height="14" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                <TextBlock Text="Homonymes distincts" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" ToolTip="Fichiers portant le même nom mais ayant un contenu SHA-256 différent. Faux-positifs évités avec succès." />
+                            </StackPanel>
                             <TextBlock Text="{Binding DifferentFilesWithSameNameCount}" FontSize="18" FontWeight="Bold" Foreground="#38BDF8" Margin="0,2,0,0" />
                         </StackPanel>
                     </Border>
                 </UniformGrid>
 
                 <!-- Configuration des dossiers cibles & Scan -->
-                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,10">
+                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -168,13 +201,15 @@
                                     <DataTemplate>
                                         <Border Background="#1E293B" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="8,3" Margin="0,2,6,2">
                                             <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="FolderOutline" Width="13" Height="13" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,4,0" />
                                                 <TextBlock Text="{Binding}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" MaxWidth="220" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding}" />
-                                                <Button Content="✕"
-                                                        Command="{Binding DataContext.RemoveTargetFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                <Button Command="{Binding DataContext.RemoveTargetFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         Style="{StaticResource GhostButton}"
                                                         Width="18" Height="18" Padding="0" Margin="6,0,0,0"
-                                                        FontSize="10" Foreground="{StaticResource TextMutedBrush}" ToolTip="Retirer ce dossier" />
+                                                        ToolTip="Retirer ce dossier">
+                                                    <materialDesign:PackIcon Kind="Close" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
+                                                </Button>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
@@ -185,8 +220,13 @@
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBox Text="{Binding CustomFolderInput, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource SearchBoxStyle}"
-                                         Width="240" Height="28" Tag="Ajouter un dossier (ex: D:\Data)..." Margin="0,0,6,0" />
-                                <Button Content="Ajouter" Command="{Binding AddCustomFolderCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11.5" />
+                                         Width="240" Height="30" Tag="Ajouter un dossier (ex: D:\Data)..." Margin="0,0,6,0" />
+                                <Button Command="{Binding AddCustomFolderCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="12,0" FontSize="11.5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Plus" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Ajouter" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Grid>
 
@@ -198,22 +238,30 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                <Button Content="🔍 Lancer l'analyse des doublons"
-                                        Command="{Binding StartDuplicateScanCommand}"
+                                <Button Command="{Binding StartDuplicateScanCommand}"
                                         Style="{StaticResource PrimaryButton}"
                                         Height="32" Padding="14,0" Margin="0,0,8,0"
-                                        IsEnabled="{Binding IsScanningDuplicates, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                        IsEnabled="{Binding IsScanningDuplicates, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Lancer l'analyse des doublons" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
 
-                                <Button Content="⏹ Interrompre"
-                                        Command="{Binding CancelDuplicateScanCommand}"
+                                <Button Command="{Binding CancelDuplicateScanCommand}"
                                         Style="{StaticResource SecondaryButton}"
                                         Height="32" Padding="12,0"
-                                        Visibility="{Binding IsScanningDuplicates, Converter={StaticResource BoolToVis}}" />
+                                        Visibility="{Binding IsScanningDuplicates, Converter={StaticResource BoolToVis}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="StopCircleOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Interrompre" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0,0,0">
                                 <TextBlock Text="{Binding DuplicateScanStatus}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
-                                <ProgressBar Height="3" IsIndeterminate="True" Margin="0,4,0,0"
+                                <ProgressBar Height="4" IsIndeterminate="True" Margin="0,4,0,0"
                                              Visibility="{Binding IsScanningDuplicates, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
                         </Grid>
@@ -221,7 +269,7 @@
                 </Border>
 
                 <!-- Barre d'outils : Sélection intelligente & Suppression sécurisée -->
-                <Border Grid.Row="2" Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,10">
+                <Border Grid.Row="2" Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -231,18 +279,32 @@
                         <!-- Outils de sélection en masse -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock Text="Sélection automatique :" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <Button Content="Garder le plus récent" Command="{Binding KeepNewestAllCommand}" Style="{StaticResource SecondaryButton}" Height="26" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="Coche tous les doublons antérieurs pour suppression en conservant le plus récent." />
-                            <Button Content="Garder le plus ancien" Command="{Binding KeepOldestAllCommand}" Style="{StaticResource SecondaryButton}" Height="26" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="Coche tous les doublons postérieurs pour suppression en conservant le fichier original historique." />
-                            <Button Content="Tout désélectionner" Command="{Binding ClearSelectionsAllCommand}" Style="{StaticResource GhostButton}" Height="26" Padding="8,0" FontSize="11" />
+                            <Button Command="{Binding KeepNewestAllCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="Coche tous les doublons antérieurs pour suppression en conservant le plus récent.">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="ClockFast" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Garder le plus récent" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding KeepOldestAllCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="Coche tous les doublons postérieurs pour suppression en conservant le fichier original historique.">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="History" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Garder le plus ancien" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Content="Tout désélectionner" Command="{Binding ClearSelectionsAllCommand}" Style="{StaticResource GhostButton}" Height="28" Padding="8,0" FontSize="11" />
                         </StackPanel>
 
                         <!-- Action de destruction avec protection -->
                         <Button Grid.Column="1"
-                                Content="🗑 Supprimer les doublons cochés"
                                 Command="{Binding DeleteSelectedDuplicatesCommand}"
                                 Style="{StaticResource DangerButton}"
                                 Height="30" Padding="14,0" FontSize="12"
-                                ToolTip="Supprime définitivement les fichiers sélectionnés. Aucune DLL, pilote ou exécutable système ne sera touché." />
+                                ToolTip="Supprime définitivement les fichiers sélectionnés. Aucune DLL, pilote ou exécutable système ne sera touché.">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="TrashCanOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Supprimer les doublons cochés" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                     </Grid>
                 </Border>
 
@@ -256,13 +318,13 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Liste scrollable des groupes de doublons -->
-                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="8">
+                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding DuplicateGroups}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <!-- Carte pour chaque groupe de doublons -->
-                                        <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Margin="0,0,0,8" Padding="10">
+                                        <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,8" Padding="10">
                                             <StackPanel>
                                                 <!-- En-tête du groupe -->
                                                 <Grid Margin="0,0,0,6">
@@ -272,7 +334,7 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
 
-                                                    <controls:Icon Grid.Column="0" Data="{StaticResource Icon.Copy}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                                    <materialDesign:PackIcon Grid.Column="0" Kind="ContentCopy" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
 
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding FirstFileName}" FontWeight="Bold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,10,0" />
@@ -287,10 +349,15 @@
                                                         </Border>
                                                     </StackPanel>
 
-                                                    <Button Grid.Column="2" Content="Inspecter le groupe"
+                                                    <Button Grid.Column="2"
                                                             Command="{Binding DataContext.SelectGroupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
-                                                            Style="{StaticResource SecondaryButton}" Height="24" Padding="8,0" FontSize="11" />
+                                                            Style="{StaticResource SecondaryButton}" Height="26" Padding="8,0" FontSize="11">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="EyeOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Inspecter" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
                                                 </Grid>
 
                                                 <Separator Background="#21262D" Margin="0,4,0,6" />
@@ -394,7 +461,7 @@
                             Background="{StaticResource CardBgBrush}"
                             BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="5"
+                            CornerRadius="6"
                             Padding="16"
                             Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
 
@@ -413,16 +480,18 @@
                                                    Foreground="{StaticResource AccentTextBrush}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
 
-                                    <Button Grid.Column="1" Content="✕"
+                                    <Button Grid.Column="1"
                                             Command="{Binding CloseInspectorCommand}"
                                             Style="{StaticResource SecondaryButton}"
-                                            Width="26" Height="26" Padding="0"
+                                            Width="28" Height="28" Padding="0"
                                             VerticalAlignment="Top" HorizontalAlignment="Right"
-                                            ToolTip="Fermer l'inspecteur" />
+                                            ToolTip="Fermer l'inspecteur">
+                                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </Button>
                                 </Grid>
 
                                 <!-- Diagnostic de sécurité du fichier sélectionné -->
-                                <Border Background="#161B22" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,12">
+                                <Border Background="#161B22" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Setter Property="BorderBrush" Value="#10B981" />
@@ -441,7 +510,7 @@
                                 </Border>
 
                                 <!-- Emplacement & Fichier -->
-                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,12">
+                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,4">
                                             <Grid.ColumnDefinitions>
@@ -449,10 +518,15 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Chemin complet" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-                                            <Button Grid.Column="1" Content="Copier"
+                                            <Button Grid.Column="1"
                                                     Command="{Binding CopyToClipboardCommand}"
                                                     CommandParameter="{Binding SelectedFile.FilePath}"
-                                                    Style="{StaticResource SecondaryButton}" Height="20" Padding="6,0" FontSize="10" />
+                                                    Style="{StaticResource SecondaryButton}" Height="22" Padding="6,0" FontSize="10">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="ContentCopy" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Copier" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
                                         </Grid>
                                         <TextBox Text="{Binding SelectedFile.FilePath, Mode=OneWay, FallbackValue=''}"
                                                  Style="{StaticResource SelectableTextBox}"
@@ -462,7 +536,7 @@
                                 </Border>
 
                                 <!-- Empreinte SHA-256 -->
-                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,12">
+                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,4">
                                             <Grid.ColumnDefinitions>
@@ -470,10 +544,15 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Empreinte cryptographique SHA-256" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
-                                            <Button Grid.Column="1" Content="Copier"
+                                            <Button Grid.Column="1"
                                                     Command="{Binding CopyToClipboardCommand}"
                                                     CommandParameter="{Binding SelectedFile.Sha256}"
-                                                    Style="{StaticResource SecondaryButton}" Height="20" Padding="6,0" FontSize="10" />
+                                                    Style="{StaticResource SecondaryButton}" Height="22" Padding="6,0" FontSize="10">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <materialDesign:PackIcon Kind="ContentCopy" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="Copier" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
                                         </Grid>
                                         <TextBox Text="{Binding SelectedFile.Sha256, Mode=OneWay, FallbackValue=''}"
                                                  Style="{StaticResource SelectableTextBox}"
@@ -483,7 +562,7 @@
                                 </Border>
 
                                 <!-- Propriétés du fichier -->
-                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,14">
+                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                                     <StackPanel>
                                         <TextBlock Text="Propriétés physiques" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
 
@@ -517,11 +596,15 @@
                                 </Border>
 
                                 <!-- Bouton Ouvrir dans l'Explorateur -->
-                                <Button Content="📁 Révéler dans l'Explorateur Windows"
-                                        Command="{Binding OpenInExplorerCommand}"
+                                <Button Command="{Binding OpenInExplorerCommand}"
                                         CommandParameter="{Binding SelectedFile.FilePath}"
                                         Style="{StaticResource SecondaryButton}"
-                                        Height="32" Padding="12,0" FontSize="12" HorizontalAlignment="Stretch" />
+                                        Height="34" Padding="12,0" FontSize="12" HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Révéler dans l'Explorateur Windows" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </ScrollViewer>
                     </Border>
@@ -542,16 +625,18 @@
                 </Grid.RowDefinitions>
 
                 <!-- Bannière pédagogique CompactOS & NTFS -->
-                <Border Grid.Row="0" Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,10">
+                <Border Grid.Row="0" Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <controls:Icon Grid.Column="0" Data="{StaticResource Icon.Drive}" Width="22" Height="22" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <Border Grid.Column="0" Background="#1A2333" CornerRadius="8" Width="36" Height="36" Margin="0,0,12,0">
+                            <materialDesign:PackIcon Kind="FolderZipOutline" Width="20" Height="20" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
 
-                        <StackPanel Grid.Column="1">
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="Compression transparente NTFS &amp; CompactOS (Windows Overlay Filter - WOF)" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" />
                             <TextBlock Text="Garantie de compatibilité : Les fichiers compressés restent 100% exécutables et immédiatement lisibles par Windows sans décompression manuelle préalable. L'opération est totalement réversible à tout moment."
                                        Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,2,0,0" TextWrapping="Wrap" />
@@ -560,7 +645,7 @@
                 </Border>
 
                 <!-- Sélecteur d'algorithme et carte de compromis -->
-                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,12" Margin="0,0,0,10">
+                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,12" Margin="0,0,0,10">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -584,7 +669,7 @@
                         </Grid>
 
                         <!-- Fiche technique & Compromis honnêtes de l'algorithme sélectionné -->
-                        <Border Grid.Row="1" Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10">
+                        <Border Grid.Row="1" Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="180" />
@@ -626,7 +711,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="8">
+                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -688,26 +773,35 @@
                                     </DataGridTemplateColumn>
 
                                     <!-- Actions par ligne -->
-                                    <DataGridTemplateColumn Header="Actions" Width="200">
+                                    <DataGridTemplateColumn Header="Actions" Width="220">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <Button Content="Mesurer"
-                                                            Command="{Binding DataContext.AnalyzeSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    <Button Command="{Binding DataContext.AnalyzeSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
-                                                            Style="{StaticResource SecondaryButton}" Height="24" Padding="8,0" FontSize="11" Margin="0,0,4,0" ToolTip="Mesure la taille physique réelle sur clusters NTFS." />
+                                                            Style="{StaticResource SecondaryButton}" Height="26" Padding="8,0" FontSize="11" Margin="0,0,4,0" ToolTip="Mesure la taille physique réelle sur clusters NTFS.">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="Ruler" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Mesurer" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
 
-                                                    <Button Content="Compresser"
-                                                            Command="{Binding DataContext.CompressSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    <Button Command="{Binding DataContext.CompressSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
-                                                            Style="{StaticResource PrimaryButton}" Height="24" Padding="8,0" FontSize="11" Margin="0,0,4,0"
-                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                                            Style="{StaticResource PrimaryButton}" Height="26" Padding="8,0" FontSize="11" Margin="0,0,4,0"
+                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="FolderZipOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="Compresser" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
 
-                                                    <Button Content="Décompresser"
-                                                            Command="{Binding DataContext.DecompressSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    <Button Command="{Binding DataContext.DecompressSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
-                                                            Style="{StaticResource GhostButton}" Height="24" Padding="6,0" FontSize="10.5" ToolTip="Restaure l'état non compressé standard."
-                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                                            Style="{StaticResource GhostButton}" Height="26" Padding="6,0" FontSize="10.5" ToolTip="Restaure l'état non compressé standard."
+                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                                        <materialDesign:PackIcon Kind="FolderSyncOutline" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                    </Button>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -724,7 +818,7 @@
                             Background="{StaticResource CardBgBrush}"
                             BorderBrush="{StaticResource BorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="5"
+                            CornerRadius="6"
                             Padding="16"
                             Visibility="{Binding HasCompressibleSelection, Converter={StaticResource BoolToVis}}">
 
@@ -743,16 +837,18 @@
                                                    Foreground="{StaticResource AccentTextBrush}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
 
-                                    <Button Grid.Column="1" Content="✕"
+                                    <Button Grid.Column="1"
                                             Command="{Binding CloseInspectorCommand}"
                                             Style="{StaticResource SecondaryButton}"
-                                            Width="26" Height="26" Padding="0"
+                                            Width="28" Height="28" Padding="0"
                                             VerticalAlignment="Top" HorizontalAlignment="Right"
-                                            ToolTip="Fermer l'inspecteur" />
+                                            ToolTip="Fermer l'inspecteur">
+                                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </Button>
                                 </Grid>
 
                                 <!-- Comparaison avant / après -->
-                                <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,12">
+                                <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
                                     <StackPanel>
                                         <TextBlock Text="Mesure physique de l'espace disque" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
 
@@ -786,7 +882,7 @@
                                 </Border>
 
                                 <!-- Emplacement -->
-                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,14">
+                                <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                                     <StackPanel>
                                         <TextBlock Text="Chemin du dossier" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
                                         <TextBox Text="{Binding SelectedCompressibleFolder.FolderPath, Mode=OneWay, FallbackValue=''}"
@@ -797,25 +893,37 @@
                                 </Border>
 
                                 <!-- Boutons d'action -->
-                                <Button Content="🗜️ Lancer la compression"
-                                        Command="{Binding CompressSelectedFolderCommand}"
+                                <Button Command="{Binding CompressSelectedFolderCommand}"
                                         CommandParameter="{Binding SelectedCompressibleFolder}"
                                         Style="{StaticResource PrimaryButton}"
-                                        Height="32" Padding="12,0" FontSize="12" HorizontalAlignment="Stretch" Margin="0,0,0,8"
-                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                        Height="34" Padding="12,0" FontSize="12" HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="FolderZipOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Lancer la compression" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
 
-                                <Button Content="↩️ Restaurer l'état non compressé"
-                                        Command="{Binding DecompressSelectedFolderCommand}"
+                                <Button Command="{Binding DecompressSelectedFolderCommand}"
                                         CommandParameter="{Binding SelectedCompressibleFolder}"
                                         Style="{StaticResource SecondaryButton}"
-                                        Height="30" Padding="12,0" FontSize="11.5" HorizontalAlignment="Stretch" Margin="0,0,0,8"
-                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
+                                        Height="32" Padding="12,0" FontSize="11.5" HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="FolderSyncOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Restaurer l'état non compressé" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
 
-                                <Button Content="📁 Révéler dans l'Explorateur Windows"
-                                        Command="{Binding OpenInExplorerCommand}"
+                                <Button Command="{Binding OpenInExplorerCommand}"
                                         CommandParameter="{Binding SelectedCompressibleFolder.FolderPath}"
                                         Style="{StaticResource GhostButton}"
-                                        Height="30" Padding="10,0" FontSize="11.5" HorizontalAlignment="Stretch" />
+                                        Height="32" Padding="10,0" FontSize="11.5" HorizontalAlignment="Stretch">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Révéler dans l'Explorateur Windows" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </ScrollViewer>
                     </Border>

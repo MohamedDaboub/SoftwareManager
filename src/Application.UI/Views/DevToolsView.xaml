@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              mc:Ignorable="d" 
@@ -24,11 +26,16 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
-            <StackPanel>
-                <TextBlock Text="Environnements et outils de développement" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
-                <TextBlock Text="Détection approfondie des SDKs, compilateurs, runtimes, caches volumineux et applications configurées au démarrage." 
-                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                    <materialDesign:PackIcon Kind="CodeBraces" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Environnements et outils de développement" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="Détection approfondie des SDKs, compilateurs, runtimes, caches volumineux et applications configurées au démarrage." 
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -44,8 +51,14 @@
             <!-- Volet gauche : Onglets d'outils -->
             <TabControl Grid.Column="0" Background="Transparent" BorderThickness="0" Margin="0,0,0,0">
                 <!-- 1. SDKs .NET -->
-                <TabItem Header=".NET SDKs" FontSize="13">
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
+                <TabItem FontSize="13">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="PackageVariantClosed" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text=".NET SDKs" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding DotNetSdks}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -59,8 +72,14 @@
                 </TabItem>
 
                 <!-- 2. Runtimes .NET -->
-                <TabItem Header=".NET Runtimes" FontSize="13">
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
+                <TabItem FontSize="13">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Memory" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text=".NET Runtimes" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding DotNetRuntimes}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -75,8 +94,14 @@
                 </TabItem>
 
                 <!-- 3. Visual Studio -->
-                <TabItem Header="Visual Studio" FontSize="13">
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
+                <TabItem FontSize="13">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="MicrosoftVisualStudio" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Visual Studio" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding VisualStudioInstances}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -90,8 +115,14 @@
                 </TabItem>
 
                 <!-- 4. Compilateurs & CLI -->
-                <TabItem Header="Compilateurs &amp; CLI" FontSize="13">
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
+                <TabItem FontSize="13">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="ConsoleLine" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Compilateurs &amp; CLI" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding CompilersAndCli}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -106,28 +137,50 @@
                 </TabItem>
 
                 <!-- 5. Caches volumineux (Développement, Jeux & Shaders) -->
-                <TabItem Header="Caches (Dev &amp; Jeux / Shaders)" FontSize="13">
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14">
+                <TabItem FontSize="13">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FolderClockOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Caches (Dev &amp; Jeux)" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Row="0" Background="#141925" CornerRadius="5" Padding="12,8" Margin="0,0,0,10">
+                            <Border Grid.Row="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="Espace total des caches récupérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                                        <TextBlock Text="{Binding TotalCacheSizeFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
+                                        <materialDesign:PackIcon Kind="DatabaseOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="Espace total des caches récupérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding TotalCacheSizeFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                                        <Button Content="🤖 Que se passe-t-il si je vide tout ?" Command="{Binding ExplainAllCachesCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
-                                        <Button Content="🔄 Actualiser" Command="{Binding ScanDevCachesCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
-                                        <Button Content="🧹 Vider tous les caches" Command="{Binding CleanAllCachesCommand}" Style="{StaticResource DangerButton}" />
+                                        <Button Command="{Binding ExplainAllCachesCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" Margin="0,0,6,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="RobotOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Impact du nettoyage" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding ScanDevCachesCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" Margin="0,0,6,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Command="{Binding CleanAllCachesCommand}" Style="{StaticResource DangerButton}" Height="30" Padding="12,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Vider tous les caches" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -165,22 +218,36 @@
                 </TabItem>
 
                 <!-- 6. Programmes au Démarrage Windows -->
-                <TabItem Header="Démarrage Windows" FontSize="13">
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14">
+                <TabItem FontSize="13">
+                    <TabItem.Header>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="PowerSettings" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Démarrage Windows" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </TabItem.Header>
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Row="0" Background="#141925" CornerRadius="5" Padding="12,8" Margin="0,0,0,10">
+                            <Border Grid.Row="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Applications configurées dans le registre Windows Run (Démarrage automatique) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                                    <Button Grid.Column="1" Content="🔄 Actualiser" Command="{Binding ScanStartupProgramsCommand}" Style="{StaticResource SecondaryButton}" />
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="Applications configurées dans le registre Windows Run (Démarrage automatique) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Command="{Binding ScanStartupProgramsCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </Grid>
                             </Border>
 
@@ -204,7 +271,7 @@
                     Background="{StaticResource CardBgBrush}" 
                     BorderBrush="{StaticResource BorderBrush}" 
                     BorderThickness="1" 
-                    CornerRadius="5" 
+                    CornerRadius="6" 
                     Padding="16"
                     Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
                 <Grid>
@@ -222,12 +289,14 @@
                                     <TextBox Text="{Binding SelectedDevTool.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
                                     <TextBlock Text="{Binding SelectedDevTool.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="✕" 
+                                <Button Grid.Column="1"
                                         Command="{Binding CloseDetailsCommand}"
                                         Style="{StaticResource SecondaryButton}" 
-                                        Width="26" Height="26" Padding="0" 
+                                        Width="28" Height="28" Padding="0" 
                                         VerticalAlignment="Top" HorizontalAlignment="Right"
-                                        ToolTip="Fermer les détails" />
+                                        ToolTip="Fermer les détails">
+                                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Button>
                             </Grid>
 
                             <TextBlock Text="DÉPENDANCES ET USAGE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
@@ -241,15 +310,20 @@
                             <!-- Vérification en direct par CLI -->
                             <TextBlock Text="VÉRIFICATION EN DIRECT" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
                             <TextBlock Text="Commande de test :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <Border Background="#0F131C" CornerRadius="5" Padding="8,6" Margin="0,4,0,8">
+                            <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,4,0,8">
                                 <TextBox Text="{Binding SelectedDevTool.VerificationCommand, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="#38BDF8" FontFamily="Consolas" FontSize="12" />
                             </Border>
 
-                            <Button Content="▶️ Tester la commande" Command="{Binding TestCliCommandCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,0,12" />
+                            <Button Command="{Binding TestCliCommandCommand}" Style="{StaticResource PrimaryButton}" Height="34" Margin="0,0,0,12">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="Play" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Tester la commande" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
                             <!-- Sortie console -->
                             <TextBlock Text="Sortie console retournée :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4" />
-                            <Border Background="#0B0E14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10" MinHeight="100">
+                            <Border Background="#0B0E14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" MinHeight="100">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <TextBox Text="{Binding CliTestOutput, Mode=OneWay, TargetNullValue='Cliquez sur Tester pour exécuter la commande.'}" 
                                              Style="{StaticResource SelectableTextBox}"
@@ -273,17 +347,20 @@
                                     <TextBox Text="{Binding SelectedCache.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
                                     <TextBlock Text="{Binding SelectedCache.ToolName, StringFormat='Environnement : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="✕" 
+                                <Button Grid.Column="1"
                                         Command="{Binding CloseDetailsCommand}"
                                         Style="{StaticResource SecondaryButton}" 
-                                        Width="26" Height="26" Padding="0" 
+                                        Width="28" Height="28" Padding="0" 
                                         VerticalAlignment="Top" HorizontalAlignment="Right"
-                                        ToolTip="Fermer les détails" />
+                                        ToolTip="Fermer les détails">
+                                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Button>
                             </Grid>
 
                             <!-- Espace récupérable -->
-                            <Border Background="#1F1B12" BorderBrush="#854D0E" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,12">
+                            <Border Background="#1F1B12" BorderBrush="#854D0E" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
                                 <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="TrashCanOutline" Width="16" Height="16" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
                                     <TextBlock Text="Espace récupérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding SelectedCache.SizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource WarningBrush}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
                                 </StackPanel>
@@ -291,17 +368,17 @@
 
                             <!-- Emplacement avec sélection du texte -->
                             <TextBlock Text="EMPLACEMENT DU DOSSIER" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                            <Border Background="#0F131C" CornerRadius="5" Padding="8,6" Margin="0,0,0,12">
+                            <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,0,0,12">
                                 <TextBox Text="{Binding SelectedCache.Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
                             </Border>
 
                             <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,12" />
 
                             <!-- Carte Conseiller IA : Que se passe-t-il si je vide ce cache ? -->
-                            <Border Background="#141925" BorderBrush="#1B2A55" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,14">
+                            <Border Background="#141925" BorderBrush="#1B2A55" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <TextBlock Text="🤖" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <materialDesign:PackIcon Kind="RobotOutline" Width="16" Height="16" Foreground="#A5BEFF" VerticalAlignment="Center" Margin="0,0,6,0" />
                                         <TextBlock Text="CONSEILLER IA — RISQUES &amp; IMPACT" Foreground="#A5BEFF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
                                     </StackPanel>
 
@@ -313,22 +390,35 @@
                                              Margin="0,0,0,10" />
 
                                     <!-- Bouton pour réanalyser avec l'IA -->
-                                    <Button Content="🔄 Actualiser l'analyse IA" 
-                                            Command="{Binding LoadCacheAdviceCommand}" 
+                                    <Button Command="{Binding LoadCacheAdviceCommand}" 
                                             Style="{StaticResource SecondaryButton}" 
-                                            FontSize="11" Padding="8,4" HorizontalAlignment="Left" />
+                                            Height="28" Padding="10,0" FontSize="11" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Refresh" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Actualiser l'analyse IA" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Border>
 
                             <!-- Boutons d'action -->
-                            <Button Content="📂 Ouvrir le dossier du cache" 
-                                    Command="{Binding OpenSelectedCacheFolderCommand}" 
+                            <Button Command="{Binding OpenSelectedCacheFolderCommand}" 
                                     Style="{StaticResource SecondaryButton}" 
-                                    Margin="0,0,0,8" />
+                                    Height="32" Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="FolderOpenOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Ouvrir le dossier du cache" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
-                            <Button Content="🧹 Vider ce cache maintenant" 
-                                    Command="{Binding CleanSelectedCacheCommand}" 
-                                    Style="{StaticResource DangerButton}" />
+                            <Button Command="{Binding CleanSelectedCacheCommand}" 
+                                    Style="{StaticResource DangerButton}"
+                                    Height="32">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Vider ce cache maintenant" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>

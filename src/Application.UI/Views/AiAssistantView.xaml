@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:controls="clr-namespace:Application.UI.Controls"
@@ -58,7 +60,7 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="28,22,28,18">
+    <Grid Margin="24,18,24,18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -73,20 +75,25 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel>
-                <TextBlock Text="Assistant IA" Style="{StaticResource PageTitle}" />
-                <TextBlock Text="Comprenez ce que fait chaque logiciel avant de le désinstaller." Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                    <materialDesign:PackIcon Kind="RobotOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Assistant IA &amp; Conseiller Déontologique" Style="{StaticResource PageTitle}" FontSize="18" />
+                    <TextBlock Text="Comprenez ce que fait chaque logiciel avant de le désinstaller sans risque." Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                </StackPanel>
             </StackPanel>
 
             <!-- Voyant : qui répond (Ollama, Claude… ou le moteur hors-ligne) -->
             <Button Grid.Column="1" Command="{Binding OpenSettingsCommand}" Style="{StaticResource SecondaryButton}"
-                    VerticalAlignment="Top" Padding="12,7" ToolTip="Configurer l'IA dans les paramètres">
-                <StackPanel Orientation="Horizontal">
+                    Height="34" VerticalAlignment="Top" Padding="12,0" ToolTip="Configurer l'IA dans les paramètres">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="8" Height="8" Margin="0,0,9,0" VerticalAlignment="Center"
                              Fill="{Binding ProviderState, Converter={StaticResource AiStateBrush}}" />
                     <TextBlock Text="{Binding ProviderLabel}" FontSize="12.5" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
-                    <controls:Icon Data="{StaticResource Icon.Sliders}" Width="15" Height="15" Margin="10,0,0,0"
-                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                    <materialDesign:PackIcon Kind="Tune" Width="15" Height="15" Margin="10,0,0,0"
+                                            Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </Grid>
@@ -118,7 +125,7 @@
                     </Border>
                     <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource InputBgBrush}" Margin="0,0,12,0"
                             Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
-                        <controls:Icon Data="{StaticResource Icon.Search}" Width="16" Height="16" Foreground="{StaticResource TextSecondaryBrush}" />
+                        <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
@@ -132,8 +139,8 @@
                         </TextBlock>
                     </StackPanel>
 
-                    <controls:Icon Grid.Column="2" Data="{StaticResource Icon.ChevronDown}" Width="16" Height="16"
-                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                    <materialDesign:PackIcon Grid.Column="2" Kind="ChevronDown" Width="16" Height="16"
+                                            Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
                 </Grid>
             </Button>
 
@@ -187,7 +194,7 @@
             </Popup>
         </Grid>
 
-        <!-- ═════════ Bandeau d'avertissement (l'IA configurée n'a pas répondu) ═════════ -->
+        <!-- ═════════ Bandeau d'avertissement ═════════ -->
         <Border Grid.Row="2" Margin="0,0,0,14" Padding="14,10" CornerRadius="10" Background="{StaticResource WarningSoftBrush}"
                 BorderBrush="{StaticResource WarningBrush}" BorderThickness="1"
                 Visibility="{Binding HasWarning, Converter={StaticResource CustomBoolToVis}}">
@@ -197,7 +204,7 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <controls:Icon Data="{StaticResource Icon.Warning}" Foreground="{StaticResource WarningBrush}" Margin="0,1,12,0" VerticalAlignment="Top" />
+                <materialDesign:PackIcon Grid.Column="0" Kind="AlertCircleOutline" Foreground="{StaticResource WarningBrush}" Margin="0,1,12,0" VerticalAlignment="Top" Width="18" Height="18" />
                 <TextBlock Grid.Column="1" Text="{Binding WarningText}" Style="{StaticResource BodyText}" FontSize="12.5" LineHeight="18"
                            VerticalAlignment="Center" />
                 <Button Grid.Column="2" Content="Ouvrir les paramètres" Command="{Binding OpenSettingsCommand}"
@@ -209,12 +216,12 @@
         <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" Margin="0,0,0,40"
                     Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
             <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource AiGradientBrush}" HorizontalAlignment="Center" Margin="0,0,0,20">
-                <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="32" Height="32" Foreground="White" StrokeThickness="1.6" />
+                <materialDesign:PackIcon Kind="Sparkles" Width="32" Height="32" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <TextBlock Text="Choisissez un logiciel" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
             <TextBlock Text="L'assistant explique son rôle, dit s'il peut être désinstallé sans risque et répond à vos questions."
                        Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,8,0,18" />
-            <Button Content="Parcourir mes logiciels" Command="{Binding TogglePickerCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" />
+            <Button Content="Parcourir mes logiciels" Command="{Binding TogglePickerCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Height="36" Padding="16,0" />
         </StackPanel>
 
         <!-- ═════════ Contenu : fiche + discussion ═════════ -->
@@ -226,7 +233,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- ───── Fiche d'analyse ───── -->
-            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="0">
+            <Border Grid.Column="0" Style="{StaticResource Card}" CornerRadius="8" Padding="0">
                 <Grid>
                     <!-- Chargement -->
                     <StackPanel VerticalAlignment="Center" Margin="28,0" Visibility="{Binding IsAnalyzing, Converter={StaticResource CustomBoolToVis}}">
@@ -266,7 +273,7 @@
 
                             <!-- Rôle -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <controls:Icon Data="{StaticResource Icon.Lightbulb}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                <materialDesign:PackIcon Kind="LightbulbOutline" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock Text="À quoi ça sert" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.Summary}" Style="{StaticResource BodyText}" />
@@ -278,8 +285,8 @@
 
                             <!-- Désinstallation -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <controls:Icon Data="{StaticResource Icon.ShieldCheck}" Width="16" Height="16"
-                                               Foreground="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" Margin="0,0,9,0" />
+                                <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="16" Height="16"
+                                                       Foreground="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Peut-on le désinstaller ?" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.UninstallAdvice}" Style="{StaticResource BodyText}" />
@@ -288,7 +295,7 @@
 
                             <!-- Impact -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <controls:Icon Data="{StaticResource Icon.Zap}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                <materialDesign:PackIcon Kind="LightningBoltOutline" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Impact sur le système" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.SystemImpact}" Style="{StaticResource BodyText}" />
@@ -297,7 +304,7 @@
 
                             <!-- Disque -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <controls:Icon Data="{StaticResource Icon.Drive}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                <materialDesign:PackIcon Kind="Harddisk" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Espace disque" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.DiskOptimizationTips}" Style="{StaticResource BodyText}" />
@@ -306,7 +313,7 @@
                             <StackPanel Visibility="{Binding CurrentAnalysis.Alternatives, Converter={StaticResource NullToVis}}">
                                 <Separator Margin="0,16,0,16" />
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <controls:Icon Data="{StaticResource Icon.Refresh}" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" />
+                                    <materialDesign:PackIcon Kind="SwapHorizontal" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Alternatives" Style="{StaticResource DossierTitle}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding CurrentAnalysis.Alternatives}" Style="{StaticResource BodyText}" />
@@ -320,16 +327,16 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="14" Height="14" Margin="0,0,8,0"
-                                                       Foreground="{StaticResource TextMutedBrush}" />
+                                        <materialDesign:PackIcon Kind="Sparkles" Width="14" Height="14" Margin="0,0,8,0"
+                                                                Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                                         <TextBlock FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center">
                                             <Run Text="Analyse : " /><Run Text="{Binding CurrentAnalysis.Source, Mode=OneWay}" />
                                         </TextBlock>
                                     </StackPanel>
                                     <Button Grid.Column="1" Command="{Binding ReanalyzeCommand}" Style="{StaticResource GhostButton}" Padding="8,4" ToolTip="Relancer l'analyse">
                                         <StackPanel Orientation="Horizontal">
-                                            <controls:Icon Data="{StaticResource Icon.Refresh}" Width="13" Height="13" Margin="0,0,6,0" />
-                                            <TextBlock Text="Relancer" FontSize="11.5" />
+                                            <materialDesign:PackIcon Kind="Refresh" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Relancer" FontSize="11.5" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -340,7 +347,7 @@
             </Border>
 
             <!-- ───── Discussion ───── -->
-            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+            <Border Grid.Column="2" Style="{StaticResource Card}" CornerRadius="8" Padding="0">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -356,13 +363,13 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <controls:Icon Data="{StaticResource Icon.Chat}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,10,0" />
-                            <TextBlock Text="Discussion" Style="{StaticResource SectionTitle}" FontSize="14" />
+                            <materialDesign:PackIcon Kind="ChatOutline" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Discussion avec l'Assistant" Style="{StaticResource SectionTitle}" FontSize="14" />
                         </StackPanel>
                         <Button Grid.Column="1" Command="{Binding ClearChatCommand}" Style="{StaticResource GhostButton}" ToolTip="Recommencer la conversation">
                             <StackPanel Orientation="Horizontal">
-                                <controls:Icon Data="{StaticResource Icon.Refresh}" Width="14" Height="14" Margin="0,0,7,0" />
-                                <TextBlock Text="Réinitialiser" />
+                                <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Réinitialiser" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -391,7 +398,7 @@
 
                                             <Border Width="30" Height="30" CornerRadius="15" Background="{StaticResource AiGradientBrush}"
                                                     VerticalAlignment="Top" Margin="0,2,12,0">
-                                                <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="16" Height="16" Foreground="White" StrokeThickness="1.8" />
+                                                <materialDesign:PackIcon Kind="Sparkles" Width="16" Height="16" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
 
                                             <StackPanel Grid.Column="1" HorizontalAlignment="Left" MaxWidth="640">
@@ -462,7 +469,7 @@
                                                     <Button Style="{StaticResource GhostButton}" Padding="6,3" Margin="6,0,0,0" ToolTip="Copier la réponse"
                                                             Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}">
-                                                        <controls:Icon Data="{StaticResource Icon.Copy}" Width="13" Height="13" />
+                                                        <materialDesign:PackIcon Kind="ContentCopy" Width="13" Height="13" />
                                                     </Button>
                                                 </StackPanel>
                                             </StackPanel>
@@ -492,7 +499,7 @@
 
                     <!-- Saisie -->
                     <StackPanel Grid.Row="3" Margin="16,4,16,14">
-                        <Border Background="{StaticResource InputBgBrush}" CornerRadius="14" Padding="14,6,6,6">
+                        <Border Background="{StaticResource InputBgBrush}" CornerRadius="12" Padding="14,6,6,6">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Setter Property="BorderThickness" Value="1" />
@@ -522,11 +529,11 @@
                                 <Grid Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Bottom">
                                     <Button Style="{StaticResource AiSendButton}" Command="{Binding SendQuestionCommand}" ToolTip="Envoyer (Entrée)"
                                             Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
-                                        <controls:Icon Data="{StaticResource Icon.ArrowUp}" Width="18" Height="18" Foreground="White" StrokeThickness="2.2" />
+                                        <materialDesign:PackIcon Kind="ArrowUp" Width="18" Height="18" Foreground="White" />
                                     </Button>
                                     <Button Style="{StaticResource AiSendButton}" Command="{Binding StopResponseCommand}" ToolTip="Arrêter la réponse"
                                             Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}}">
-                                        <controls:Icon Data="{StaticResource Icon.Stop}" Width="16" Height="16" Foreground="White" StrokeThickness="2.2" />
+                                        <materialDesign:PackIcon Kind="Stop" Width="16" Height="16" Foreground="White" />
                                     </Button>
                                 </Grid>
                             </Grid>

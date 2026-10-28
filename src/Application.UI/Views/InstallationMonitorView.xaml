@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              mc:Ignorable="d" 
@@ -26,30 +28,40 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête principal -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,12">
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0">
-                    <TextBlock Text="Moniteur d'installation et nettoyage guidé" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
-                    <TextBlock Text="Surveillez l'installation des logiciels en direct, exécutez le désinstalleur officiel en priorité, puis nettoyez les éléments restants selon leur niveau de confiance." 
-                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                        <materialDesign:PackIcon Kind="CameraOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Moniteur d'installation et nettoyage guidé" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                        <TextBlock Text="Surveillez l'installation des logiciels en direct, exécutez le désinstalleur officiel en priorité, puis nettoyez les éléments restants selon leur niveau de confiance." 
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                    </StackPanel>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="🔄 Actualiser" Command="{Binding LoadDataCommand}" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,0" />
+                    <Button Command="{Binding LoadDataCommand}" Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Barre de statut / progression -->
-        <Border Grid.Row="1" Background="{StaticResource CardHoverBrush}" BorderBrush="{StaticResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,12"
+        <Border Grid.Row="1" Background="{StaticResource CardHoverBrush}" BorderBrush="{StaticResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12"
                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <ProgressBar IsIndeterminate="True" Width="120" Height="8" Margin="0,0,12,0" Background="#1A2030" Foreground="{StaticResource PrimaryAccentBrush}" />
+                <ProgressBar IsIndeterminate="True" Width="120" Height="4" Margin="0,0,12,0" />
                 <TextBlock Text="{Binding StatusMessage, FallbackValue='Opération en cours...'}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
             </StackPanel>
         </Border>
@@ -58,7 +70,13 @@
         <TabControl Grid.Row="2" Background="Transparent" BorderThickness="0">
 
             <!-- 1. SURVEILLANCE EN DIRECT -->
-            <TabItem Header="⚡ Surveillance d'Installation" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="CameraPlusOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Surveillance d'Installation" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.2*" />
@@ -66,7 +84,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Formulaire de lancement de surveillance -->
-                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18" Margin="0,0,12,0">
+                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18" Margin="0,0,12,0">
                         <StackPanel>
                             <TextBlock Text="Lancer et Surveiller un Installeur" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,0,0,6" />
                             <TextBlock Text="Choisissez le fichier d'installation (.exe ou .msi). L'application prendra un instantané avant, attendra la fin de l'installation, puis enregistrera l'empreinte exacte." 
@@ -79,33 +97,42 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBox Grid.Column="0" Text="{Binding InstallerPath, UpdateSourceTrigger=PropertyChanged}" 
-                                         Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,8,0" />
-                                <Button Grid.Column="1" Content="📁 Parcourir..." Command="{Binding BrowseInstallerCommand}" 
-                                        Style="{StaticResource SecondaryButton}" Padding="14,6" Height="34" />
+                                         Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,8,0" Tag="Chemin du programme d'installation..." />
+                                <Button Grid.Column="1" Command="{Binding BrowseInstallerCommand}" 
+                                        Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="FolderOpenOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Parcourir..." VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
 
                             <TextBlock Text="Nom du logiciel :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                             <TextBox Text="{Binding InstallerAppName, UpdateSourceTrigger=PropertyChanged}" 
-                                     Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,0,14" />
+                                     Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,0,14" Tag="Ex: Node.js, 7-Zip, Visual Studio Code..." />
 
                             <TextBlock Text="Arguments de ligne de commande (optionnel, ex: /S ou /qn) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                             <TextBox Text="{Binding InstallerArgs, UpdateSourceTrigger=PropertyChanged}" 
-                                     Style="{StaticResource ModernTextBox}" Height="34" Margin="0,0,0,20" />
+                                     Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,0,20" Tag="Arguments silencieux..." />
 
-                            <Button Content="🚀 Démarrer la Surveillance &amp; Installer" 
-                                    Command="{Binding StartMonitoringCommand}" 
+                            <Button Command="{Binding StartMonitoringCommand}" 
                                     Style="{StaticResource PrimaryButton}" 
-                                    Padding="16,10" FontSize="13" FontWeight="Bold"
-                                    HorizontalAlignment="Left" />
+                                    Height="36" Padding="16,0" FontSize="13" FontWeight="Bold"
+                                    HorizontalAlignment="Left">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Play" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Démarrer la Surveillance &amp; Installer" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </Border>
 
                     <!-- Guide & Détails du fonctionnement -->
-                    <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="18">
+                    <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
                         <StackPanel>
                             <TextBlock Text="Sécurité &amp; Nettoyage Guidé" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,12" />
 
-                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock Text="1️⃣ Capture de l'Empreinte Initiale" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Capture des répertoires applicatifs et du registre de désinstallation avant que l'installeur ne démarre." 
@@ -113,7 +140,7 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock Text="2️⃣ Différentiel Post-Installation" Foreground="#34D399" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Enregistrement de tous les fichiers créés et des clés enregistrées par l'application." 
@@ -121,7 +148,7 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
                                 <StackPanel>
                                     <TextBlock Text="3️⃣ Désinstalleur Officiel en Priorité" Foreground="#FBBF24" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Lors de la suppression, le désinstalleur d'origine est sollicité en premier pour arrêter proprement les services et processus." 
@@ -129,7 +156,7 @@
                                 </StackPanel>
                             </Border>
 
-                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12">
+                            <Border Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="6" Padding="12">
                                 <StackPanel>
                                     <TextBlock Text="4️⃣ Nettoyage Guidé par Confiance" Foreground="#EC4899" FontWeight="Bold" FontSize="12" />
                                     <TextBlock Text="Les résidus sont classés par niveau de confiance (Sûr, À vérifier, Partagé). Les composants partagés sont protégés contre la suppression accidentelle." 
@@ -142,7 +169,13 @@
             </TabItem>
 
             <!-- 2. TRACES D'INSTALLATION & NETTOYAGE GUIDÉ -->
-            <TabItem Header="🔍 Traces &amp; Désinstallation Guidée" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ShieldSearch" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Traces &amp; Désinstallation Guidée" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
                         <!-- Volet gauche : Liste des traces -->
@@ -152,7 +185,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Liste des traces -->
-                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12">
+                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -182,7 +215,7 @@
                     <Grid Grid.Column="1" Width="520" Margin="12,0,0,0"
                           Visibility="{Binding HasTraceSelection, Converter={StaticResource BoolToVis}}">
                         <!-- VUE A : INSPECTEUR DE TRACE NORMALE (Quand IsInGuidedCleanupMode == false) -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14"
+                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14"
                                 Visibility="{Binding IsInGuidedCleanupMode, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -215,196 +248,233 @@
                                             </Border>
                                         </WrapPanel>
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="✕" 
+                                    <Button Grid.Column="1"
                                             Command="{Binding ClearSelectedTraceCommand}"
                                             Style="{StaticResource SecondaryButton}" 
-                                            Width="26" Height="26" Padding="0" 
+                                            Width="28" Height="28" Padding="0" 
                                             VerticalAlignment="Top" HorizontalAlignment="Right"
-                                            ToolTip="Fermer les détails" />
+                                            ToolTip="Fermer les détails">
+                                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </Button>
                                 </Grid>
 
-                            <!-- Onglets Fichiers et Registres -->
-                            <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0,4,0,10">
-                                <TabItem Header="Fichiers Installés" FontSize="12">
-                                    <DataGrid ItemsSource="{Binding SelectedTrace.AddedFiles}"
-                                              Style="{StaticResource ModernDataGrid}">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Fichier / Chemin" Binding="{Binding FullPath}" Width="3*" />
-                                            <DataGridTextColumn Header="Taille" Binding="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </TabItem>
+                                <!-- Onglets Fichiers et Registres -->
+                                <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0" Margin="0,4,0,10">
+                                    <TabItem Header="Fichiers Installés" FontSize="12">
+                                        <DataGrid ItemsSource="{Binding SelectedTrace.AddedFiles}"
+                                                  Style="{StaticResource ModernDataGrid}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Fichier / Chemin" Binding="{Binding FullPath}" Width="3*" />
+                                                <DataGridTextColumn Header="Taille" Binding="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </TabItem>
 
-                                <TabItem Header="Clés de Registre" FontSize="12">
-                                    <DataGrid ItemsSource="{Binding SelectedTrace.AddedRegistryKeys}"
-                                              Style="{StaticResource ModernDataGrid}">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Emplacement de la clé" Binding="{Binding KeyPath}" Width="2.5*" />
-                                            <DataGridTextColumn Header="Nom / Éditeur" Binding="{Binding DisplayName}" Width="1.5*" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </TabItem>
-                            </TabControl>
+                                    <TabItem Header="Clés de Registre" FontSize="12">
+                                        <DataGrid ItemsSource="{Binding SelectedTrace.AddedRegistryKeys}"
+                                                  Style="{StaticResource ModernDataGrid}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Emplacement de la clé" Binding="{Binding KeyPath}" Width="2.5*" />
+                                                <DataGridTextColumn Header="Nom / Éditeur" Binding="{Binding DisplayName}" Width="1.5*" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </TabItem>
+                                </TabControl>
 
-                            <!-- Bouton principal : Lancer le nettoyage guidé -->
-                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                                <Button Content="🗑️ Supprimer cette trace" Command="{Binding DeleteTraceCommand}" 
-                                        Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,8,0" />
-                                <Button Content="🛡️ Démarrer la Désinstallation Guidée" 
-                                        Command="{Binding PrepareGuidedCleanupCommand}" 
-                                        Style="{StaticResource PrimaryButton}" 
-                                        Padding="16,8" FontWeight="Bold" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-
-                    <!-- VUE B : CENTRE DE DÉSINSTALLATION & NETTOYAGE GUIDÉ (Quand IsInGuidedCleanupMode == true) -->
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource PrimaryAccentBrush}" BorderThickness="1.5" CornerRadius="5" Padding="14"
-                            Visibility="{Binding IsInGuidedCleanupMode, Converter={StaticResource BoolToVis}}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <!-- En-tête avec bouton retour -->
-                                <RowDefinition Height="Auto" />
-                                <!-- Étape 1 : Désinstalleur officiel -->
-                                <RowDefinition Height="Auto" />
-                                <!-- Étape 2 : Indicateurs de confiance des résidus -->
-                                <RowDefinition Height="Auto" />
-                                <!-- Étape 3 : Grilles des éléments restants avec sélecteurs -->
-                                <RowDefinition Height="*" />
-                                <!-- Actions finales -->
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-
-                            <!-- En-tête du mode guidé -->
-                            <Grid Grid.Row="0" Margin="0,0,0,10">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="{Binding CurrentCleanupPlan.AppName, StringFormat='{}🛡️ Désinstallation &amp; Nettoyage Guidé : {0}'}" 
-                                               Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
-                                    <TextBlock Text="Système de comparaison sécurisé s'appuyant d'abord sur le désinstalleur officiel puis sur l'évaluation de confiance des résidus." 
-                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
+                                <!-- Bouton principal : Lancer le nettoyage guidé -->
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Command="{Binding DeleteTraceCommand}" 
+                                            Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0" Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Supprimer cette trace" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Command="{Binding PrepareGuidedCleanupCommand}" 
+                                            Style="{StaticResource PrimaryButton}" 
+                                            Height="34" Padding="16,0" FontWeight="Bold">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Démarrer la Désinstallation Guidée" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="✕ Quitter le mode guidé" Command="{Binding ExitGuidedCleanupCommand}" 
-                                        Style="{StaticResource SecondaryButton}" Padding="10,5" FontSize="11" />
                             </Grid>
+                        </Border>
 
-                            <!-- Étape 1 : Désinstalleur officiel -->
-                            <Border Grid.Row="1" Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,10">
-                                <Grid>
+                        <!-- VUE B : CENTRE DE DÉSINSTALLATION & NETTOYAGE GUIDÉ (Quand IsInGuidedCleanupMode == true) -->
+                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource PrimaryAccentBrush}" BorderThickness="1.5" CornerRadius="6" Padding="14"
+                                Visibility="{Binding IsInGuidedCleanupMode, Converter={StaticResource BoolToVis}}">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <!-- En-tête avec bouton retour -->
+                                    <RowDefinition Height="Auto" />
+                                    <!-- Étape 1 : Désinstalleur officiel -->
+                                    <RowDefinition Height="Auto" />
+                                    <!-- Étape 2 : Indicateurs de confiance des résidus -->
+                                    <RowDefinition Height="Auto" />
+                                    <!-- Étape 3 : Grilles des éléments restants avec sélecteurs -->
+                                    <RowDefinition Height="*" />
+                                    <!-- Actions finales -->
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <!-- En-tête du mode guidé -->
+                                <Grid Grid.Row="0" Margin="0,0,0,10">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="1️⃣ Désinstalleur Officiel de l'Éditeur" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{Binding CurrentCleanupPlan.OfficialUninstallString, FallbackValue='Aucun désinstalleur officiel répertorié. L\'analyse différentielle examinera directement les résidus.'}" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding CurrentCleanupPlan.AppName, StringFormat='{}Désinstallation &amp; Nettoyage Guidé : {0}'}" 
+                                                   Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
+                                        <TextBlock Text="Système de comparaison sécurisé s'appuyant d'abord sur le désinstalleur officiel puis sur l'évaluation de confiance des résidus." 
+                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                                     </StackPanel>
-                                    <Button Grid.Column="1" Content="▶ Lancer l'officiel" 
-                                            Command="{Binding LaunchOfficialUninstallerCommand}" 
-                                            IsEnabled="{Binding CurrentCleanupPlan.HasOfficialUninstaller}"
-                                            Style="{StaticResource PrimaryButton}" Padding="12,6" FontSize="11" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Command="{Binding ExitGuidedCleanupCommand}" 
+                                            Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" FontSize="11">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Close" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Quitter le mode guidé" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </Grid>
-                            </Border>
 
-                            <!-- Étape 2 : Badges et indicateurs de confiance -->
-                            <Grid Grid.Row="2" Margin="0,0,0,8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
+                                <!-- Étape 1 : Désinstalleur officiel -->
+                                <Border Grid.Row="1" Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="1️⃣ Désinstalleur Officiel de l'Éditeur" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="12" />
+                                            <TextBlock Text="{Binding CurrentCleanupPlan.OfficialUninstallString, FallbackValue='Aucun désinstalleur officiel répertorié. L\'analyse différentielle examinera directement les résidus.'}" 
+                                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" 
+                                                Command="{Binding LaunchOfficialUninstallerCommand}" 
+                                                IsEnabled="{Binding CurrentCleanupPlan.HasOfficialUninstaller}"
+                                                Style="{StaticResource PrimaryButton}" Height="30" Padding="12,0" FontSize="11" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Play" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Lancer l'officiel" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </Border>
 
-                                <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <!-- Sûr -->
-                                    <Border Background="#102A20" BorderBrush="#34D399" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
-                                        <TextBlock Text="{Binding CurrentCleanupPlan.SafeItemsCount, StringFormat='{}🟢 Sûr (Dédié) : {0}'}" Foreground="#34D399" FontWeight="SemiBold" FontSize="11" />
-                                    </Border>
-                                    <!-- À vérifier -->
-                                    <Border Background="#2B2414" BorderBrush="#FBBF24" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
-                                        <TextBlock Text="{Binding CurrentCleanupPlan.ReviewItemsCount, StringFormat='{}🟡 À vérifier : {0}'}" Foreground="#FBBF24" FontWeight="SemiBold" FontSize="11" />
-                                    </Border>
-                                    <!-- Risque élevé -->
-                                    <Border Background="#2E1619" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
-                                        <TextBlock Text="{Binding CurrentCleanupPlan.RiskyItemsCount, StringFormat='{}🔴 Risque partagé : {0}'}" Foreground="#EF4444" FontWeight="SemiBold" FontSize="11" />
-                                    </Border>
-                                </WrapPanel>
+                                <!-- Étape 2 : Badges et indicateurs de confiance -->
+                                <Grid Grid.Row="2" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Button Content="🟢 Éléments sûrs" Command="{Binding SelectResidualsCommand}" CommandParameter="safe" Style="{StaticResource SecondaryButton}" Padding="8,4" FontSize="11" Margin="0,0,4,0" />
-                                    <Button Content="☑️ Tout" Command="{Binding SelectResidualsCommand}" CommandParameter="all" Style="{StaticResource SecondaryButton}" Padding="8,4" FontSize="11" Margin="0,0,4,0" />
-                                    <Button Content="⬜ Aucun" Command="{Binding SelectResidualsCommand}" CommandParameter="none" Style="{StaticResource SecondaryButton}" Padding="8,4" FontSize="11" Margin="0,0,6,0" />
-                                    <Button Content="🔄 Ré-analyser" Command="{Binding RefreshGuidedAnalysisCommand}" Style="{StaticResource SecondaryButton}" Padding="8,4" FontSize="11" />
-                                </StackPanel>
+                                    <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <!-- Sûr -->
+                                        <Border Background="#102A20" BorderBrush="#34D399" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                            <TextBlock Text="{Binding CurrentCleanupPlan.SafeItemsCount, StringFormat='{}🟢 Sûr (Dédié) : {0}'}" Foreground="#34D399" FontWeight="SemiBold" FontSize="11" />
+                                        </Border>
+                                        <!-- À vérifier -->
+                                        <Border Background="#2B2414" BorderBrush="#FBBF24" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                            <TextBlock Text="{Binding CurrentCleanupPlan.ReviewItemsCount, StringFormat='{}🟡 À vérifier : {0}'}" Foreground="#FBBF24" FontWeight="SemiBold" FontSize="11" />
+                                        </Border>
+                                        <!-- Risque élevé -->
+                                        <Border Background="#2E1619" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="5" Padding="8,4" Margin="0,0,8,4">
+                                            <TextBlock Text="{Binding CurrentCleanupPlan.RiskyItemsCount, StringFormat='{}🔴 Risque partagé : {0}'}" Foreground="#EF4444" FontWeight="SemiBold" FontSize="11" />
+                                        </Border>
+                                    </WrapPanel>
+
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Sûrs" Command="{Binding SelectResidualsCommand}" CommandParameter="safe" Style="{StaticResource SecondaryButton}" Height="28" Padding="8,0" FontSize="11" Margin="0,0,4,0" />
+                                        <Button Content="Tout" Command="{Binding SelectResidualsCommand}" CommandParameter="all" Style="{StaticResource SecondaryButton}" Height="28" Padding="8,0" FontSize="11" Margin="0,0,4,0" />
+                                        <Button Content="Aucun" Command="{Binding SelectResidualsCommand}" CommandParameter="none" Style="{StaticResource SecondaryButton}" Height="28" Padding="8,0" FontSize="11" Margin="0,0,6,0" />
+                                        <Button Command="{Binding RefreshGuidedAnalysisCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="8,0" FontSize="11">
+                                            <StackPanel Orientation="Horizontal">
+                                                <materialDesign:PackIcon Kind="Refresh" Width="12" Height="12" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="Ré-analyser" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Étape 3 : Arborescence des éléments restants avec sélecteurs -->
+                                <TabControl Grid.Row="3" Background="Transparent" BorderThickness="0" Margin="0,0,0,10">
+                                    <!-- Onglet Fichiers restants -->
+                                    <TabItem Header="Fichiers Restants" FontSize="12">
+                                        <DataGrid ItemsSource="{Binding GuidedRemainingFiles}"
+                                                  Style="{StaticResource ModernDataGrid}">
+                                            <DataGrid.Columns>
+                                                <DataGridCheckBoxColumn Header="Sélection" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                                                <DataGridTemplateColumn Header="Confiance" Width="140">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding ConfidenceLabel}" FontWeight="SemiBold" FontSize="11" Margin="4,2" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTextColumn Header="Fichier / Emplacement" Binding="{Binding File.FullPath}" Width="3*" />
+                                                <DataGridTextColumn Header="Justification" Binding="{Binding Reason}" Width="2*" />
+                                                <DataGridTextColumn Header="Taille" Binding="{Binding File.SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </TabItem>
+
+                                    <!-- Onglet Clés de registre restantes -->
+                                    <TabItem Header="Clés de Registre Restantes" FontSize="12">
+                                        <DataGrid ItemsSource="{Binding GuidedRemainingRegistryKeys}"
+                                                  Style="{StaticResource ModernDataGrid}">
+                                            <DataGrid.Columns>
+                                                <DataGridCheckBoxColumn Header="Sélection" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                                                <DataGridTemplateColumn Header="Confiance" Width="140">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding ConfidenceLabel}" FontWeight="SemiBold" FontSize="11" Margin="4,2" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTextColumn Header="Emplacement Clé" Binding="{Binding Entry.KeyPath}" Width="3*" />
+                                                <DataGridTextColumn Header="Justification" Binding="{Binding Reason}" Width="2*" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </TabItem>
+                                </TabControl>
+
+                                <!-- Boutons d'action finale -->
+                                <Grid Grid.Row="4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" Text="Les composants à risque élevé (système et partagés) sont décochés par défaut pour protéger l'intégrité de votre PC." 
+                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
+
+                                    <Button Grid.Column="1" 
+                                            Command="{Binding ExecuteGuidedCleanupCommand}" 
+                                            Style="{StaticResource DangerButton}" 
+                                            Height="34" Padding="16,0" FontWeight="Bold" FontSize="12">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Broom" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Nettoyer les éléments sélectionnés" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
                             </Grid>
-
-                            <!-- Étape 3 : Arborescence des éléments restants avec sélecteurs -->
-                            <TabControl Grid.Row="3" Background="Transparent" BorderThickness="0" Margin="0,0,0,10">
-                                <!-- Onglet Fichiers restants -->
-                                <TabItem Header="Fichiers Restants" FontSize="12">
-                                    <DataGrid ItemsSource="{Binding GuidedRemainingFiles}"
-                                              Style="{StaticResource ModernDataGrid}">
-                                        <DataGrid.Columns>
-                                            <DataGridCheckBoxColumn Header="Sélection" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="70" />
-                                            <DataGridTemplateColumn Header="Confiance" Width="140">
-                                                <DataGridTemplateColumn.CellTemplate>
-                                                    <DataTemplate>
-                                                        <TextBlock Text="{Binding ConfidenceLabel}" FontWeight="SemiBold" FontSize="11" Margin="4,2" />
-                                                    </DataTemplate>
-                                                </DataGridTemplateColumn.CellTemplate>
-                                            </DataGridTemplateColumn>
-                                            <DataGridTextColumn Header="Fichier / Emplacement" Binding="{Binding File.FullPath}" Width="3*" />
-                                            <DataGridTextColumn Header="Justification" Binding="{Binding Reason}" Width="2*" />
-                                            <DataGridTextColumn Header="Taille" Binding="{Binding File.SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </TabItem>
-
-                                <!-- Onglet Clés de registre restantes -->
-                                <TabItem Header="Clés de Registre Restantes" FontSize="12">
-                                    <DataGrid ItemsSource="{Binding GuidedRemainingRegistryKeys}"
-                                              Style="{StaticResource ModernDataGrid}">
-                                        <DataGrid.Columns>
-                                            <DataGridCheckBoxColumn Header="Sélection" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="70" />
-                                            <DataGridTemplateColumn Header="Confiance" Width="140">
-                                                <DataGridTemplateColumn.CellTemplate>
-                                                    <DataTemplate>
-                                                        <TextBlock Text="{Binding ConfidenceLabel}" FontWeight="SemiBold" FontSize="11" Margin="4,2" />
-                                                    </DataTemplate>
-                                                </DataGridTemplateColumn.CellTemplate>
-                                            </DataGridTemplateColumn>
-                                            <DataGridTextColumn Header="Emplacement Clé" Binding="{Binding Entry.KeyPath}" Width="3*" />
-                                            <DataGridTextColumn Header="Justification" Binding="{Binding Reason}" Width="2*" />
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                </TabItem>
-                            </TabControl>
-
-                            <!-- Boutons d'action finale -->
-                            <Grid Grid.Row="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <TextBlock Grid.Column="0" Text="Les composants à risque élevé (système et partagés) sont décochés par défaut pour protéger l'intégrité de votre PC." 
-                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
-
-                                <Button Grid.Column="1" Content="🧹 Nettoyer les éléments sélectionnés" 
-                                        Command="{Binding ExecuteGuidedCleanupCommand}" 
-                                        Style="{StaticResource DangerButton}" 
-                                        Padding="16,8" FontWeight="Bold" FontSize="12" />
-                            </Grid>
-                        </Grid>
-                    </Border>
+                        </Border>
                     </Grid>
                 </Grid>
             </TabItem>
 
             <!-- 3. INSTANTANÉS SYSTÈME & COMPARATEUR -->
-            <TabItem Header="📸 Instantanés &amp; Comparateur" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal">
+                        <materialDesign:PackIcon Kind="ScaleBalance" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Instantanés &amp; Comparateur" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <!-- Création rapide d'un instantané -->
@@ -414,7 +484,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Barre de création instantané -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,12">
+                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -424,9 +494,14 @@
 
                             <TextBlock Grid.Column="0" Text="Nouvel instantané système :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
                             <TextBox Grid.Column="1" Text="{Binding NewSnapshotName, UpdateSourceTrigger=PropertyChanged}" 
-                                     Style="{StaticResource ModernTextBox}" Height="32" Margin="0,0,12,0" />
-                            <Button Grid.Column="2" Content="📸 Capturer l'état actuel" Command="{Binding CreateSnapshotCommand}" 
-                                    Style="{StaticResource PrimaryButton}" Padding="14,6" Height="32" />
+                                     Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,12,0" Tag="Nom de l'instantané (ex: Avant installation Docker)..." />
+                            <Button Grid.Column="2" Command="{Binding CreateSnapshotCommand}" 
+                                    Style="{StaticResource PrimaryButton}" Height="34" Padding="14,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="CameraPlusOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Capturer l'état actuel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </Grid>
                     </Border>
 
@@ -438,7 +513,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Liste des instantanés -->
-                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,12,0">
+                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,12,0">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -461,14 +536,19 @@
                                 </DataGrid>
 
                                 <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,8,0,0">
-                                    <Button Content="🗑️ Supprimer l'instantané sélectionné" Command="{Binding DeleteSnapshotCommand}" 
-                                            Style="{StaticResource SecondaryButton}" Padding="12,6" />
+                                    <Button Command="{Binding DeleteSnapshotCommand}" 
+                                            Style="{StaticResource SecondaryButton}" Height="30" Padding="12,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Supprimer l'instantané sélectionné" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Grid>
                         </Border>
 
                         <!-- Comparateur d'instantanés -->
-                        <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16">
+                        <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
                             <StackPanel>
                                 <TextBlock Text="Comparateur d'Instantanés" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,6" />
                                 <TextBlock Text="Sélectionnez deux instantanés de dates différentes pour générer une comparaison différentielle exacte (fichiers apparus, modifiés ou effacés, clés registre ajoutées)." 
@@ -478,18 +558,22 @@
                                 <ComboBox ItemsSource="{Binding Snapshots}" 
                                           SelectedItem="{Binding CompareSnapshot1}" 
                                           DisplayMemberPath="Name"
-                                          Height="32" Margin="0,0,0,14" Background="#141925" Foreground="{StaticResource TextPrimaryBrush}" />
+                                          Height="34" Margin="0,0,0,14" />
 
                                 <TextBlock Text="Instantané 2 (État Après) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <ComboBox ItemsSource="{Binding Snapshots}" 
                                           SelectedItem="{Binding CompareSnapshot2}" 
                                           DisplayMemberPath="Name"
-                                          Height="32" Margin="0,0,0,20" Background="#141925" Foreground="{StaticResource TextPrimaryBrush}" />
+                                          Height="34" Margin="0,0,0,20" />
 
-                                <Button Content="⚖️ Calculer les Différences" 
-                                        Command="{Binding CompareSnapshotsCommand}" 
+                                <Button Command="{Binding CompareSnapshotsCommand}" 
                                         Style="{StaticResource PrimaryButton}" 
-                                        Padding="16,9" FontWeight="Bold" HorizontalAlignment="Left" />
+                                        Height="36" Padding="16,0" FontWeight="Bold" HorizontalAlignment="Left">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="ScaleBalance" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Calculer les Différences" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Border>
                     </Grid>

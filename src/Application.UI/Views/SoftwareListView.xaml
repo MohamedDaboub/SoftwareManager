@@ -3,11 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=viewmodels:SoftwareListViewModel}"
-             d:DesignHeight="700" d:DesignWidth="1100">
+             d:DesignHeight="780" d:DesignWidth="1180">
 
     <UserControl.Resources>
         <converters:FileSizeConverter x:Key="FileSizeConverter" />
@@ -28,12 +30,12 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Barre d'outils et filtres -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,14">
+        <!-- Barre d'outils et filtres moderne -->
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <!-- Barre de recherche -->
-                    <ColumnDefinition Width="290" />
+                    <ColumnDefinition Width="310" />
                     <!-- Filtres -->
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
@@ -43,8 +45,8 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Barre de recherche moderne avec icône, filigrane et bouton d'effacement -->
-                <Border Grid.Column="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Height="34">
+                <!-- Barre de recherche avec PackIcon et bouton d'effacement -->
+                <Border Grid.Column="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="34">
                     <Grid VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32" />
@@ -52,9 +54,9 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Icône loupe -->
-                        <TextBlock Grid.Column="0" Text="🔍" FontSize="11" Foreground="{StaticResource TextMutedBrush}" 
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <!-- Icône loupe MaterialDesign -->
+                        <materialDesign:PackIcon Grid.Column="0" Kind="Magnify" Width="16" Height="16" Foreground="{StaticResource TextMutedBrush}" 
+                                                HorizontalAlignment="Center" VerticalAlignment="Center" />
 
                         <!-- Filigrane (Placeholder) -->
                         <TextBlock Grid.Column="1" Text="Rechercher un logiciel, éditeur…" 
@@ -87,12 +89,13 @@
                                  Padding="2,0,4,0" />
 
                         <!-- Bouton d'effacement rapide ✕ -->
-                        <Button Grid.Column="2" Content="✕" 
+                        <Button Grid.Column="2" 
                                 Command="{Binding ClearSearchCommand}" 
-                                Width="22" Height="22" Margin="0,0,4,0"
+                                Width="24" Height="24" Margin="0,0,4,0"
                                 Cursor="Hand" Background="Transparent" BorderThickness="0" 
-                                Foreground="{StaticResource TextMutedBrush}" FontSize="10"
+                                Foreground="{StaticResource TextMutedBrush}"
                                 ToolTip="Effacer la recherche">
+                            <materialDesign:PackIcon Kind="Close" Width="12" Height="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             <Button.Style>
                                 <Style TargetType="Button">
                                     <Setter Property="Visibility" Value="Visible" />
@@ -125,7 +128,7 @@
 
                 <!-- Filtre Catégorie -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
-                    <TextBlock Text="Filtre :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="13" />
+                    <TextBlock Text="Filtre :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12.5" />
                     <ComboBox ItemsSource="{Binding FilterOptions}" 
                               SelectedItem="{Binding SelectedFilter}" 
                               Width="210" Height="32" VerticalContentAlignment="Center" />
@@ -133,7 +136,7 @@
 
                 <!-- Tri -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
-                    <TextBlock Text="Tri :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="13" />
+                    <TextBlock Text="Tri :" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" FontSize="12.5" />
                     <ComboBox ItemsSource="{Binding SortOptions}" 
                               SelectedItem="{Binding SelectedSort}" 
                               Width="180" Height="32" VerticalContentAlignment="Center" />
@@ -141,9 +144,24 @@
 
                 <!-- Actions globales (Exportation & Rapport) -->
                 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="📑 Rapport d'Audit (HTML/PDF)" Command="{Binding GenerateAuditReportCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0" ToolTip="Générer un rapport d'audit exécutif complet imprimable en PDF" />
-                    <Button Content="📊 CSV" Command="{Binding ExportCsvCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" />
-                    <Button Content="📄 JSON" Command="{Binding ExportJsonCommand}" Style="{StaticResource SecondaryButton}" />
+                    <Button Command="{Binding GenerateAuditReportCommand}" Style="{StaticResource PrimaryButton}" Height="32" Padding="12,0" Margin="0,0,8,0" ToolTip="Générer un rapport d'audit exécutif complet imprimable en PDF">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="FileDocumentOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Rapport d'Audit" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ExportCsvCommand}" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,0" Margin="0,0,6,0" ToolTip="Exporter au format CSV">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="FileDelimitedOutline" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center" />
+                            <TextBlock Text="CSV" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding ExportJsonCommand}" Style="{StaticResource SecondaryButton}" Height="32" Padding="10,0" ToolTip="Exporter au format JSON">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="CodeJson" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center" />
+                            <TextBlock Text="JSON" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -177,7 +195,10 @@
                         <!-- Indicateur et Compteur -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                             <Border Background="#1B2A55" CornerRadius="4" Padding="6,2" Margin="0,0,10,0">
-                                <TextBlock Text="🎯 SÉLECTION PAR LOT" FontSize="11" FontWeight="Bold" Foreground="#A5BEFF" />
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="CheckboxMultipleMarkedOutline" Width="14" Height="14" Foreground="#A5BEFF" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="SÉLECTION PAR LOT" FontSize="11" FontWeight="Bold" Foreground="#A5BEFF" VerticalAlignment="Center" />
+                                </StackPanel>
                             </Border>
                             <TextBlock Text="{Binding SelectedBatchCount, StringFormat='{}{0} logiciel(s) sélectionné(s)'}" 
                                        Foreground="White" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -187,19 +208,27 @@
 
                         <!-- Actions par lot -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="🔍 Calculer les tailles" 
-                                    Command="{Binding CalculateBatchSizesCommand}" 
+                            <Button Command="{Binding CalculateBatchSizesCommand}" 
                                     Style="{StaticResource SecondaryButton}" 
                                     FontSize="12" Padding="10,5"
-                                    Margin="0,0,8,0" />
+                                    Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="CalculatorOutline" Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Calculer les tailles" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
-                            <Button Content="🗑️ Désinstaller la sélection par lot" 
-                                    Command="{Binding UninstallBatchCommand}" 
+                            <Button Command="{Binding UninstallBatchCommand}" 
                                     Style="{StaticResource DangerButton}" 
                                     Background="#DC2626"
                                     FontSize="12" Padding="12,5"
                                     FontWeight="Bold"
-                                    Margin="0,0,8,0" />
+                                    Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="TrashCanOutline" Width="15" Height="15" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Désinstaller par lot" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
                             <Button Content="✕ Annuler" 
                                     Command="{Binding ClearBatchSelectionCommand}" 
@@ -210,7 +239,7 @@
                 </Border>
 
                 <!-- Table des logiciels -->
-                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                     <DataGrid ItemsSource="{Binding FilteredSoftware}"
                               SelectedItem="{Binding SelectedSoftware}"
                               Style="{StaticResource ModernDataGrid}">
@@ -218,241 +247,310 @@
                             <!-- Sélection par lot -->
                             <DataGridTemplateColumn Width="42">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox IsChecked="{Binding DataContext.IsAllSelected, RelativeSource={RelativeSource AncestorType=UserControl}}" 
-                                              Command="{Binding DataContext.ToggleSelectAllCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                              ToolTip="Tout sélectionner / Tout désélectionner dans la vue actuelle"
-                                              HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <CheckBox IsChecked="{Binding DataContext.IsAllBatchSelected, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
+                                              Command="{Binding DataContext.ToggleSelectAllBatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                              ToolTip="Sélectionner ou désélectionner tous les logiciels affichés"
+                                              HorizontalAlignment="Center" />
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" 
+                                        <CheckBox IsChecked="{Binding IsSelectedForBatch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  Command="{Binding DataContext.ToggleBatchItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
 
-                            <!-- Nom & Icône réelle -->
-                            <DataGridTemplateColumn Header="Nom du logiciel" Width="2.2*">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <!-- Icône extraite ou fallback -->
-                                        <Border Width="22" Height="22" Margin="0,0,8,0" VerticalAlignment="Center">
-                                            <Image Source="{Binding Converter={StaticResource SoftwareToIconConverter}}" 
-                                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                            <!-- Colonne Icône + Nom du logiciel -->
+                            <DataGridTemplateColumn Header="Nom du logiciel" Width="3*" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Border Width="26" Height="26" CornerRadius="4" Background="#1E2433" Margin="0,0,10,0" VerticalAlignment="Center">
+                                                <Image Source="{Binding Converter={StaticResource SoftwareToIconConverter}}" 
+                                                       Width="18" Height="18" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                            </Border>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                                                    <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="999" Background="#064E3B" VerticalAlignment="Center"
+                                                            Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="MàJ" FontSize="9.5" FontWeight="Bold" Foreground="#34D399" />
+                                                    </Border>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Publisher, TargetNullValue='Éditeur inconnu'}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="280" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Colonne Version -->
+                            <DataGridTextColumn Header="Version" Binding="{Binding DisplayVersion, TargetNullValue='—'}" Width="1.2*" />
+
+                            <!-- Colonne Espace Disque Dynamique (Taille Réelle Mesurée vs Déclarée) -->
+                            <DataGridTemplateColumn Header="Espace Disque" Width="1.4*" SortMemberPath="TotalEstimatedSpaceBytes">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding TotalEstimatedSpaceBytes, Converter={StaticResource FileSizeConverter}}" 
+                                                           FontWeight="SemiBold" FontSize="12.5"
+                                                           Foreground="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBrushConverter}}" />
+
+                                                <Border Background="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBadgeBgConverter}}" 
+                                                        CornerRadius="4" Padding="4,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                                                    <TextBlock FontSize="9.5" FontWeight="Bold"
+                                                               Foreground="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBadgeFgConverter}}">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Text" Value="Estimé" />
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsSizeMeasured}" Value="True">
+                                                                        <Setter Property="Text" Value="Mesuré" />
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Border>
+                                            </StackPanel>
+
+                                            <!-- Date de dernière mesure si mesurée -->
+                                            <TextBlock Text="{Binding LastMeasuredDate, StringFormat='Calculé le {0:dd/MM/yyyy}'}" 
+                                                       FontSize="9.5" Foreground="{StaticResource TextMutedBrush}" 
+                                                       Visibility="{Binding IsSizeMeasured, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Colonne Date d'installation -->
+                            <DataGridTextColumn Header="Date install." Binding="{Binding InstallDate, TargetNullValue='—'}" Width="1*" />
+
+                            <!-- Colonne Type / Statut -->
+                            <DataGridTemplateColumn Header="Statut" Width="1.1*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="Background" Value="#1E293B" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsSystemComponent}" Value="True">
+                                                            <Setter Property="Background" Value="#2D1A1A" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding InstallationKind}" Value="DevTool">
+                                                            <Setter Property="Background" Value="#2A1B44" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <TextBlock FontSize="11" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="Standard" />
+                                                        <Setter Property="Foreground" Value="#94A3B8" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSystemComponent}" Value="True">
+                                                                <Setter Property="Text" Value="Système" />
+                                                                <Setter Property="Foreground" Value="#F87171" />
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding InstallationKind}" Value="DevTool">
+                                                                <Setter Property="Text" Value="Outil Dev" />
+                                                                <Setter Property="Foreground" Value="#C084FC" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                         </Border>
-                                        <TextBlock Text="{Binding Name}" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </Grid>
 
-                        <!-- Éditeur -->
-                        <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="1.4*" />
-
-                        <!-- Version -->
-                        <DataGridTextColumn Header="Version" Binding="{Binding DisplayVersion}" Width="1*" />
-
-                        <!-- Type & Architecture -->
-                        <DataGridTemplateColumn Header="Type" Width="1.1*">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Border Background="#232B3D" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
-                                        <TextBlock Text="{Binding InstallationKind}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
-                                    </Border>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-
-                        <!-- Taille sur disque (Unique, intelligente : Mesurée en priorité, sinon déclarée) -->
-                        <DataGridTemplateColumn Header="Taille sur disque" Width="1.3*" SortMemberPath="EstimatedSizeBytes">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <!-- Affichage de la taille en grand -->
-                                        <TextBlock Text="{Binding EstimatedSizeBytes, Converter={StaticResource FileSizeConverter}}" 
-                                                   Foreground="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBrushConverter}}" 
-                                                   FontSize="13"
-                                                   FontWeight="SemiBold"
-                                                   VerticalAlignment="Center" />
-
-                                        <!-- Badge d'origine (Mesurée en vert / Déclarée en gris) -->
-                                        <Border Background="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBadgeBgConverter}}" 
-                                                CornerRadius="3" 
-                                                Padding="4,1" 
-                                                Margin="6,0,0,0" 
-                                                VerticalAlignment="Center"
-                                                Visibility="{Binding SizeOriginBadge, Converter={StaticResource NullToVis}}">
-                                            <TextBlock Text="{Binding SizeOriginBadge}" 
-                                                       FontSize="10" 
-                                                       Foreground="{Binding IsSizeMeasured, Converter={StaticResource MeasuredToBadgeFgConverter}}" 
-                                                       FontWeight="Medium" />
-                                        </Border>
-                                    </StackPanel>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-
-                        <!-- Statut / MàJ -->
-                        <DataGridTemplateColumn Header="Mise à jour" Width="1*">
-                            <DataGridTemplateColumn.CellTemplate>
-                                <DataTemplate>
-                                    <Border Background="#1C3829" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left"
-                                            Visibility="{Binding HasUpdate, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock Text="{Binding AvailableVersion, StringFormat='v{0}'}" FontSize="11" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" />
-                                    </Border>
-                                </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-                        </DataGridTemplateColumn>
-                    </DataGrid.Columns>
-                </DataGrid>
-            </Border>
-        </Grid>
-
-            <!-- Panneau latéral de détails de l'application sélectionnée (visible uniquement si un logiciel est sélectionné) -->
+            <!-- ═════════════ Panneau latéral de détails (repliable si 0 sélection) ═════════════ -->
             <Border Grid.Column="1" 
-                    Width="380"
-                    Margin="12,0,0,0"
+                    Width="380" 
+                    Margin="14,0,0,0" 
                     Background="{StaticResource CardBgBrush}" 
                     BorderBrush="{StaticResource BorderBrush}" 
                     BorderThickness="1" 
-                    CornerRadius="5" 
-                    Padding="16"
-                    Visibility="{Binding SelectedSoftware, Converter={StaticResource NullToVis}}">
+                    CornerRadius="6" 
+                    Padding="18"
+                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+
                 <Grid>
-                    <!-- Détails complets -->
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- En-tête avec bouton de fermeture ✕ -->
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Text="Fiche détaillée" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+
+                        <Button Grid.Column="1" Content="✕" 
+                                Command="{Binding ClearSelectionCommand}" 
+                                Style="{StaticResource SecondaryButton}" 
+                                Width="26" Height="26" Padding="0" 
+                                VerticalAlignment="Center" HorizontalAlignment="Right"
+                                ToolTip="Fermer le volet" />
+                    </Grid>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <!-- Entête avec Icône grand format et bouton de fermeture ✕ -->
-                            <Grid Margin="0,0,0,10">
+                            <!-- Identité du logiciel -->
+                            <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <Border Grid.Column="0" Width="44" Height="44" CornerRadius="5" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,12,0" VerticalAlignment="Center">
+                                <Border Width="42" Height="42" CornerRadius="8" Background="#1E2433" Margin="0,0,12,0" VerticalAlignment="Top">
                                     <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" 
-                                           Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                           Width="28" Height="28" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
                                 </Border>
 
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SelectedSoftware.Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding SelectedSoftware.Publisher, TargetNullValue='Éditeur inconnu'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                    <TextBox Text="{Binding SelectedSoftware.Name, Mode=OneWay}" 
+                                             Style="{StaticResource SelectableTextBox}" 
+                                             Foreground="{StaticResource TextPrimaryBrush}" 
+                                             FontSize="15" FontWeight="Bold" />
+                                    <TextBox Text="{Binding SelectedSoftware.Publisher, TargetNullValue='Éditeur inconnu', Mode=OneWay}" 
+                                             Style="{StaticResource SelectableTextBox}" 
+                                             Foreground="{StaticResource TextSecondaryBrush}" 
+                                             FontSize="12" Margin="0,2,0,0" />
                                 </StackPanel>
-
-                                <Button Grid.Column="2" Content="✕" 
-                                        Command="{Binding ClearSelectionCommand}"
-                                        Style="{StaticResource SecondaryButton}" 
-                                        Width="26" Height="26" Padding="0" 
-                                        VerticalAlignment="Top" HorizontalAlignment="Right"
-                                        ToolTip="Fermer les détails" />
                             </Grid>
 
                             <!-- Badges -->
-                            <WrapPanel Margin="0,0,0,14">
-                                <Border Background="#232B3D" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
+                            <WrapPanel Margin="0,0,0,12">
+                                <Border Background="#232B3D" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
                                     <TextBlock Text="{Binding SelectedSoftware.Architecture}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                 </Border>
-                                <Border Background="#2A2438" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
+                                <Border Background="#2A2438" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
                                     <TextBlock Text="{Binding SelectedSoftware.InstallationKind}" FontSize="11" Foreground="#C084FC" FontWeight="SemiBold" />
                                 </Border>
-                                <Border Background="#1C2E3D" CornerRadius="5" Padding="6,2" Margin="0,0,6,6">
+                                <Border Background="#1C2E3D" CornerRadius="4" Padding="6,2" Margin="0,0,6,6">
                                     <TextBlock Text="{Binding SelectedSoftware.Confidence, Converter={StaticResource ConfidenceConverter}}" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold" />
                                 </Border>
                             </WrapPanel>
 
-                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,12" />
+                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,10" />
 
                             <!-- Tailles de stockage détaillées -->
-                            <TextBlock Text="ESPACE DISQUE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="ESPACE DISQUE DÉTAILLÉ" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5" FontWeight="Bold" Margin="0,0,0,8" />
                             <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Taille déclarée (registre) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.DeclaredSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
-                            </Grid>
-                            <Grid Margin="0,0,0,6">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Taille mesurée (fichiers) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.MeasuredSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource SuccessBrush}" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="Taille déclarée (registre) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.DeclaredSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" FontWeight="SemiBold" />
                             </Grid>
                             <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Cache &amp; temporaires :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.CacheSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource WarningBrush}" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="Taille mesurée (fichiers) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.MeasuredSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource SuccessBrush}" FontSize="11.5" FontWeight="SemiBold" />
                             </Grid>
-                            <Grid Margin="0,0,0,12">
+                            <Grid Margin="0,0,0,6">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Données utilisateur (AppData) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.UserDataSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontWeight="SemiBold" />
+                                <TextBlock Text="Cache &amp; temporaires :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.CacheSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource WarningBrush}" FontSize="11.5" FontWeight="SemiBold" />
+                            </Grid>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Données utilisateur (AppData) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" />
+                                <TextBlock Grid.Column="1" Text="{Binding SelectedSoftware.UserDataSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" FontWeight="SemiBold" />
                             </Grid>
 
-                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,12" />
+                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,10" />
 
-                            <!-- Informations système (sélectionnables avec le curseur) -->
-                            <TextBlock Text="INFORMATIONS SYSTÈME" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
-                            <TextBlock Text="Emplacement d'installation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBox Text="{Binding SelectedSoftware.InstallLocation, TargetNullValue='Non renseigné', Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,2,0,8" />
+                            <!-- Informations système -->
+                            <TextBlock Text="INFORMATIONS SYSTÈME" Foreground="{StaticResource TextMutedBrush}" FontSize="10.5" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="Emplacement d'installation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                            <TextBox Text="{Binding SelectedSoftware.InstallLocation, TargetNullValue='Non renseigné', Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" Margin="0,2,0,8" />
 
-                            <TextBlock Text="Source de détection :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBox Text="{Binding SelectedSoftware.Source, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,2,0,8" />
+                            <TextBlock Text="Source de détection :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                            <TextBox Text="{Binding SelectedSoftware.Source, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" Margin="0,2,0,8" />
 
-                            <TextBlock Text="Commande de désinstallation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBox Text="{Binding SelectedSoftware.UninstallString, TargetNullValue='Désinstallation automatique indisponible', Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" Margin="0,2,0,14" FontFamily="Consolas" />
+                            <TextBlock Text="Commande de désinstallation :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                            <TextBox Text="{Binding SelectedSoftware.UninstallString, TargetNullValue='Désinstallation automatique indisponible', Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="10.5" Margin="0,2,0,12" FontFamily="{StaticResource MonoFont}" />
 
-                            <!-- Avertissement Entrée Orpheline si le désinstalleur ou le lecteur est introuvable -->
-                            <Border Background="#2B1D12" BorderBrush="#D97706" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,14"
+                            <!-- Avertissement Entrée Orpheline -->
+                            <Border Background="#2B1D12" BorderBrush="#D97706" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12"
                                     Visibility="{Binding SelectedSoftware.IsOrphanEntry, Converter={StaticResource BoolToVis}}">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                        <TextBlock Text="⚠️" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <materialDesign:PackIcon Kind="AlertOutline" Width="16" Height="16" Foreground="#FCD34D" Margin="0,0,6,0" VerticalAlignment="Center" />
                                         <TextBlock Text="ENTRÉE ORPHELINE DÉTECTÉE" Foreground="#FCD34D" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <TextBlock Text="{Binding SelectedSoftware.OrphanReason}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                                    <Button Content="🧹 Nettoyer l'entrée orpheline (Forcer la suppression)" 
-                                            Command="{Binding CleanOrphanEntryCommand}" 
+                                    <TextBlock Text="{Binding SelectedSoftware.OrphanReason}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                    <Button Command="{Binding CleanOrphanEntryCommand}" 
                                             Style="{StaticResource DangerButton}" 
-                                            FontSize="12" Padding="10,6" />
+                                            FontSize="11.5" Padding="10,6">
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Broom" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Nettoyer l'entrée orpheline" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
                                 </StackPanel>
                             </Border>
 
                             <!-- Bouton Mise à jour si disponible -->
-                            <Button Content="⚡ Mettre à jour (1-Clic via Winget)" 
-                                    Command="{Binding UpdateSelectedSoftwareCommand}" 
+                            <Button Command="{Binding UpdateSelectedSoftwareCommand}" 
                                     Style="{StaticResource PrimaryButton}" 
                                     Visibility="{Binding SelectedSoftware.HasUpdate, Converter={StaticResource BoolToVis}}"
-                                    Margin="0,0,0,8" />
+                                    Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="LightningBolt" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="#FBBF24" />
+                                    <TextBlock Text="Mettre à jour (1-Clic via Winget)" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
                             <!-- Bouton Conseil Agent IA -->
-                            <Button Content="🤖 Demander à l'Agent IA (À quoi sert cette app ?)" 
-                                    Command="{Binding AskAiAssistantCommand}" 
+                            <Button Command="{Binding AskAiAssistantCommand}" 
                                     Style="{StaticResource PrimaryButton}" 
                                     Background="#4673E6"
-                                    Margin="0,0,0,8" />
+                                    Margin="0,0,0,8">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="RobotOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Demander à l'Agent IA" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
-                            <!-- Sécurité et signature Authenticode 1.8 -->
-                            <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,8">
+                            <!-- Sécurité et signature Authenticode -->
+                            <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
                                 <StackPanel>
                                     <Grid Margin="0,0,0,6">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="🛡️" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Sécurité &amp; Signature" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{StaticResource SuccessBrush}" />
+                                            <TextBlock Text="Sécurité &amp; Signature" FontWeight="SemiBold" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <Button Grid.Column="1" Content="Vérifier"
                                                 Command="{Binding AuditSelectedSecurityCommand}"
@@ -483,24 +581,40 @@
                             </Border>
 
                             <!-- Boutons d'action sur le logiciel sélectionné -->
-                            <Button Content="🔍 Calculer la taille réelle" 
-                                    Command="{Binding CalculateSelectedSizeCommand}" 
+                            <Button Command="{Binding CalculateSelectedSizeCommand}" 
                                     Style="{StaticResource SecondaryButton}" 
-                                    Margin="0,0,0,8" />
+                                    Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="CalculatorOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Calculer la taille réelle" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
-                            <Button Content="📂 Ouvrir l'emplacement" 
-                                    Command="{Binding OpenLocationCommand}" 
+                            <Button Command="{Binding OpenLocationCommand}" 
                                     Style="{StaticResource SecondaryButton}" 
-                                    Margin="0,0,0,8" />
+                                    Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="FolderOpenOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Ouvrir l'emplacement" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
-                            <Button Content="🛡️ Créer un point de restauration" 
-                                    Command="{Binding CreateSystemRestorePointCommand}" 
+                            <Button Command="{Binding CreateSystemRestorePointCommand}" 
                                     Style="{StaticResource SecondaryButton}" 
-                                    Margin="0,0,0,8" />
+                                    Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="ShieldLockOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Créer un point de restauration" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
 
-                            <Button Content="🗑️ Désinstaller ce logiciel" 
-                                    Command="{Binding UninstallSelectedCommand}" 
-                                    Style="{StaticResource DangerButton}" />
+                            <Button Command="{Binding UninstallSelectedCommand}" 
+                                    Style="{StaticResource DangerButton}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="TrashCanOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Désinstaller ce logiciel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -525,7 +639,7 @@
                     <Grid Grid.Row="0" Margin="0,0,0,16">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="⚡" FontSize="18" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <materialDesign:PackIcon Kind="LightningBolt" Width="22" Height="22" Foreground="#FBBF24" Margin="0,0,8,0" VerticalAlignment="Center" />
                                 <TextBlock Text="File d'attente séquentielle (Queue Manager)" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="{Binding BatchProgressStatus}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,4,0,0" />
@@ -543,16 +657,16 @@
                                 <Run Text=" traité(s)" />
                             </TextBlock>
                         </Grid>
-                        <ProgressBar Value="{Binding BatchCurrentIndex, Mode=OneWay}" Maximum="{Binding BatchTotalCount, Mode=OneWay}" Height="8" Foreground="{StaticResource PrimaryAccentBrush}" Background="#1A2030" BorderThickness="0" />
+                        <ProgressBar Value="{Binding BatchCurrentIndex, Mode=OneWay}" Maximum="{Binding BatchTotalCount, Mode=OneWay}" Height="6" Foreground="{StaticResource PrimaryAccentBrush}" Background="#1A2030" BorderThickness="0" />
                     </StackPanel>
 
                     <!-- Journal d'exécution en direct -->
-                    <Border Grid.Row="2" Background="#0F131C" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12" Margin="0,0,0,16" MinHeight="180">
+                    <Border Grid.Row="2" Background="#0F131C" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,16" MinHeight="180">
                         <ScrollViewer VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{Binding BatchExecutionLogs}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" FontFamily="Consolas" Margin="0,3" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" FontFamily="{StaticResource MonoFont}" Margin="0,3" TextWrapping="Wrap" />
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
@@ -561,7 +675,12 @@
 
                     <!-- Boutons d'action -->
                     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="🛑 Interrompre la file" Command="{Binding CancelBatchQueueCommand}" Style="{StaticResource DangerButton}" Margin="0,0,8,0" />
+                        <Button Command="{Binding CancelBatchQueueCommand}" Style="{StaticResource DangerButton}" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="StopCircleOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Interrompre la file" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                         <Button Content="Fermer le bilan" Command="{Binding CloseBatchReportCommand}" Style="{StaticResource SecondaryButton}" />
                     </StackPanel>
                 </Grid>

@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              xmlns:controls="clr-namespace:Application.UI.Controls"
@@ -22,12 +24,12 @@
         <Grid.RowDefinitions>
             <!-- Bandeau d'en-tête principal -->
             <RowDefinition Height="Auto" />
-            <!-- Onglets de la Version 1.5 -->
+            <!-- Onglets principaux -->
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- Bandeau d'en-tête principal -->
-        <Border Grid.Row="0" Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,12">
+        <!-- Bandeau d'en-tête principal avec PackIcon -->
+        <Border Grid.Row="0" Background="#161A26" BorderBrush="#242B3F" BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -35,22 +37,36 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <TextBlock Text="🧠 Nettoyage Intelligent &amp; Analyse Disque Approfondie" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="Sparkles" Width="20" Height="20" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Nettoyage Intelligent &amp; Analyse Disque Approfondie" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" VerticalAlignment="Center" />
+                    </StackPanel>
                     <TextBlock Text="Profils de besoins personnalisés, tableau de bord d'occupation du disque et détection des répertoires massifs." 
-                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="30,3,0,0" />
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="🔄 Vérifier les Dépendances" Command="{Binding CheckDependenciesCommand}" Style="{StaticResource SecondaryButton}" Padding="12,6" Margin="0,0,8,0" />
+                    <Button Command="{Binding CheckDependenciesCommand}" Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <materialDesign:PackIcon Kind="FamilyTree" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Vérifier les Dépendances" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- Onglets principaux Version 1.5 -->
+        <!-- Onglets principaux -->
         <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
 
             <!-- 1. RECOMMANDATIONS & PROFILS DE BESOINS -->
-            <TabItem Header="🧠 Recommandations &amp; Profils" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="Sparkles" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="#38BDF8" />
+                        <TextBlock Text="Recommandations &amp; Profils" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <!-- Sélecteur de profil -->
@@ -62,7 +78,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Barre de sélection des Profils de Besoins -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,10" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,10">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -105,7 +121,7 @@
                     </Border>
 
                     <!-- Barre de synthèse et contrôles d'action -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="12,8" Margin="0,0,0,10">
+                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -123,7 +139,7 @@
 
                                 <ComboBox ItemsSource="{Binding CategoryFilters}" 
                                           SelectedItem="{Binding SelectedCategoryFilter}" 
-                                          Width="170" Height="30" VerticalContentAlignment="Center" Background="#12151F" Foreground="{StaticResource TextPrimaryBrush}" />
+                                          Width="180" Height="30" VerticalContentAlignment="Center" Background="#12151F" Foreground="{StaticResource TextPrimaryBrush}" />
                             </StackPanel>
 
                             <!-- Actions à droite -->
@@ -132,9 +148,26 @@
                                     <TextBlock Text="Simulation (Dry Run)" Foreground="{StaticResource WarningBrush}" FontWeight="SemiBold" FontSize="11" />
                                 </CheckBox>
 
-                                <Button Content="🟢 Tout cocher (Inutiles)" Command="{Binding SelectAllLikelyUnneededCommand}" Style="{StaticResource SecondaryButton}" Padding="8,5" FontSize="11" Margin="0,0,6,0" />
-                                <Button Content="⬜ Décocher tout" Command="{Binding DeselectAllCommand}" Style="{StaticResource SecondaryButton}" Padding="8,5" FontSize="11" Margin="0,0,8,0" />
-                                <Button Content="🚀 Nettoyer la sélection" Command="{Binding UninstallSelectedCommand}" Style="{StaticResource DangerButton}" Padding="12,5" FontSize="11" FontWeight="Bold" />
+                                <Button Command="{Binding SelectAllLikelyUnneededCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" FontSize="11" Margin="0,0,6,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="CheckCircleOutline" Width="14" Height="14" Foreground="#34D399" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Tout cocher (Inutiles)" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding DeselectAllCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" FontSize="11" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="CheckboxBlankOutline" Width="14" Height="14" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Décocher tout" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+
+                                <Button Command="{Binding UninstallSelectedCommand}" Style="{StaticResource DangerButton}" Height="30" Padding="14,0" FontSize="11.5" FontWeight="Bold">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <materialDesign:PackIcon Kind="Broom" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Nettoyer la sélection" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -147,7 +180,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Volet gauche : Liste des logiciels et recommandations -->
-                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10">
+                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
                             <DataGrid ItemsSource="{Binding FilteredRecommendations}"
                                       SelectedItem="{Binding SelectedItem}"
                                       Style="{StaticResource ModernDataGrid}">
@@ -177,189 +210,124 @@
                                 Background="{StaticResource CardBgBrush}" 
                                 BorderBrush="{StaticResource BorderBrush}" 
                                 BorderThickness="1" 
-                                CornerRadius="5" 
-                                Padding="14"
-                                Visibility="{Binding SelectedItem, Converter={StaticResource NullToVis}}">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+                                CornerRadius="6" 
+                                Padding="16"
+                                Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
 
-                                <!-- Détails en-tête avec bouton ✕ -->
-                                <Grid Grid.Row="0" Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0">
-                                        <TextBlock Text="{Binding SelectedItem.Name}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" TextWrapping="Wrap" />
-                                        <TextBlock Text="{Binding SelectedItem.Publisher, StringFormat='{}Éditeur : {0}', FallbackValue='Éditeur inconnu'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,4" />
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Justification de la recommandation" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <Button Grid.Column="1" Content="✕" Command="{Binding ClearSelectionCommand}" Style="{StaticResource SecondaryButton}" Width="24" Height="24" Padding="0" />
+                                    </Grid>
 
-                                        <Border Background="{Binding SelectedItem.Category, Converter={StaticResource CategoryBrushConverter}, FallbackValue='#3B82F6'}" CornerRadius="5" Padding="8,3" HorizontalAlignment="Left" Margin="0,4,0,0">
-                                            <TextBlock Text="{Binding SelectedItem.Category, Converter={StaticResource CategoryBadgeConverter}, FallbackValue='Catégorie'}" FontSize="11" Foreground="White" FontWeight="Bold" />
-                                        </Border>
-                                    </StackPanel>
-                                    <Button Grid.Column="1" Content="✕" 
-                                            Command="{Binding ClearSelectionCommand}"
-                                            Style="{StaticResource SecondaryButton}" 
-                                            Width="26" Height="26" Padding="0" 
-                                            VerticalAlignment="Top" HorizontalAlignment="Right"
-                                            ToolTip="Fermer les détails" />
-                                </Grid>
+                                    <TextBlock Text="{Binding SelectedItem.Name}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,0,4" />
+                                    <TextBlock Text="{Binding SelectedItem.Category, Converter={StaticResource CategoryBadgeConverter}}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding SelectedItem.Category, Converter={StaticResource CategoryBrushConverter}}" Margin="0,0,0,10" />
 
-                                <!-- Explications et règles -->
-                                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
-                                    <StackPanel>
-                                        <TextBlock Text="Justification de la recommandation :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,0,0,6" />
+                                    <!-- Explication pédagogique -->
+                                    <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
+                                        <StackPanel>
+                                            <TextBlock Text="Pourquoi cette recommandation ?" FontWeight="Bold" FontSize="11" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                                            <TextBlock Text="{Binding SelectedItem.Reason}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" TextWrapping="Wrap" LineHeight="16" />
+                                        </StackPanel>
+                                    </Border>
 
-                                        <ItemsControl ItemsSource="{Binding SelectedItem.Reasons}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Border Background="#12151F" CornerRadius="5" Padding="8,6" Margin="0,0,0,6">
-                                                        <TextBlock Text="{Binding StringFormat='{}• {0}'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" />
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                    <!-- Bouton d'exclusion -->
+                                    <Button Command="{Binding ExcludeFromRecommendationsCommand}" CommandParameter="{Binding SelectedItem}"
+                                            Style="{StaticResource SecondaryButton}" Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="ShieldLockOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Exclure des prochaines recommandations" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
 
-                                        <TextBlock Text="Dépendances identifiées :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,8,0,6" />
-                                        <Border Background="#12151F" CornerRadius="5" Padding="8,6">
-                                            <TextBlock Text="{Binding SelectedItem.DependentsSummary, FallbackValue='Aucune dépendance'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" />
-                                        </Border>
-
-                                        <TextBlock Text="Conseil d'action :" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" Margin="0,8,0,6" />
-                                        <Border Background="#102A20" BorderBrush="#10B981" BorderThickness="1" CornerRadius="5" Padding="8,6">
-                                            <TextBlock Text="{Binding SelectedItem.Advice, FallbackValue='-'}" Foreground="#10B981" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                        </Border>
-                                    </StackPanel>
-                                </ScrollViewer>
-
-                                <!-- Bouton exclusion -->
-                                <Button Grid.Row="2" Content="🛡️ Ajouter aux exclusions (ne plus suggérer)" 
-                                        Command="{Binding AddToExclusionsCommand}" 
-                                        CommandParameter="{Binding SelectedItem}"
-                                        Style="{StaticResource SecondaryButton}" 
-                                        Padding="10,6" FontSize="11" HorizontalAlignment="Stretch" />
-                            </Grid>
+                                    <Button Command="{Binding UninstallSelectedCommand}" Style="{StaticResource DangerButton}">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Désinstaller immédiatement" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </ScrollViewer>
                         </Border>
                     </Grid>
                 </Grid>
             </TabItem>
 
-            <!-- 2. TABLEAU DE BORD ESPACE DISQUE & VENTILATION -->
-            <TabItem Header="💾 Tableau de Bord Disque" FontSize="13">
+            <!-- 2. OCCUPATION DU DISQUE -->
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="ChartPie" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="#10B981" />
+                        <TextBlock Text="Occupation du disque" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
-                    <Grid.RowDefinitions>
-                        <!-- Sélecteur de disque & indicateurs -->
-                        <RowDefinition Height="Auto" />
-                        <!-- Jauge de ventilation proportionnelle -->
-                        <RowDefinition Height="Auto" />
-                        <!-- Détails des catégories de disque -->
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <!-- Sélecteur et métriques du disque -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                                <TextBlock Text="Lecteur à analyser :" Foreground="{StaticResource TextSecondaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                <ComboBox ItemsSource="{Binding Drives}" 
-                                          SelectedItem="{Binding SelectedDrive}" 
-                                          DisplayMemberPath="DisplayName"
-                                          Width="220" Height="32" Background="#12151F" Foreground="{StaticResource TextPrimaryBrush}" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
-                                    <TextBlock Text="{Binding SelectedDrive.TotalSizeBytes, Converter={StaticResource FileSizeConverter}, StringFormat='{}Capacité : {0}'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" />
-                                </Border>
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
-                                    <TextBlock Text="{Binding SelectedDrive.UsedSpaceBytes, Converter={StaticResource FileSizeConverter}, StringFormat='{}Occupé : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" />
-                                </Border>
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,5" Margin="0,0,8,0">
-                                    <TextBlock Text="{Binding SelectedDrive.FreeSpaceBytes, Converter={StaticResource FileSizeConverter}, StringFormat='{}Libre : {0}'}" Foreground="{StaticResource SuccessBrush}" FontWeight="SemiBold" FontSize="12" />
-                                </Border>
-                            </StackPanel>
-
-                            <Button Grid.Column="2" Content="🔄 Actualiser le disque" Command="{Binding RefreshDiskDashboardCommand}" 
-                                    Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="11" />
-                        </Grid>
-                    </Border>
-
-                    <!-- Jauge visuelle de répartition sectorielle (Barre proportionnelle) -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,14" Margin="0,0,0,12">
+                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18">
                         <StackPanel>
-                            <TextBlock Text="Ventilation de l'Occupation du Disque" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="Bold" FontSize="14" Margin="0,0,0,6" />
-                            <TextBlock Text="Répartition estimée évitant les doubles comptes entre applications et répertoires partagés." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,0,0,12" />
+                            <TextBlock Text="Répartition Globale de l'Espace Disque" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12" />
 
-                            <!-- Barre segmentée -->
-                            <Border CornerRadius="5" ClipToBounds="True" Height="22" Background="#1E2333" Margin="0,0,0,14">
-                                <Grid>
-                                    <ProgressBar Value="{Binding SelectedDrive.PercentUsed, Mode=OneWay, FallbackValue=0}" Maximum="100" Height="22" 
-                                                 Foreground="{StaticResource PrimaryAccentBrush}" Background="#12151F" BorderThickness="0" />
-                                </Grid>
-                            </Border>
-
-                            <!-- Légende détaillée avec pourcentages et tailles -->
-                            <UniformGrid Columns="3" Margin="0,4,0,0">
+                            <UniformGrid Columns="5" Margin="0,0,0,16">
                                 <!-- Applications -->
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,8" Margin="4">
+                                <Border Background="#12151F" CornerRadius="6" Padding="12,10" Margin="4">
                                     <StackPanel>
-                                        <TextBlock Text="📦 Applications Installées" Foreground="#3B82F6" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.ApplicationsSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="FolderOutline" Width="15" Height="15" Foreground="#60A5FA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Applications &amp; Outils" Foreground="#60A5FA" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CategoryBreakdown.AppsSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,2,0,0" />
                                         <TextBlock Text="{Binding CategoryBreakdown.AppsPercent, StringFormat='{}{0:F1}% du disque'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Caches Dev & Jeux -->
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,8" Margin="4">
+                                <!-- Jeux -->
+                                <Border Background="#12151F" CornerRadius="6" Padding="12,10" Margin="4">
                                     <StackPanel>
-                                        <TextBlock Text="⚡ Caches &amp; Shaders" Foreground="#8B5CF6" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.CachesSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.CachesPercent, StringFormat='{}{0:F1}% du disque'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="GamepadVariantOutline" Width="15" Height="15" Foreground="#F59E0B" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Jeux &amp; Médias" Foreground="#F59E0B" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CategoryBreakdown.GamesSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding CategoryBreakdown.GamesPercent, StringFormat='{}{0:F1}% du disque'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Données Utilisateur -->
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,8" Margin="4">
+                                <!-- Outils de Dev -->
+                                <Border Background="#12151F" CornerRadius="6" Padding="12,10" Margin="4">
                                     <StackPanel>
-                                        <TextBlock Text="👤 Données AppData" Foreground="#F59E0B" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.UserDataSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.UserDataPercent, StringFormat='{}{0:F1}% du disque'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="CodeBraces" Width="15" Height="15" Foreground="#A78BFA" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Outils Dev &amp; SDKs" Foreground="#A78BFA" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CategoryBreakdown.DevToolsSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,2,0,0" />
+                                        <TextBlock Text="{Binding CategoryBreakdown.DevToolsPercent, StringFormat='{}{0:F1}% du disque'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                                     </StackPanel>
                                 </Border>
 
-                                <!-- Fichiers Temp -->
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,8" Margin="4">
+                                <!-- Système Windows -->
+                                <Border Background="#12151F" CornerRadius="6" Padding="12,10" Margin="4">
                                     <StackPanel>
-                                        <TextBlock Text="🗑️ Fichiers Temporaires" Foreground="#EC4899" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.TempFilesSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.TempPercent, StringFormat='{}{0:F1}% du disque'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Système & Reste -->
-                                <Border Background="#12151F" CornerRadius="5" Padding="10,8" Margin="4">
-                                    <StackPanel>
-                                        <TextBlock Text="🖥️ Système Windows &amp; Reste" Foreground="#94A3B8" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.SystemAndOtherSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="MicrosoftWindows" Width="15" Height="15" Foreground="#94A3B8" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Système &amp; Autre" Foreground="#94A3B8" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CategoryBreakdown.SystemAndOtherSizeBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,2,0,0" />
                                         <TextBlock Text="{Binding CategoryBreakdown.SystemPercent, StringFormat='{}{0:F1}% du disque'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Espace Libre -->
-                                <Border Background="#102A20" BorderBrush="#10B981" BorderThickness="1" CornerRadius="5" Padding="10,8" Margin="4">
+                                <Border Background="#102A20" BorderBrush="#10B981" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="4">
                                     <StackPanel>
-                                        <TextBlock Text="✨ Espace Libre" Foreground="#10B981" FontWeight="Bold" FontSize="12" />
-                                        <TextBlock Text="{Binding CategoryBreakdown.FreeSpaceBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="#10B981" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <materialDesign:PackIcon Kind="CheckDecagramOutline" Width="15" Height="15" Foreground="#10B981" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Espace Libre" Foreground="#10B981" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding CategoryBreakdown.FreeSpaceBytes, Converter={StaticResource FileSizeConverter}, FallbackValue='Calcul...'}" Foreground="#10B981" FontSize="15" FontWeight="Bold" Margin="0,2,0,0" />
                                         <TextBlock Text="{Binding CategoryBreakdown.FreePercent, StringFormat='{}{0:F1}% disponible'}" Foreground="#10B981" FontSize="11" />
                                     </StackPanel>
                                 </Border>
@@ -370,7 +338,13 @@
             </TabItem>
 
             <!-- 3. GROS DOSSIERS & FICHIERS VOLUMINEUX -->
-            <TabItem Header="📦 Gros Dossiers &amp; Fichiers" FontSize="13">
+            <TabItem FontSize="13">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="FolderAlertOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="#FBBF24" />
+                        <TextBlock Text="Gros Dossiers &amp; Fichiers" VerticalAlignment="Center" />
+                    </StackPanel>
+                </TabItem.Header>
                 <Grid Margin="0,10,0,0">
                     <Grid.RowDefinitions>
                         <!-- Barre de scan -->
@@ -380,7 +354,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Barre de lancement du scan -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -393,10 +367,15 @@
                                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                             </StackPanel>
 
-                            <Button Grid.Column="1" Content="🔍 Scanner les Éléments Massifs" 
+                            <Button Grid.Column="1"
                                     Command="{Binding ScanLargeItemsCommand}" 
                                     IsEnabled="{Binding IsScanningLargeItems, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
-                                    Style="{StaticResource PrimaryButton}" Padding="14,8" FontWeight="Bold" />
+                                    Style="{StaticResource PrimaryButton}" Padding="14,0" Height="34" FontWeight="Bold">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <materialDesign:PackIcon Kind="MagnifyScan" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Scanner les Éléments Massifs" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
                         </Grid>
                     </Border>
 
@@ -404,94 +383,111 @@
                     <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
                         <!-- Gros Dossiers -->
                         <TabItem Header="Gros Dossiers Identifiés" FontSize="12">
-                            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10">
+                            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
                                 <DataGrid ItemsSource="{Binding LargeFolders}" Style="{StaticResource ModernDataGrid}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Nom du dossier" Binding="{Binding Name}" Width="1.5*" />
+                                    <DataGridTextColumn Header="Type / Nature" Binding="{Binding Description}" Width="3*" />
+                                    <DataGridTextColumn Header="Emplacement complet" Binding="{Binding FullPath}" Width="3.5*" />
+                                    <DataGridTextColumn Header="Taille" Binding="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
+                                    <DataGridTemplateColumn Header="Action" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Command="{Binding DataContext.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding FullPath}"
+                                                        Style="{StaticResource SecondaryButton}" Padding="8,3" FontSize="11">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <materialDesign:PackIcon Kind="FolderOpenOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="Ouvrir" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- Fichiers Volumineux -->
+                    <TabItem Header="Fichiers Massifs (>100 Mo)" FontSize="12">
+                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
+                            <DataGrid ItemsSource="{Binding LargeFiles}" Style="{StaticResource ModernDataGrid}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Nom du fichier" Binding="{Binding FileName}" Width="2*" />
+                                    <DataGridTextColumn Header="Catégorie" Binding="{Binding CategoryDescription}" Width="2*" />
+                                    <DataGridTextColumn Header="Chemin complet" Binding="{Binding FullPath}" Width="3.5*" />
+                                    <DataGridTextColumn Header="Taille" Binding="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
+                                    <DataGridTemplateColumn Header="Action" Width="110">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Command="{Binding DataContext.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding FullPath}"
+                                                        Style="{StaticResource SecondaryButton}" Padding="8,3" FontSize="11">
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <materialDesign:PackIcon Kind="CrosshairsGps" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                        <TextBlock Text="Localiser" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </TabItem>
+
+                    <!-- Liste d'Exclusions Personnalisée -->
+                    <TabItem Header="Liste d'Exclusions" FontSize="12">
+                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <TextBlock Text="Logiciels Exclus des Recommandations" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" />
+                                    <TextBlock Text="Les logiciels figurant dans cette liste sont sanctuarisés et ne seront jamais suggérés au nettoyage, quel que soit le profil actif." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
+                                </StackPanel>
+
+                                <DataGrid Grid.Row="1" ItemsSource="{Binding ExclusionsList}" Style="{StaticResource ModernDataGrid}">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Nom du dossier" Binding="{Binding Name}" Width="1.5*" />
-                                        <DataGridTextColumn Header="Type / Nature" Binding="{Binding Description}" Width="3*" />
-                                        <DataGridTextColumn Header="Emplacement complet" Binding="{Binding FullPath}" Width="3.5*" />
-                                        <DataGridTextColumn Header="Taille" Binding="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
-                                        <DataGridTemplateColumn Header="Action" Width="100">
+                                        <DataGridTextColumn Header="Logiciel Exclu" Binding="{Binding SoftwareName}" Width="3*" />
+                                        <DataGridTextColumn Header="Identifiant Système" Binding="{Binding SoftwareId}" Width="3*" />
+                                        <DataGridTextColumn Header="Date d'exclusion" Binding="{Binding ExcludedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="1.5*" />
+                                        <DataGridTemplateColumn Header="Action" Width="120">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <Button Content="📁 Ouvrir" 
-                                                            Command="{Binding DataContext.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                            CommandParameter="{Binding FullPath}"
-                                                            Style="{StaticResource SecondaryButton}" Padding="8,3" FontSize="11" />
+                                                    <Button Command="{Binding DataContext.RemoveFromExclusionsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource SecondaryButton}" Padding="8,4" FontSize="11">
+                                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <materialDesign:PackIcon Kind="Close" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" Foreground="#F87171" />
+                                                            <TextBlock Text="Retirer" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
                                     </DataGrid.Columns>
                                 </DataGrid>
-                            </Border>
-                        </TabItem>
 
-                        <!-- Fichiers Volumineux -->
-                        <TabItem Header="Fichiers Massifs (>100 Mo)" FontSize="12">
-                            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="10">
-                                <DataGrid ItemsSource="{Binding LargeFiles}" Style="{StaticResource ModernDataGrid}">
-                                    <DataGrid.Columns>
-                                        <DataGridTextColumn Header="Nom du fichier" Binding="{Binding FileName}" Width="2*" />
-                                        <DataGridTextColumn Header="Catégorie" Binding="{Binding CategoryDescription}" Width="2*" />
-                                        <DataGridTextColumn Header="Chemin complet" Binding="{Binding FullPath}" Width="3.5*" />
-                                        <DataGridTextColumn Header="Taille" Binding="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" Width="1*" />
-                                        <DataGridTemplateColumn Header="Action" Width="100">
-                                            <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                    <Button Content="📁 Localiser" 
-                                                            Command="{Binding DataContext.OpenInExplorerCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                            CommandParameter="{Binding FullPath}"
-                                                            Style="{StaticResource SecondaryButton}" Padding="8,3" FontSize="11" />
-                                                </DataTemplate>
-                                            </DataGridTemplateColumn.CellTemplate>
-                                        </DataGridTemplateColumn>
-                                    </DataGrid.Columns>
-                                </DataGrid>
-                            </Border>
-                        </TabItem>
-
-                        <!-- Liste d'Exclusions Personnalisée -->
-                        <TabItem Header="Liste d'Exclusions" FontSize="12">
-                            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14">
-                                <Grid>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-
-                                    <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                                        <TextBlock Text="Logiciels Exclus des Recommandations" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" />
-                                        <TextBlock Text="Les logiciels figurant dans cette liste sont sanctuarisés et ne seront jamais suggérés au nettoyage, quel que soit le profil actif." Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
-                                    </StackPanel>
-
-                                    <DataGrid Grid.Row="1" ItemsSource="{Binding ExclusionsList}" Style="{StaticResource ModernDataGrid}">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Logiciel Exclu" Binding="{Binding SoftwareName}" Width="3*" />
-                                            <DataGridTextColumn Header="Identifiant Système" Binding="{Binding SoftwareId}" Width="3*" />
-                                            <DataGridTextColumn Header="Date d'exclusion" Binding="{Binding ExcludedAt, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="1.5*" />
-                                            <DataGridTemplateColumn Header="Action" Width="120">
-                                                <DataGridTemplateColumn.CellTemplate>
-                                                    <DataTemplate>
-                                                        <Button Content="❌ Retirer" 
-                                                                Command="{Binding DataContext.RemoveFromExclusionsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                CommandParameter="{Binding}"
-                                                                Style="{StaticResource SecondaryButton}" Padding="8,4" FontSize="11" />
-                                                    </DataTemplate>
-                                                </DataGridTemplateColumn.CellTemplate>
-                                            </DataGridTemplateColumn>
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-
-                                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
-                                        <Button Content="🔄 Réinitialiser la liste d'exclusions" Command="{Binding ResetExclusionsCommand}" Style="{StaticResource DangerButton}" Padding="12,6" FontSize="11" />
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                        </TabItem>
-                    </TabControl>
-                </Grid>
-            </TabItem>
-        </TabControl>
-    </Grid>
+                                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                                    <Button Command="{Binding ResetExclusionsCommand}" Style="{StaticResource DangerButton}" Height="30" Padding="12,0" FontSize="11">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="Réinitialiser les exclusions" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</Grid>
 </UserControl>

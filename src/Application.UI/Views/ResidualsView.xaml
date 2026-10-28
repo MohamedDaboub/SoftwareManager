@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              xmlns:controls="clr-namespace:Application.UI.Controls"
@@ -26,15 +28,17 @@
         </Grid.RowDefinitions>
 
         <!-- Bandeau de sécurité -->
-        <Border Grid.Row="0" Background="#1A2030" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <controls:Icon Grid.Column="0" Data="{StaticResource Icon.ShieldCheck}" Width="28" Height="28" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,14,0" />
+                <Border Grid.Column="0" Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,14,0">
+                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Résidus et traces post-désinstallation" Foreground="{StaticResource TextPrimaryBrush}" FontSize="20" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="Résidus et traces post-désinstallation" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                     <TextBlock Text="Localise les répertoires d'installation restants, les caches AppData/ProgramData, les raccourcis invalides et les clés de registre orphelines. Protégé par PathGuard et RegistryGuard."
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                 </StackPanel>
@@ -42,7 +46,7 @@
         </Border>
 
         <!-- Barre d'actions -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="14,10" Margin="0,0,0,14">
+        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -51,36 +55,55 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#0F131C" CornerRadius="5" Padding="12,6" Margin="0,0,10,0">
+                    <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Résidus détectés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Text="{Binding Residuals.Count}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" />
+                            <materialDesign:PackIcon Kind="FileDocumentMultipleOutline" Width="14" Height="14" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Résidus détectés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Residuals.Count}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#0F131C" CornerRadius="5" Padding="12,6">
+                    <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Espace sélectionné : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <TextBlock Text="{Binding TotalFreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" />
+                            <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="Espace sélectionné : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding TotalFreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="✅ Tout sélectionner" Command="{Binding SelectAllCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
-                    <Button Content="❌ Tout désélectionner" Command="{Binding DeselectAllCommand}" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" />
-                    <Button Content="🗑️ Supprimer les résidus sélectionnés" Command="{Binding CleanSelectedResidualsCommand}" Style="{StaticResource DangerButton}" />
+                    <Button Command="{Binding SelectAllCommand}" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="CheckboxMarkedOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Tout sélectionner" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding DeselectAllCommand}" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0" Margin="0,0,8,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="CheckboxBlankOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Tout désélectionner" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding CleanSelectedResidualsCommand}" Style="{StaticResource DangerButton}" Height="32" Padding="14,0">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Supprimer les résidus sélectionnés" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Tableau des résidus -->
-        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="5" ClipToBounds="True">
+        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
             <Grid>
                 <!-- Si aucun résidu -->
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20"
                             Visibility="{Binding Residuals.Count, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
-                    <TextBlock Text="✨" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,10" />
+                    <Border Background="#1A2D20" CornerRadius="12" Width="54" Height="54" Margin="0,0,0,12" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Kind="Sparkles" Width="28" Height="28" Foreground="#34D399" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
                     <TextBlock Text="Aucun élément résiduel détecté" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
                     <TextBlock Text="Lorsqu'un logiciel est désinstallé, l'application recherche automatiquement les dossiers orphelins et traces restantes."
                                Foreground="{StaticResource TextMutedBrush}" FontSize="13" TextAlignment="Center" Margin="0,4,0,0" />

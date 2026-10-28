@@ -25,7 +25,7 @@ public sealed class TabToVisConverter : IValueConverter
         throw new NotSupportedException();
 }
 
-public partial class MainWindow : Window
+public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
     public MainWindow(MainViewModel viewModel)
     {

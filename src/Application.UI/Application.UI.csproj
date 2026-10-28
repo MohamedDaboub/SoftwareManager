@@ -10,7 +10,9 @@
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.4.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.*" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,8 +29,6 @@
     <ItemGroup>
       <Compile Include="$(IntermediateOutputPath)wpftmp_entry.cs" />
     </ItemGroup>
-    <WriteLinesToFile File="$(IntermediateOutputPath)wpftmp_entry.cs"
-                      Lines="static class WpfTmpEntry { [System.STAThread] static void Main() {} }"
-                      Overwrite="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)wpftmp_entry.cs" Lines="static class WpfTmpEntry { [System.STAThread] static void Main() {} }" Overwrite="true" />
   </Target>
 </Project>

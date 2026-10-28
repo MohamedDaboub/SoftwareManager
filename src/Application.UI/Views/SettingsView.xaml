@@ -3,6 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
              xmlns:converters="clr-namespace:Application.UI.Converters"
              xmlns:controls="clr-namespace:Application.UI.Controls"
@@ -44,19 +46,19 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel MaxWidth="900" Margin="28,22,28,32" HorizontalAlignment="Center">
 
-            <TextBlock Text="Paramètres" Style="{StaticResource PageTitle}" />
-            <TextBlock Text="Préférences de l'application, assistant IA et garanties de sécurité." Style="{StaticResource MutedText}" Margin="0,3,0,20" />
+            <TextBlock Text="Paramètres &amp; Configuration" Style="{StaticResource PageTitle}" FontSize="20" />
+            <TextBlock Text="Préférences de l'application, assistant IA et garanties de sécurité déontologique." Style="{StaticResource MutedText}" Margin="0,3,0,20" />
 
             <!-- ═════════ Assistant IA ═════════ -->
-            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+            <Border Style="{StaticResource Card}" CornerRadius="8" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                        <Border Width="38" Height="38" CornerRadius="19" Background="{StaticResource AiGradientBrush}" Margin="0,0,14,0">
-                            <controls:Icon Data="{StaticResource Icon.Sparkles}" Width="19" Height="19" Foreground="White" StrokeThickness="1.8" />
+                        <Border Width="40" Height="40" CornerRadius="8" Background="{StaticResource AiGradientBrush}" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="RobotOutline" Width="22" Height="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Assistant IA" FontSize="15" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
-                            <TextBlock Text="Choisissez qui analyse vos logiciels et répond à vos questions." Style="{StaticResource MutedText}" />
+                            <TextBlock Text="Assistant IA" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
+                            <TextBlock Text="Choisissez qui analyse vos logiciels et répond à vos questions en toute transparence." Style="{StaticResource MutedText}" />
                         </StackPanel>
                     </StackPanel>
 
@@ -66,12 +68,12 @@
                     <TextBlock Text="{Binding ProviderHint}" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
 
                     <!-- Bloc propre à Ollama -->
-                    <Border Margin="0,16,0,0" Padding="18" CornerRadius="10" Background="{StaticResource InputBgBrush}"
+                    <Border Margin="0,16,0,0" Padding="18" CornerRadius="8" Background="{StaticResource InputBgBrush}"
                             BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
                             Visibility="{Binding IsOllama, Converter={StaticResource CustomBoolToVis}}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <controls:Icon Data="{StaticResource Icon.Server}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,10,0" />
+                                <materialDesign:PackIcon Kind="ServerNetwork" Width="18" Height="18" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                                 <TextBlock Text="Ollama en local" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
                             </StackPanel>
 
@@ -103,8 +105,8 @@
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                 <Button Command="{Binding OpenOllamaDownloadCommand}" Style="{StaticResource GhostButton}" Padding="0,4,12,4">
                                     <StackPanel Orientation="Horizontal">
-                                        <controls:Icon Data="{StaticResource Icon.Download}" Width="14" Height="14" Margin="0,0,7,0" />
-                                        <TextBlock Text="Télécharger Ollama" />
+                                        <materialDesign:PackIcon Kind="Download" Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Télécharger Ollama" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                                 <Button Command="{Binding OpenOllamaLibraryCommand}" Style="{StaticResource GhostButton}" Padding="8,4">
@@ -132,7 +134,7 @@
                                          Visibility="{Binding ShowApiKey, Converter={StaticResource CustomBoolToVis}}" />
                                 <Button Grid.Column="1" Command="{Binding ToggleApiKeyVisibilityCommand}" Style="{StaticResource SecondaryButton}" Width="38" Height="38"
                                         Padding="0" Margin="8,0,0,0" ToolTip="Afficher ou masquer la clé">
-                                    <controls:Icon Data="{StaticResource Icon.Eye}" Width="17" Height="17" />
+                                    <materialDesign:PackIcon Kind="EyeOutline" Width="17" Height="17" />
                                 </Button>
                             </Grid>
                             <TextBlock Text="La clé est enregistrée dans le fichier de paramètres de votre profil Windows et n'est envoyée qu'au fournisseur choisi."
@@ -162,7 +164,7 @@
                                    Text="Laissez le modèle vide : le premier modèle installé sera utilisé automatiquement." />
 
                         <!-- Test de connexion -->
-                        <Border Margin="0,18,0,0" Padding="14,12" CornerRadius="10" Background="{StaticResource CardRaisedBrush}">
+                        <Border Margin="0,18,0,0" Padding="14,12" CornerRadius="8" Background="{StaticResource CardRaisedBrush}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -183,29 +185,29 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <Button Grid.Column="2" Command="{Binding TestConnectionCommand}" Style="{StaticResource SecondaryButton}" Margin="14,0,0,0">
+                                <Button Grid.Column="2" Command="{Binding TestConnectionCommand}" Style="{StaticResource SecondaryButton}" Height="34" Margin="14,0,0,0">
                                     <StackPanel Orientation="Horizontal">
-                                        <controls:Icon Data="{StaticResource Icon.Plug}" Width="15" Height="15" Margin="0,0,8,0" />
-                                        <TextBlock Text="Tester la connexion" />
+                                        <materialDesign:PackIcon Kind="LanConnect" Width="15" Height="15" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Tester la connexion" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </Grid>
                         </Border>
                     </StackPanel>
 
-                    <Button Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,20,0,0">
+                    <Button Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" Height="36" HorizontalAlignment="Left" Margin="0,20,0,0">
                         <StackPanel Orientation="Horizontal">
-                            <controls:Icon Data="{StaticResource Icon.Check}" Width="16" Height="16" Foreground="White" Margin="0,0,8,0" StrokeThickness="2.2" />
-                            <TextBlock Text="Enregistrer la configuration IA" />
+                            <materialDesign:PackIcon Kind="Check" Width="16" Height="16" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Enregistrer la configuration IA" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
             </Border>
 
             <!-- ═════════ Préférences ═════════ -->
-            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+            <Border Style="{StaticResource Card}" CornerRadius="8" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
-                    <TextBlock Text="Préférences" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
+                    <TextBlock Text="Préférences Générales" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
                     <CheckBox IsChecked="{Binding ConfirmSensitiveActions}" Margin="0,0,0,16" VerticalContentAlignment="Top">
                         <StackPanel>
                             <TextBlock Text="Demander une confirmation avant les actions sensibles" FontWeight="SemiBold" FontSize="13" />
@@ -225,29 +227,29 @@
                         </StackPanel>
                     </CheckBox>
 
-                    <Button Content="Enregistrer les préférences" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,16,0,0" />
+                    <Button Content="Enregistrer les préférences" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" Height="36" HorizontalAlignment="Left" Margin="0,16,0,0" />
                 </StackPanel>
             </Border>
 
             <!-- ═════════ Sécurité & Réputation (VirusTotal) ═════════ -->
-            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+            <Border Style="{StaticResource Card}" CornerRadius="8" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                        <Border Width="38" Height="38" CornerRadius="19" Background="#1E293B" Margin="0,0,14,0">
-                            <controls:Icon Data="{StaticResource Icon.ShieldCheck}" Width="19" Height="19" Foreground="{StaticResource AccentTextBrush}" StrokeThickness="1.8" />
+                        <Border Width="40" Height="40" CornerRadius="8" Background="#1E293B" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="Réputation des fichiers (VirusTotal)" FontSize="15" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
+                            <TextBlock Text="Réputation des fichiers (VirusTotal)" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
                             <TextBlock Text="Interrogation des moteurs de sécurité pour évaluer la fiabilité des exécutables." Style="{StaticResource MutedText}" />
                         </StackPanel>
                     </StackPanel>
 
                     <!-- Consentement explicite & avertissement de confidentialité -->
-                    <Border Background="{StaticResource BgDarkBrush}" CornerRadius="6" Padding="14,12" Margin="0,0,0,16" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                    <Border Background="{StaticResource BgDarkBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,16" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <controls:Icon Data="{StaticResource Icon.Info}" Width="15" Height="15" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,8,0" />
-                                <TextBlock Text="Protection de la vie privée &amp; Zéro téléversement" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" />
+                                <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Protection de la vie privée &amp; Zéro téléversement" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="SoftwareManager transmet STRICTEMENT l'empreinte SHA-256 du fichier sélectionné. Aucun binaire exécutable, aucun document personnel et aucun nom d'utilisateur n'est téléversé sur Internet."
                                        Style="{StaticResource MutedText}" TextWrapping="Wrap" LineHeight="18" />
@@ -281,16 +283,16 @@
                         <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Width="38" Height="38" Padding="0" Margin="8,0,0,0"
                                 Command="{Binding ToggleVirusTotalKeyVisibilityCommand}"
                                 ToolTip="Afficher ou masquer la clé">
-                            <controls:Icon Data="{StaticResource Icon.Eye}" Width="17" Height="17" />
+                            <materialDesign:PackIcon Kind="EyeOutline" Width="17" Height="17" />
                         </Button>
                     </Grid>
 
-                    <Button Content="Enregistrer la configuration VirusTotal" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" />
+                    <Button Content="Enregistrer la configuration VirusTotal" Command="{Binding SaveSettingsCommand}" Style="{StaticResource PrimaryButton}" Height="36" HorizontalAlignment="Left" />
                 </StackPanel>
             </Border>
 
             <!-- ═════════ Sécurité ═════════ -->
-            <Border Style="{StaticResource Card}" Padding="24" Margin="0,0,0,16">
+            <Border Style="{StaticResource Card}" CornerRadius="8" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <TextBlock Text="Sécurité et vie privée" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
                     <Grid Margin="0,0,0,16">
@@ -298,8 +300,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
-                            <controls:Icon Data="{StaticResource Icon.Shield}" Width="17" Height="17" Foreground="{StaticResource SuccessBrush}" />
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="ShieldLockOutline" Width="18" Height="18" Foreground="{StaticResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Vos données restent sur votre PC" FontWeight="SemiBold" FontSize="13" />
@@ -311,12 +313,12 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
-                            <controls:Icon Data="{StaticResource Icon.ShieldCheck}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" />
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="18" Height="18" Foreground="{StaticResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Garde-fous PathGuard et RegistryGuard" FontWeight="SemiBold" FontSize="13" />
-                            <TextBlock Text="Les racines de Windows (C:\Windows, System32, WindowsApps), les ruches système et vos documents personnels sont protégés." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
+                            <TextBlock Text="Les racines de Windows (C:\Windows, System32, WindowsApps), les ruches système et vos documents personnels sont rigoureusement sanctuarisés." Style="{StaticResource MutedText}" Margin="0,2,0,0" />
                         </StackPanel>
                     </Grid>
                     <Grid Margin="0,0,0,16">
@@ -324,8 +326,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="34" Height="34" CornerRadius="9" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
-                            <controls:Icon Data="{StaticResource Icon.Zap}" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" />
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="LightningBoltOutline" Width="18" Height="18" Foreground="{StaticResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="Désinstallation officielle Windows" FontWeight="SemiBold" FontSize="13" />
@@ -336,9 +338,9 @@
             </Border>
 
             <!-- ═════════ Environnement ═════════ -->
-            <Border Style="{StaticResource Card}" Padding="24">
+            <Border Style="{StaticResource Card}" CornerRadius="8" Padding="24">
                 <StackPanel>
-                    <TextBlock Text="Environnement" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
+                    <TextBlock Text="Environnement Machine" Style="{StaticResource SectionTitle}" FontSize="15" Margin="0,0,0,16" />
                     <Grid Margin="0,0,0,9">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="190" />
