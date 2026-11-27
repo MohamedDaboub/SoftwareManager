@@ -134,6 +134,36 @@ public partial class MainViewModel : ObservableObject
             CurrentTab = MainNavigationTab.AiAssistant;
             _ = AiAssistantVm.SelectSoftware(software);
         };
+
+        // Synchroniser les mises à jour détectées depuis PackageStoreVm vers la liste principale et les KPIs
+        PackageStoreVm.UpdatesChecked += ApplyPackageUpdates;
+    }
+
+    private void ApplyPackageUpdates(IReadOnlyList<Application.Analysis.Packages.PackageUpdateItem> updates)
+    {
+        var byPackageId = updates
+            .Where(u => !string.IsNullOrWhiteSpace(u.PackageId))
+            .GroupBy(u => u.PackageId, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().AvailableVersion, StringComparer.OrdinalIgnoreCase);
+
+        var byName = updates
+            .Where(u => !string.IsNullOrWhiteSpace(u.SoftwareName))
+            .GroupBy(u => u.SoftwareName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().AvailableVersion, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var sw in SoftwareListVm.AllSoftware)
+        {
+            string? newVersion = null;
+            if (!string.IsNullOrWhiteSpace(sw.PackageId) && byPackageId.TryGetValue(sw.PackageId, out var vById))
+                newVersion = vById;
+            else if (byName.TryGetValue(sw.Name, out var vByName))
+                newVersion = vByName;
+
+            sw.AvailableVersion = newVersion;
+        }
+
+        SoftwareListVm.ApplyFiltersAndSort();
+        UpdateGlobalStats(SoftwareListVm.AllSoftware.ToList());
     }
 
     [RelayCommand]
@@ -168,12 +198,17 @@ public partial class MainViewModel : ObservableObject
             }
             else if (tab == MainNavigationTab.StartupAndServices)
             {
+                StartupVm.LoadFromSoftware(SoftwareListVm.AllSoftware);
                 _ = StartupVm.LoadAllAsync();
             }
             else if (tab == MainNavigationTab.AppHealth)
             {
                 AppHealthVm.LoadFromSoftware(SoftwareListVm.AllSoftware);
                 _ = AppHealthVm.LoadAllAsync();
+            }
+            else if (tab == MainNavigationTab.History)
+            {
+                _ = HistoryVm.RefreshLogsAsync();
             }
         }
     }
@@ -221,6 +256,8 @@ public partial class MainViewModel : ObservableObject
             DependencyGraphVm.LoadFromSoftware(enriched);
             SecurityAuditVm.LoadInitialSoftware(enriched);
             DiskOptimizationVm.LoadFromSoftware(enriched);
+            StartupVm.LoadFromSoftware(enriched);
+            AppHealthVm.LoadFromSoftware(enriched);
 
             // Calculer les statistiques globales
             UpdateGlobalStats(enriched);

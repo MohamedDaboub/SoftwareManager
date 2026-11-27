@@ -356,7 +356,14 @@ public partial class SmartCleanupViewModel : ObservableObject
             RefreshDrives();
 
             var drive = SelectedDrive?.DriveLetter ?? "C:";
-            long totalAppsBytes = _currentSoftwareList.Sum(s => s.EstimatedSizeBytes ?? 0);
+            string drivePrefix = drive.TrimEnd('\\') + "\\";
+            long totalAppsBytes = _currentSoftwareList
+                .Where(s =>
+                    (!string.IsNullOrWhiteSpace(s.InstallLocation) &&
+                     s.InstallLocation.StartsWith(drivePrefix, StringComparison.OrdinalIgnoreCase)) ||
+                    (string.IsNullOrWhiteSpace(s.InstallLocation) &&
+                     drive.StartsWith("C", StringComparison.OrdinalIgnoreCase)))
+                .Sum(s => s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0L);
 
             var breakdown = await _diskAnalyzer.GetCategoryBreakdownAsync(drive, totalAppsBytes, cachesTotalBytes: 0);
             CategoryBreakdown = breakdown;

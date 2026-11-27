@@ -47,7 +47,7 @@
                      Padding="14,0"
                      Icon="pack://application:,,,/Application.UI;component/Assets/logo.png" />
 
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" Background="{StaticResource BgAmbientCanvasBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="260" />
                 <ColumnDefinition Width="*" />
@@ -66,7 +66,7 @@
                     <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="18,16,16,14">
                         <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource CardRaisedBrush}"
                                 BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Margin="0,0,12,0" ClipToBounds="True">
-                            <Image Source="/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <Image Source="pack://application:,,,/Application.UI;component/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
@@ -110,7 +110,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="StoreOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#34D399" />
                                     <TextBlock Text="Magasin &amp; Paquets" VerticalAlignment="Center" />
-                                    <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="999" Background="#064E3B" VerticalAlignment="Center"
+                                    <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="5" Background="#064E3B" BorderBrush="#1A34D399" BorderThickness="1" VerticalAlignment="Center"
                                             Visibility="{Binding PackageStoreVm.AvailableUpdatesCount, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="{Binding PackageStoreVm.AvailableUpdatesCount}" FontSize="10" FontWeight="Bold" Foreground="#34D399" />
                                     </Border>
@@ -212,7 +212,7 @@
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="RobotOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#C084FC" />
                                     <TextBlock Text="Assistant IA" VerticalAlignment="Center" />
-                                    <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="999" Background="{StaticResource AiGradientBrush}" VerticalAlignment="Center">
+                                    <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="5" Background="{StaticResource AiGradientBrush}" VerticalAlignment="Center">
                                         <TextBlock Text="IA" FontSize="9.5" FontWeight="Bold" Foreground="White" />
                                     </Border>
                                 </StackPanel>
@@ -266,7 +266,7 @@
                 <Border Grid.Row="0" Background="{StaticResource SidebarBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,10">
                     <UniformGrid Columns="7">
                         <!-- 1. Logiciels détectés -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="3">
+                        <Border Background="{StaticResource StatCardSurfaceBrush}" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -283,7 +283,7 @@
                         </Border>
 
                         <!-- 2. Espace estimé -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="3">
+                        <Border Background="{StaticResource StatCardSurfaceBrush}" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -300,7 +300,7 @@
                         </Border>
 
                         <!-- 3. Mises à jour -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="3">
+                        <Border Background="{StaticResource StatCardSurfaceBrush}" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -317,7 +317,7 @@
                         </Border>
 
                         <!-- 4. Apps système -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="3">
+                        <Border Background="{StaticResource StatCardSurfaceBrush}" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -334,7 +334,7 @@
                         </Border>
 
                         <!-- 5. Outils de dev -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="3">
+                        <Border Background="{StaticResource StatCardSurfaceBrush}" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -351,7 +351,7 @@
                         </Border>
 
                         <!-- 6. Taille inconnue -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="3">
+                        <Border Background="{StaticResource StatCardSurfaceBrush}" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -368,7 +368,7 @@
                         </Border>
 
                         <!-- 7. Désinstallables -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="3">
+                        <Border Background="{StaticResource StatCardSurfaceBrush}" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="3">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -387,7 +387,7 @@
                 </Border>
 
                 <!-- Contenu dynamique (Vue active) -->
-                <Grid Grid.Row="1">
+                <Grid Grid.Row="1" Background="{StaticResource BgAmbientCanvasBrush}">
                     <views:SoftwareListView DataContext="{Binding SoftwareListVm}" 
                                             Visibility="{Binding DataContext.CurrentTab, RelativeSource={RelativeSource AncestorType=Window}, Converter={x:Static views:TabToVisConverter.Instance}, ConverterParameter=SoftwareList}" />
 

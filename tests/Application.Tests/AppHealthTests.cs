@@ -99,6 +99,97 @@ public class AppHealthTests
         Assert.Equal(1, countGhosts);
     }
 
+    [Fact]
+    public void ParseCrashEventsXml_ParsesNamedAndPositionalEvent1000()
+    {
+        var xml = $@"
+<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>
+  <System>
+    <EventID>1000</EventID>
+    <TimeCreated SystemTime='{DateTime.UtcNow.AddMinutes(-10):yyyy-MM-ddTHH:mm:ss.fffZ}' />
+  </System>
+  <EventData>
+    <Data Name='AppName'>CrashyApp.exe</Data>
+    <Data Name='ModuleName'>KERNELBASE.dll</Data>
+    <Data Name='ExceptionCode'>0xc0000005</Data>
+    <Data Name='FaultOffset'>0x000123</Data>
+    <Data Name='AppPath'>C:\Program Files\Crashy\CrashyApp.exe</Data>
+  </EventData>
+</Event>
+<Event xmlns='http://schemas.microsoft.com/win/2004/08/events/event'>
+  <System>
+    <EventID>1000</EventID>
+    <TimeCreated SystemTime='{DateTime.UtcNow.AddMinutes(-5):yyyy-MM-ddTHH:mm:ss.fffZ}' />
+  </System>
+  <EventData>
+    <Data>LegacyApp.exe</Data>
+    <Data>1.0.0</Data>
+    <Data>000000</Data>
+    <Data>ntdll.dll</Data>
+    <Data>10.0</Data>
+    <Data>000000</Data>
+    <Data>0xc0000374</Data>
+    <Data>0x00ff</Data>
+    <Data>1234</Data>
+    <Data>0x0</Data>
+    <Data>D:\Apps\Legacy\LegacyApp.exe</Data>
+  </EventData>
+</Event>";
+
+        var events = ApplicationHealthService.ParseCrashEventsXml(xml, DateTime.Now.AddDays(-7));
+        Assert.Equal(2, events.Count);
+        Assert.Equal("CrashyApp.exe", events[0].ApplicationName);
+        Assert.Equal("KERNELBASE.dll", events[0].FaultingModuleName);
+        Assert.Equal("LegacyApp.exe", events[1].ApplicationName);
+        Assert.Equal("ntdll.dll", events[1].FaultingModuleName);
+        Assert.Equal("0xc0000374", events[1].ExceptionCode);
+    }
+
+    [Fact]
+    public void EvaluateGhostProcess_PreventsFalsePositives()
+    {
+        var visibleDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            @"C:\Program Files\OpenEditor"
+        };
+
+        // Session 0 background service is never a ghost
+        Assert.False(ApplicationHealthService.EvaluateGhostProcess(
+            "MyServiceUpdater", @"C:\Program Files\Other\updater.exe", sessionId: 0, hasVisibleWindow: false, visibleDirs, out _));
+
+        // Dev / compiler daemon in user session is not a ghost
+        Assert.False(ApplicationHealthService.EvaluateGhostProcess(
+            "MSBuild", @"C:\Program Files\dotnet\MSBuild.exe", sessionId: 1, hasVisibleWindow: false, visibleDirs, out _));
+
+        // Helper whose parent GUI folder IS visible is not a ghost
+        Assert.False(ApplicationHealthService.EvaluateGhostProcess(
+            "crashpad_handler", @"C:\Program Files\OpenEditor\crashpad_handler.exe", sessionId: 1, hasVisibleWindow: false, visibleDirs, out _));
+
+        // Orphan updater/crashpad with NO open parent GUI window IS a ghost
+        Assert.True(ApplicationHealthService.EvaluateGhostProcess(
+            "crashpad_handler", @"C:\Program Files\ClosedApp\crashpad_handler.exe", sessionId: 1, hasVisibleWindow: false, visibleDirs, out string? reason));
+        Assert.False(string.IsNullOrWhiteSpace(reason));
+    }
+
+    [Fact]
+    public void FindMatchingSoftware_DoesNotMatchShortOrPartialPrefixes()
+    {
+        var list = new List<InstalledSoftware>
+        {
+            new() { Id = "1", Name = "CodeMeter", InstallLocation = @"C:\Program Files\CodeMeter" },
+            new() { Id = "2", Name = "Discord", InstallLocation = @"C:\Users\Test\AppData\Local\Discord" }
+        };
+
+        // Short process "cmd" or ambiguous prefix "cod" must NOT match "CodeMeter"
+        Assert.Null(ApplicationHealthService.FindMatchingSoftware(@"C:\Temp\cmd.exe", "cmd", list));
+        Assert.Null(ApplicationHealthService.FindMatchingSoftware(@"C:\Temp\Code.exe", "Code", list));
+
+        // Valid path inside InstallLocation DOES match
+        var matched = ApplicationHealthService.FindMatchingSoftware(
+            @"C:\Users\Test\AppData\Local\Discord\app-1.0\Discord.exe", "Discord", list);
+        Assert.Equal("2", matched?.Id);
+    }
+
     private class FakeApplicationHealthService : IApplicationHealthService
     {
         public Task<FileLockDiagnostic> DiagnoseLocksAsync(string path, IReadOnlyList<InstalledSoftware>? softwareList = null, CancellationToken cancellationToken = default)

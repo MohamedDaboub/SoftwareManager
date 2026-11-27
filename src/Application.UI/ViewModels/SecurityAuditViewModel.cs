@@ -86,18 +86,27 @@ public partial class SecurityAuditViewModel : ObservableObject
     partial void OnSelectedFilterChanged(string value) => ApplyFilter();
 
     /// <summary>
-    /// Initialise la vue avec la liste actuelle des logiciels si l'audit n'a pas encore été lancé.
+    /// Synchronise la vue avec la liste actuelle des logiciels tout en préservant les rapports déjà analysés.
     /// </summary>
     public void LoadInitialSoftware(IEnumerable<InstalledSoftware> softwareList)
     {
-        if (_allReports.Count > 0) return;
+        var existingById = _allReports
+            .Where(r => r.IsAnalyzed)
+            .ToDictionary(r => r.Software.Id, StringComparer.OrdinalIgnoreCase);
 
         var list = softwareList.ToList();
-        _allReports = list.Select(s => new SoftwareSecurityReport
+        _allReports = list.Select(s =>
         {
-            Software = s,
-            MainExecutablePath = _securityService.FindMainExecutable(s),
-            IsAnalyzed = false
+            if (existingById.TryGetValue(s.Id, out var analyzed))
+            {
+                return analyzed;
+            }
+            return new SoftwareSecurityReport
+            {
+                Software = s,
+                MainExecutablePath = _securityService.FindMainExecutable(s),
+                IsAnalyzed = false
+            };
         }).ToList();
 
         UpdateCounts();

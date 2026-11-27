@@ -85,4 +85,23 @@ public class ConverterTests
         item.StatusText = "Installation en cours...";
         Assert.Contains("StatusText", changedProps);
     }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public void InvertBoolConverter_InvertsCorrectly(bool input, bool expected)
+    {
+        var converter = new InvertBoolConverter();
+        Assert.Equal(expected, converter.Convert(input, typeof(bool), null, CultureInfo.InvariantCulture));
+        Assert.Equal(expected, converter.ConvertBack(input, typeof(bool), null, CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void StringEmptyToVisibilityConverter_HandlesNullEmptyAndText()
+    {
+        var converter = new StringEmptyToVisibilityConverter();
+        Assert.Equal(Visibility.Visible, converter.Convert(null, typeof(Visibility), null, CultureInfo.InvariantCulture));
+        Assert.Equal(Visibility.Visible, converter.Convert("", typeof(Visibility), null, CultureInfo.InvariantCulture));
+        Assert.Equal(Visibility.Collapsed, converter.Convert("search", typeof(Visibility), null, CultureInfo.InvariantCulture));
+    }
 }

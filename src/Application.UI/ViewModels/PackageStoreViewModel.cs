@@ -41,6 +41,8 @@ public partial class PackageStoreViewModel : ObservableObject
 
     public bool HasUpdates => AvailableUpdates.Count > 0;
 
+    public event Action<IReadOnlyList<Application.Analysis.Packages.PackageUpdateItem>>? UpdatesChecked;
+
     [ObservableProperty]
     private int _availableUpdatesCount;
 
@@ -162,6 +164,7 @@ public partial class PackageStoreViewModel : ObservableObject
 
             AvailableUpdatesCount = AvailableUpdates.Count;
             OnPropertyChanged(nameof(HasUpdates));
+            UpdatesChecked?.Invoke(AvailableUpdates.ToList());
             StatusMessage = AvailableUpdatesCount > 0
                 ? $"{AvailableUpdatesCount} mise(s) à jour officielle(s) disponible(s)."
                 : "Tous vos logiciels gérés sont à jour.";

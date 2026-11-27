@@ -231,8 +231,8 @@
                                                                     <ColumnDefinition Width="Auto" />
                                                                 </Grid.ColumnDefinitions>
                                                                 <TextBlock Grid.Column="0" Text="{Binding TargetComponentName}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" />
-                                                                <Border Grid.Column="1" Background="{Binding CertaintyColor}" CornerRadius="4" Padding="6,1">
-                                                                    <TextBlock Text="{Binding CertaintyBadge}" Foreground="Black" FontWeight="Bold" FontSize="10" />
+                                                                <Border Grid.Column="1" Background="#141B29" BorderBrush="{Binding CertaintyColor}" BorderThickness="1" CornerRadius="5" Padding="6,1">
+                                                                    <TextBlock Text="{Binding CertaintyBadge}" Foreground="{Binding CertaintyColor}" FontWeight="SemiBold" FontSize="10" />
                                                                 </Border>
                                                             </Grid>
                                                             <TextBlock Text="{Binding MethodBadge, StringFormat='Méthode : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" Margin="0,2,0,0" />
@@ -319,8 +319,8 @@
                                 <DataGridTemplateColumn Header="Mode de Gestion" Width="1.4*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border Background="{Binding ManagedColor}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding ManagedBadge}" FontSize="10.5" Foreground="Black" FontWeight="Bold" />
+                                            <Border Background="#141B29" BorderBrush="{Binding ManagedColor}" BorderThickness="1" CornerRadius="5" Padding="7,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ManagedBadge}" FontSize="10.5" Foreground="{Binding ManagedColor}" FontWeight="SemiBold" />
                                             </Border>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>

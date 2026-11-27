@@ -43,7 +43,7 @@ public static class AiProviderInfo
 
     public static string DefaultModel(string? provider) => provider?.Trim() switch
     {
-        _ when Is(provider, Claude) => "claude-sonnet-5-5",
+        _ when Is(provider, Claude) => "claude-sonnet-4-5",
         _ when Is(provider, Gemini) => "gemini-2.5-flash",
         _ when Is(provider, OpenAi) => "gpt-4o-mini",
         _ => "" // Ollama : on choisit automatiquement parmi les modèles installés

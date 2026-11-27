@@ -209,6 +209,7 @@
 
                 <!-- Search Box -->
                 <TextBox Grid.Column="2" Width="280" Height="36" Style="{StaticResource SearchBoxStyle}"
+                         Tag="Rechercher un programme, éditeur ou service…"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
         </Border>
@@ -218,19 +219,40 @@
             <!-- TAB 0 : PROGRAMMES AU DÉMARRAGE -->
             <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=0, Mode=OneWay}">
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
-                    <DataGrid ItemsSource="{Binding FilteredStartupItems}"
-                              SelectedItem="{Binding SelectedStartupItem}"
-                              Style="{DynamicResource ModernDataGrid}"
-                              AutoGenerateColumns="False"
-                              IsReadOnly="True"
-                              SelectionMode="Single"
-                              GridLinesVisibility="Horizontal">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Filtre d'impact au démarrage -->
+                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Filtrer par impact :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <ComboBox SelectedValue="{Binding SelectedImpactFilter, Mode=TwoWay}" SelectedValuePath="Content" Width="150" Height="30">
+                                    <ComboBoxItem Content="Tous" />
+                                    <ComboBoxItem Content="Élevé" />
+                                    <ComboBoxItem Content="Moyen" />
+                                    <ComboBoxItem Content="Faible" />
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredStartupItems}"
+                                  SelectedItem="{Binding SelectedStartupItem}"
+                                  Style="{DynamicResource ModernDataGrid}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  SelectionMode="Single"
+                                  GridLinesVisibility="Horizontal">
                         <DataGrid.Columns>
                             <!-- Activer / Désactiver -->
                             <DataGridTemplateColumn Header="État" Width="80">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <ToggleButton IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                      IsEnabled="{Binding IsProtected, Converter={StaticResource InvertBool}}"
                                                       Command="{Binding DataContext.ToggleStartupItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                       CommandParameter="{Binding}"
                                                       HorizontalAlignment="Center"
@@ -301,6 +323,7 @@
                             <DataGridTextColumn Header="Ligne de commande" Binding="{Binding CommandLine}" Width="2*" />
                         </DataGrid.Columns>
                     </DataGrid>
+                    </Grid>
                 </Border>
             </Grid>
 
@@ -397,17 +420,32 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <!-- Actions : Démarrer/Arrêter -->
-                                <DataGridTemplateColumn Header="Actions" Width="140">
+                                <!-- Actions : Démarrer/Arrêter & Mode de démarrage -->
+                                <DataGridTemplateColumn Header="Actions" Width="255">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Button Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" Margin="0,0,6,0"
                                                         Command="{Binding DataContext.ToggleServiceStateCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                         CommandParameter="{Binding}"
-                                                        IsEnabled="{Binding IsProtected, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                                        IsEnabled="{Binding IsProtected, Converter={StaticResource InvertBool}}">
                                                     <TextBlock Text="{Binding Status, Converter={x:Static converters:ServiceActionLabelConverter.Instance}}" FontSize="11.5" />
                                                 </Button>
+                                                <Button Style="{StaticResource GhostButton}" Height="26" Padding="7,0" Margin="0,0,2,0"
+                                                        Content="Auto" ToolTip="Démarrage automatique"
+                                                        Command="{Binding DataContext.SetServiceAutomaticCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding IsProtected, Converter={StaticResource InvertBool}}" />
+                                                <Button Style="{StaticResource GhostButton}" Height="26" Padding="7,0" Margin="0,0,2,0"
+                                                        Content="Manuel" ToolTip="Démarrage manuel"
+                                                        Command="{Binding DataContext.SetServiceManualCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding IsProtected, Converter={StaticResource InvertBool}}" />
+                                                <Button Style="{StaticResource GhostButton}" Height="26" Padding="7,0"
+                                                        Content="Désact." ToolTip="Désactiver le service"
+                                                        Command="{Binding DataContext.SetServiceDisabledCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}"
+                                                        IsEnabled="{Binding IsProtected, Converter={StaticResource InvertBool}}" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -452,7 +490,7 @@
                                             <CheckBox IsChecked="{Binding IsEnabled, Mode=OneWay}"
                                                       Command="{Binding DataContext.ToggleScheduledTaskCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                       CommandParameter="{Binding}"
-                                                      IsEnabled="{Binding IsProtected, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                                                      IsEnabled="{Binding IsProtected, Converter={StaticResource InvertBool}}"
                                                       HorizontalAlignment="Center"
                                                       ToolTip="Activer ou suspendre cette tâche planifiée" />
                                         </DataTemplate>

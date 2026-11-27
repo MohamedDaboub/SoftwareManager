@@ -119,6 +119,40 @@ public class StartupManagerTests
         Assert.Equal(3, countAll);
     }
 
+    [Fact]
+    public void PathStartsWith_EnforcesBoundariesAndSkipsGenericRoots()
+    {
+        Assert.True(StartupManagerService.PathStartsWith(@"C:\Program Files\Vendor\App\sub\run.exe", @"C:\Program Files\Vendor\App\"));
+        Assert.False(StartupManagerService.PathStartsWith(@"C:\Program Files\Vendor\App2\run.exe", @"C:\Program Files\Vendor\App"));
+        Assert.False(StartupManagerService.PathStartsWith(@"C:\Program Files\Vendor\App\run.exe", @"C:\Program Files"));
+        Assert.False(StartupManagerService.PathStartsWith(@"C:\Windows\System32\svchost.exe", @"C:\"));
+    }
+
+    [Theory]
+    [InlineData(@"\SystemRoot\System32\svchost.exe -k netsvcs", true)]
+    [InlineData(@"System32\spoolsv.exe", true)]
+    [InlineData(@"C:\Windows\System32\SecurityHealthService.exe", true)]
+    [InlineData(@"C:\Program Files\Discord\Discord.exe", false)]
+    public void IsWindowsSystemBinary_DetectsWindowsPathsAccurately(string rawCommand, bool expectedSystem)
+    {
+        string exe = StartupManagerService.ExtractExecutablePath(rawCommand);
+        Assert.Equal(expectedSystem, StartupManagerService.IsWindowsSystemBinary(exe));
+    }
+
+    [Fact]
+    public void StartupItem_RaisesPropertyChanged_WhenIsEnabledChanges()
+    {
+        var item = new StartupItem { Name = "Discord", IsEnabled = true };
+        var changed = new List<string>();
+        item.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName != null) changed.Add(e.PropertyName);
+        };
+
+        item.IsEnabled = false;
+        Assert.Contains(nameof(StartupItem.IsEnabled), changed);
+    }
+
     private class FakeStartupManagerService : IStartupManagerService
     {
         public Task<List<StartupItem>> GetStartupItemsAsync(IReadOnlyList<InstalledSoftware>? softwareList = null, CancellationToken cancellationToken = default)

@@ -281,10 +281,28 @@ public partial class StartupAndServicesViewModel : ObservableObject
     }
 
     [RelayCommand]
+    public Task SetServiceAutomaticAsync(BackgroundServiceItem? service) =>
+        ChangeServiceStartupTypeCoreAsync(service, ServiceStartupType.Automatic);
+
+    [RelayCommand]
+    public Task SetServiceManualAsync(BackgroundServiceItem? service) =>
+        ChangeServiceStartupTypeCoreAsync(service, ServiceStartupType.Manual);
+
+    [RelayCommand]
+    public Task SetServiceDisabledAsync(BackgroundServiceItem? service) =>
+        ChangeServiceStartupTypeCoreAsync(service, ServiceStartupType.Disabled);
+
+    [RelayCommand]
     public async Task ChangeServiceStartupTypeAsync(object? parameter)
     {
         if (parameter is not object[] args || args.Length < 2) return;
         if (args[0] is not BackgroundServiceItem service || args[1] is not ServiceStartupType newType) return;
+        await ChangeServiceStartupTypeCoreAsync(service, newType);
+    }
+
+    private async Task ChangeServiceStartupTypeCoreAsync(BackgroundServiceItem? service, ServiceStartupType newType)
+    {
+        if (service == null) return;
 
         if (service.IsProtected)
         {

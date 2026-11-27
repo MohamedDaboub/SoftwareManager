@@ -117,8 +117,8 @@
                                         <DataGridTemplateColumn Header="Opération" Width="1.6*">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="{Binding OperationColor}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center">
-                                                        <TextBlock Text="{Binding OperationBadge}" FontSize="10.5" Foreground="Black" FontWeight="Bold" />
+                                                    <Border Background="#141B29" BorderBrush="{Binding OperationColor}" BorderThickness="1" CornerRadius="5" Padding="7,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding OperationBadge}" FontSize="10.5" Foreground="{Binding OperationColor}" FontWeight="SemiBold" />
                                                     </Border>
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
@@ -207,8 +207,8 @@
 
                                         <!-- Badge Opération et Réversibilité -->
                                         <WrapPanel Margin="0,0,0,12">
-                                            <Border Background="{Binding SelectedRecoveryRecord.OperationColor}" CornerRadius="4" Padding="6,2" Margin="0,0,6,4">
-                                                <TextBlock Text="{Binding SelectedRecoveryRecord.OperationBadge}" FontSize="11" Foreground="Black" FontWeight="Bold" />
+                                            <Border Background="#141B29" BorderBrush="{Binding SelectedRecoveryRecord.OperationColor}" BorderThickness="1" CornerRadius="5" Padding="7,2" Margin="0,0,6,4">
+                                                <TextBlock Text="{Binding SelectedRecoveryRecord.OperationBadge}" FontSize="11" Foreground="{Binding SelectedRecoveryRecord.OperationColor}" FontWeight="SemiBold" />
                                             </Border>
                                             <Border Background="#1C2E3D" CornerRadius="4" Padding="6,2" Margin="0,0,6,4">
                                                 <TextBlock Text="{Binding SelectedRecoveryRecord.ReversibilityBadge}" FontSize="11" Foreground="{Binding SelectedRecoveryRecord.ReversibilityColor}" FontWeight="SemiBold" />

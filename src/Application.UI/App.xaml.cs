@@ -136,7 +136,10 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<ISoftwareStorage>(),
             () => sp.GetRequiredService<MainViewModel>().ScanAllCommand.ExecuteAsync(null),
             sp.GetRequiredService<IOrphanSoftwareCleaner>(),
-            sp.GetRequiredService<Application.Analysis.Security.ISoftwareSecurityService>()));
+            sp.GetRequiredService<Application.Analysis.Security.ISoftwareSecurityService>(),
+            sp.GetRequiredService<ResidualsViewModel>(),
+            sp.GetRequiredService<IRecoveryService>(),
+            () => sp.GetRequiredService<MainViewModel>().CurrentTab = MainNavigationTab.Residuals));
 
         services.AddSingleton<SmartCleanupViewModel>(sp => new SmartCleanupViewModel(
             sp.GetRequiredService<CleanupAnalyzer>(),
@@ -162,7 +165,8 @@ public partial class App : System.Windows.Application
 
         services.AddSingleton<ResidualsViewModel>(sp => new ResidualsViewModel(
             sp.GetRequiredService<ResidualAnalyzer>(),
-            sp.GetRequiredService<IDialogService>()));
+            sp.GetRequiredService<IDialogService>(),
+            sp.GetRequiredService<IRecoveryService>()));
         services.AddSingleton<PackageStoreViewModel>(sp => new PackageStoreViewModel(
             sp.GetRequiredService<IPackageManagerService>(),
             sp.GetRequiredService<ISoftwareStorage>(),

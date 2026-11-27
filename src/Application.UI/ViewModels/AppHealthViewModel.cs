@@ -198,10 +198,14 @@ public partial class AppHealthViewModel : ObservableObject
                 foreach (var s in AvailableSoftware)
                 {
                     int cCount = crashes.Count(c => c.LinkedSoftwareId == s.Id);
-                    int sScore = cCount == 0 ? 100 : cCount == 1 ? 85 : cCount <= 3 ? 65 : 40;
+                    int sScore = cCount == 0 ? 100 : cCount == 1 ? 85 : cCount <= 4 ? 65 : 40;
                     totalScore += sScore;
                 }
                 AverageStabilityScore = totalScore / AvailableSoftware.Count;
+            }
+            else if (crashes.Count > 0)
+            {
+                AverageStabilityScore = Math.Max(40, 100 - crashes.Count * 5);
             }
             else
             {

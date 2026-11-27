@@ -19,6 +19,7 @@ public partial class SettingsView : UserControl
             {
                 vm.PropertyChanged += OnViewModelChanged;
                 PushKeyToBox(vm);
+                PushVtKeyToBox(vm);
             }
         };
 

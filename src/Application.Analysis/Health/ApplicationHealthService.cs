@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Text.RegularExpressions;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Xml.Linq;
+using Application.Analysis.Startup;
 using Application.Core.Models;
 
 namespace Application.Analysis.Health;
@@ -14,11 +17,28 @@ public class ApplicationHealthService : IApplicationHealthService
 {
     private readonly IRestartManagerService _restartManager;
 
-    private static readonly HashSet<string> KnownGhostKeywords = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> KnownCrashOrphanKeywords = new(StringComparer.OrdinalIgnoreCase)
     {
-        "crashpad", "crashhandler", "werfault", "update", "updater",
-        "helper", "background", "agent", "telemetry", "watcher"
+        "crashpad", "crashhandler", "werfault", "wermgr"
     };
+
+    private static readonly HashSet<string> KnownHelperKeywords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "updater", "update", "helper", "telemetry", "watcher", "agent"
+    };
+
+    private static readonly HashSet<string> ProtectedDevOrSystemProcessNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "svchost", "dwm", "csrss", "smss", "wininit", "winlogon", "services", "lsass",
+        "fontdrvhost", "audiodg", "spoolsv", "taskhostw", "sihost", "explorer",
+        "searchindexer", "searchhost", "shellexperiencehost", "startmenuexperiencehost",
+        "textinputhost", "ctfmon", "conhost", "runtimebroker", "applicationframehost",
+        "securityhealthservice", "securityhealthsystray", "msmpeng", "nissrv",
+        "msbuild", "vbcscompiler", "dotnet", "devenv", "servicehub"
+    };
+
+    private static readonly string WindowsDir =
+        Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\');
 
     public ApplicationHealthService(IRestartManagerService? restartManager = null)
     {
@@ -40,7 +60,6 @@ public class ApplicationHealthService : IApplicationHealthService
 
         var lockingProcesses = await _restartManager.FindLockingProcessesAsync(new[] { path }, cancellationToken);
 
-        // Enrich with installed software links
         if (softwareList != null && softwareList.Count > 0)
         {
             foreach (var proc in lockingProcesses)
@@ -57,14 +76,9 @@ public class ApplicationHealthService : IApplicationHealthService
         diagnostic.LockingProcesses = lockingProcesses;
         diagnostic.IsLocked = lockingProcesses.Count > 0;
 
-        if (diagnostic.IsLocked)
-        {
-            diagnostic.DiagnosticMessage = $"{lockingProcesses.Count} processus verrouille(nt) ce composant. Arrêtez-les proprement avant toute désinstallation ou mise à jour.";
-        }
-        else
-        {
-            diagnostic.DiagnosticMessage = "Aucun verrou actif. Les fichiers applicatifs sont libres d'accès.";
-        }
+        diagnostic.DiagnosticMessage = diagnostic.IsLocked
+            ? $"{lockingProcesses.Count} processus verrouille(nt) ce composant. Arrêtez-les proprement avant toute désinstallation ou mise à jour."
+            : "Aucun verrou actif. Les fichiers applicatifs sont libres d'accès.";
 
         return diagnostic;
     }
@@ -76,13 +90,7 @@ public class ApplicationHealthService : IApplicationHealthService
             return await _restartManager.KillProcessAsync(processId, cancellationToken);
         }
 
-        bool graceful = await _restartManager.CloseProcessGracefullyAsync(processId, 3000, cancellationToken);
-        if (!graceful)
-        {
-            // If graceful failed, caller can request force kill
-            return false;
-        }
-        return true;
+        return await _restartManager.CloseProcessGracefullyAsync(processId, 3000, cancellationToken);
     }
 
     public async Task<List<SoftwareAggregatedFootprint>> GetSoftwareFootprintsAsync(
@@ -95,76 +103,74 @@ public class ApplicationHealthService : IApplicationHealthService
             var unlinkedProcesses = new List<SoftwareProcessFootprint>();
 
             var allProcesses = Process.GetProcesses();
+            var snapshots = new List<(int Id, int SessionId, string Name, string ExePath, string WindowTitle, bool HasWindow, long WorkingSet, long PrivateMemory, int Threads, DateTime? StartTime)>(allProcesses.Length);
+            var visibleExeDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var proc in allProcesses)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-
                 if (proc.Id <= 4) continue;
-
-                string procName = proc.ProcessName;
-                string exePath = "";
-                string windowTitle = "";
-                bool hasWindow = false;
-                long workingSet = 0;
-                long privateMemory = 0;
-                int threadCount = 0;
-                DateTime? startTime = null;
 
                 try
                 {
-                    windowTitle = proc.MainWindowTitle;
-                    hasWindow = proc.MainWindowHandle != IntPtr.Zero && !string.IsNullOrWhiteSpace(windowTitle);
-                    workingSet = proc.WorkingSet64;
-                    privateMemory = proc.PrivateMemorySize64;
-                    threadCount = proc.Threads.Count;
-                    startTime = proc.StartTime;
+                    string procName = proc.ProcessName;
+                    int sessionId = proc.SessionId;
+                    string windowTitle = proc.MainWindowTitle;
+                    bool hasWindow = proc.MainWindowHandle != IntPtr.Zero && !string.IsNullOrWhiteSpace(windowTitle);
+                    long workingSet = proc.WorkingSet64;
+                    long privateMemory = proc.PrivateMemorySize64;
+                    int threadCount = proc.Threads.Count;
+                    DateTime? startTime = null;
+                    try { startTime = proc.StartTime; } catch { }
+
+                    string exePath = "";
                     try { exePath = proc.MainModule?.FileName ?? ""; } catch { }
+
+                    if (hasWindow && !string.IsNullOrWhiteSpace(exePath))
+                    {
+                        string? dir = Path.GetDirectoryName(exePath);
+                        if (!string.IsNullOrWhiteSpace(dir))
+                            visibleExeDirs.Add(dir.TrimEnd('\\'));
+                    }
+
+                    snapshots.Add((proc.Id, sessionId, procName, exePath, windowTitle, hasWindow, workingSet, privateMemory, threadCount, startTime));
                 }
                 catch
                 {
-                    // Process may have exited or requires elevation
-                    continue;
+                    // Process exited or access denied
                 }
-
-                bool isGhost = false;
-                string? ghostReason = null;
-
-                // Ghost detection: no visible window and running background agent or long elapsed time
-                if (!hasWindow)
+                finally
                 {
-                    if (KnownGhostKeywords.Any(k => procName.Contains(k, StringComparison.OrdinalIgnoreCase)))
-                    {
-                        isGhost = true;
-                        ghostReason = "Agent d'arrière-plan ou rapporteur de crash sans interface";
-                    }
-                    else if (startTime.HasValue && (DateTime.Now - startTime.Value).TotalMinutes > 15)
-                    {
-                        isGhost = true;
-                        ghostReason = "Processus d'arrière-plan actif prolongé sans fenêtre ouverte";
-                    }
+                    proc.Dispose();
                 }
+            }
+
+            foreach (var p in snapshots)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                bool isGhost = EvaluateGhostProcess(
+                    p.Name, p.ExePath, p.SessionId, p.HasWindow, visibleExeDirs, out string? ghostReason);
 
                 var footprint = new SoftwareProcessFootprint
                 {
-                    ProcessId = proc.Id,
-                    ProcessName = procName,
-                    ExecutablePath = exePath,
-                    WorkingSetBytes = workingSet,
-                    PrivateMemoryBytes = privateMemory,
-                    ThreadCount = threadCount,
-                    StartTime = startTime,
-                    MainWindowTitle = windowTitle,
-                    HasVisibleWindow = hasWindow,
+                    ProcessId = p.Id,
+                    ProcessName = p.Name,
+                    ExecutablePath = p.ExePath,
+                    WorkingSetBytes = p.WorkingSet,
+                    PrivateMemoryBytes = p.PrivateMemory,
+                    ThreadCount = p.Threads,
+                    StartTime = p.StartTime,
+                    MainWindowTitle = p.WindowTitle,
+                    HasVisibleWindow = p.HasWindow,
                     IsGhostProcess = isGhost,
                     GhostReason = ghostReason
                 };
 
-                // Link to software
                 InstalledSoftware? match = null;
                 if (softwareList != null && softwareList.Count > 0)
                 {
-                    match = FindMatchingSoftware(exePath, procName, softwareList);
+                    match = FindMatchingSoftware(p.ExePath, p.Name, softwareList);
                 }
 
                 if (match != null)
@@ -185,27 +191,20 @@ public class ApplicationHealthService : IApplicationHealthService
                     }
 
                     agg.Processes.Add(footprint);
-                    agg.TotalWorkingSetBytes += workingSet;
-                    agg.TotalPrivateMemoryBytes += privateMemory;
+                    agg.TotalWorkingSetBytes += p.WorkingSet;
+                    agg.TotalPrivateMemoryBytes += p.PrivateMemory;
                 }
-                else
+                else if (!string.IsNullOrEmpty(p.ExePath) && !IsWindowsSystemExecutable(p.ExePath, p.Name))
                 {
-                    // Only keep standalone third-party processes that consume memory
-                    if (!string.IsNullOrEmpty(exePath) &&
-                        !exePath.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase))
-                    {
-                        unlinkedProcesses.Add(footprint);
-                    }
+                    unlinkedProcesses.Add(footprint);
                 }
             }
 
-            // Create standalone footprints for significant unlinked third-party processes
-            var unlinkedGroups = unlinkedProcesses.GroupBy(p => p.ProcessName, StringComparer.OrdinalIgnoreCase);
-            foreach (var g in unlinkedGroups)
+            foreach (var g in unlinkedProcesses.GroupBy(p => p.ProcessName, StringComparer.OrdinalIgnoreCase))
             {
                 var list = g.ToList();
                 long totalWs = list.Sum(p => p.WorkingSetBytes);
-                if (totalWs > 5 * 1024 * 1024) // > 5 MB
+                if (totalWs > 5 * 1024 * 1024)
                 {
                     var agg = new SoftwareAggregatedFootprint
                     {
@@ -227,6 +226,58 @@ public class ApplicationHealthService : IApplicationHealthService
         }, cancellationToken);
     }
 
+    public static bool EvaluateGhostProcess(
+        string processName,
+        string executablePath,
+        int sessionId,
+        bool hasVisibleWindow,
+        IReadOnlySet<string> visibleExecutableDirs,
+        out string? ghostReason)
+    {
+        ghostReason = null;
+        if (hasVisibleWindow || sessionId == 0)
+            return false;
+
+        if (IsWindowsSystemExecutable(executablePath, processName) ||
+            ProtectedDevOrSystemProcessNames.Any(sys => processName.StartsWith(sys, StringComparison.OrdinalIgnoreCase)))
+            return false;
+
+        string? parentDir = string.IsNullOrWhiteSpace(executablePath)
+            ? null
+            : Path.GetDirectoryName(executablePath)?.TrimEnd('\\');
+        bool parentAppVisible = !string.IsNullOrEmpty(parentDir) && visibleExecutableDirs.Contains(parentDir);
+
+        if (KnownCrashOrphanKeywords.Any(k => processName.Contains(k, StringComparison.OrdinalIgnoreCase)))
+        {
+            if (parentAppVisible) return false;
+            ghostReason = "Rapporteur d'erreur / crash handler résiduel sans application parente ouverte";
+            return true;
+        }
+
+        if (!parentAppVisible &&
+            KnownHelperKeywords.Any(k => processName.Contains(k, StringComparison.OrdinalIgnoreCase)))
+        {
+            ghostReason = "Agent ou utilitaire de mise à jour actif en arrière-plan sans fenêtre principale";
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsWindowsSystemExecutable(string? executablePath, string processName)
+    {
+        if (ProtectedDevOrSystemProcessNames.Contains(processName))
+            return true;
+
+        if (string.IsNullOrWhiteSpace(executablePath))
+            return false;
+
+        string normalized = executablePath.Trim().Trim('"').Replace('/', '\\');
+        return normalized.StartsWith(WindowsDir + "\\", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains(@"\WindowsApps\Microsoft.", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains(@"\Windows Defender\", StringComparison.OrdinalIgnoreCase);
+    }
+
     public async Task<bool> TerminateGhostProcessAsync(int processId, CancellationToken cancellationToken = default)
     {
         return await _restartManager.CloseProcessGracefullyAsync(processId, 2500, cancellationToken) ||
@@ -240,7 +291,6 @@ public class ApplicationHealthService : IApplicationHealthService
     {
         return await Task.Run(() =>
         {
-            var crashEvents = new List<SoftwareCrashEvent>();
             DateTime cutoff = DateTime.Now.AddDays(-days);
 
             try
@@ -248,68 +298,19 @@ public class ApplicationHealthService : IApplicationHealthService
                 var psi = new ProcessStartInfo
                 {
                     FileName = "wevtutil.exe",
-                    Arguments = "qe Application \"/q:*[System[(EventID=1000 or EventID=1001)]]\" /f:text /c:50 /rd:true",
+                    Arguments = "qe Application \"/q:*[System[(EventID=1000 or EventID=1001)]]\" /f:xml /c:50 /rd:true",
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     CreateNoWindow = true,
-                    StandardOutputEncoding = System.Text.Encoding.UTF8
+                    StandardOutputEncoding = Encoding.UTF8
                 };
 
                 using var proc = Process.Start(psi);
                 if (proc != null)
                 {
                     string output = proc.StandardOutput.ReadToEnd();
-                    proc.WaitForExit(4000);
-
-                    var rawEvents = output.Split(new[] { "Event[" }, StringSplitOptions.RemoveEmptyEntries);
-                    foreach (var rawEvt in rawEvents)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-
-                        string dateStr = ExtractRegex(rawEvt, @"Date:\s*([^\r\n]+)") ?? "";
-                        DateTime timeStamp = DateTime.TryParse(dateStr, out var dt) ? dt.ToLocalTime() : DateTime.Now;
-
-                        if (timeStamp < cutoff) continue;
-
-                        string eventIdStr = ExtractRegex(rawEvt, @"Event ID:\s*(\d+)") ?? "1000";
-                        int.TryParse(eventIdStr, out int eventId);
-
-                        string appName = ExtractRegex(rawEvt, @"(?:Nom de l'application défaillante|Faulting application name)\s*:\s*([^,\r\n]+)") ?? "";
-                        string appPath = ExtractRegex(rawEvt, @"(?:Chemin de l'application défaillante|Faulting application path)\s*:\s*([^\r\n]+)") ?? "";
-                        string modName = ExtractRegex(rawEvt, @"(?:Nom du module défaillant|Faulting module name)\s*:\s*([^,\r\n]+)") ?? "";
-                        string excCode = ExtractRegex(rawEvt, @"(?:Code d'exception|Exception code)\s*:\s*([^,\r\n]+)") ?? "";
-                        string faultOffset = ExtractRegex(rawEvt, @"(?:Décalage d'erreur|Fault offset)\s*:\s*([^,\r\n]+)") ?? "";
-
-                        if (string.IsNullOrWhiteSpace(appName) && !string.IsNullOrWhiteSpace(appPath))
-                            appName = Path.GetFileName(appPath);
-
-                        if (string.IsNullOrWhiteSpace(appName) && string.IsNullOrWhiteSpace(appPath))
-                            continue;
-
-                        var crashEvent = new SoftwareCrashEvent
-                        {
-                            EventId = eventId,
-                            Timestamp = timeStamp,
-                            ApplicationName = appName.Trim(),
-                            ApplicationPath = appPath.Trim(),
-                            FaultingModuleName = modName.Trim(),
-                            ExceptionCode = excCode.Trim(),
-                            FaultOffset = faultOffset.Trim(),
-                            RawMessage = rawEvt
-                        };
-
-                        if (softwareList != null && softwareList.Count > 0)
-                        {
-                            var match = FindMatchingSoftware(crashEvent.ApplicationPath, crashEvent.ApplicationName, softwareList);
-                            if (match != null)
-                            {
-                                crashEvent.LinkedSoftwareId = match.Id;
-                                crashEvent.LinkedSoftwareName = match.Name;
-                            }
-                        }
-
-                        crashEvents.Add(crashEvent);
-                    }
+                    proc.WaitForExit(5000);
+                    return ParseCrashEventsXml(output, cutoff, softwareList);
                 }
             }
             catch (Exception ex)
@@ -317,8 +318,129 @@ public class ApplicationHealthService : IApplicationHealthService
                 Debug.WriteLine($"Failed to query Event Log: {ex.Message}");
             }
 
-            return crashEvents;
+            return new List<SoftwareCrashEvent>();
         }, cancellationToken);
+    }
+
+    public static List<SoftwareCrashEvent> ParseCrashEventsXml(
+        string rawXmlOutput,
+        DateTime cutoff,
+        IReadOnlyList<InstalledSoftware>? softwareList = null)
+    {
+        var crashEvents = new List<SoftwareCrashEvent>();
+        if (string.IsNullOrWhiteSpace(rawXmlOutput))
+            return crashEvents;
+
+        // wevtutil /f:xml emits consecutive <Event> elements without a single XML root
+        string wrapped = $"<Events>{rawXmlOutput}</Events>";
+        XDocument doc;
+        try
+        {
+            doc = XDocument.Parse(wrapped);
+        }
+        catch
+        {
+            return crashEvents;
+        }
+
+        if (doc.Root == null) return crashEvents;
+
+        foreach (var evt in doc.Root.Elements())
+        {
+            XNamespace ns = evt.Name.Namespace;
+            var sys = evt.Element(ns + "System");
+            if (sys == null) continue;
+
+            if (!int.TryParse(sys.Element(ns + "EventID")?.Value, out int eventId))
+                continue;
+
+            string? timeAttr = sys.Element(ns + "TimeCreated")?.Attribute("SystemTime")?.Value;
+            DateTime timeStamp = DateTime.TryParse(
+                timeAttr, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal, out var utcTime)
+                ? utcTime.ToLocalTime()
+                : DateTime.Now;
+
+            if (timeStamp < cutoff) continue;
+
+            var eventData = evt.Element(ns + "EventData");
+            if (eventData == null) continue;
+
+            var namedData = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var positionalData = new List<string>();
+            foreach (var dataNode in eventData.Elements(ns + "Data"))
+            {
+                string val = (dataNode.Value ?? "").Trim();
+                positionalData.Add(val);
+                string? attrName = dataNode.Attribute("Name")?.Value;
+                if (!string.IsNullOrWhiteSpace(attrName))
+                    namedData[attrName] = val;
+            }
+
+            string appName = GetDataField(namedData, positionalData, eventId == 1000 ? 0 : -1, "AppName", "P1");
+            string appPath = GetDataField(namedData, positionalData, eventId == 1000 ? 10 : -1, "AppPath");
+            string modName = GetDataField(namedData, positionalData, eventId == 1000 ? 3 : -1, "ModuleName", "P4");
+            string excCode = GetDataField(namedData, positionalData, eventId == 1000 ? 6 : -1, "ExceptionCode", "P7");
+            string faultOffset = GetDataField(namedData, positionalData, eventId == 1000 ? 7 : -1, "FaultOffset", "P8");
+
+            // Event 1001 (Windows Error Reporting): P1=Bucket/ProblemSignature or Response; only keep crash/AppCrash reports with app name
+            if (eventId == 1001 && namedData.TryGetValue("EventName", out var werEvent) &&
+                !werEvent.Contains("Crash", StringComparison.OrdinalIgnoreCase) &&
+                !werEvent.Contains("Hang", StringComparison.OrdinalIgnoreCase) &&
+                string.IsNullOrWhiteSpace(appPath))
+            {
+                appName = namedData.GetValueOrDefault("P1") is { Length: > 0 } p1 ? p1 : werEvent;
+            }
+
+            if (string.IsNullOrWhiteSpace(appName) && !string.IsNullOrWhiteSpace(appPath))
+                appName = Path.GetFileName(appPath);
+
+            if (string.IsNullOrWhiteSpace(appName) && string.IsNullOrWhiteSpace(appPath))
+                continue;
+
+            var crashEvent = new SoftwareCrashEvent
+            {
+                EventId = eventId,
+                Timestamp = timeStamp,
+                ApplicationName = appName,
+                ApplicationPath = appPath,
+                FaultingModuleName = modName,
+                ExceptionCode = excCode,
+                FaultOffset = faultOffset,
+                RawMessage = evt.ToString()
+            };
+
+            if (softwareList != null && softwareList.Count > 0)
+            {
+                var match = FindMatchingSoftware(crashEvent.ApplicationPath, crashEvent.ApplicationName, softwareList);
+                if (match != null)
+                {
+                    crashEvent.LinkedSoftwareId = match.Id;
+                    crashEvent.LinkedSoftwareName = match.Name;
+                }
+            }
+
+            crashEvents.Add(crashEvent);
+        }
+
+        return crashEvents;
+    }
+
+    private static string GetDataField(
+        Dictionary<string, string> named,
+        List<string> positional,
+        int index,
+        params string[] candidateNames)
+    {
+        foreach (string key in candidateNames)
+        {
+            if (named.TryGetValue(key, out string? value) && !string.IsNullOrWhiteSpace(value))
+                return value;
+        }
+
+        if (index >= 0 && index < positional.Count)
+            return positional[index];
+
+        return string.Empty;
     }
 
     public async Task<SoftwareStabilityReport> GenerateStabilityReportAsync(
@@ -328,9 +450,9 @@ public class ApplicationHealthService : IApplicationHealthService
         var allCrashes = await GetRecentCrashHistoryAsync(new[] { software }, 30, cancellationToken);
         var softwareCrashes = allCrashes.Where(c =>
             c.LinkedSoftwareId == software.Id ||
-            (!string.IsNullOrEmpty(c.ApplicationName) && c.ApplicationName.Contains(software.Name, StringComparison.OrdinalIgnoreCase)) ||
-            (!string.IsNullOrEmpty(software.InstallLocation) && !string.IsNullOrEmpty(c.ApplicationPath) &&
-             c.ApplicationPath.StartsWith(software.InstallLocation, StringComparison.OrdinalIgnoreCase)))
+            (!string.IsNullOrEmpty(c.ApplicationName) && software.Name.Length >= 4 &&
+             c.ApplicationName.Contains(software.Name, StringComparison.OrdinalIgnoreCase)) ||
+            StartupManagerService.PathStartsWith(c.ApplicationPath, software.InstallLocation))
             .ToList();
 
         var footprints = await GetSoftwareFootprintsAsync(new[] { software }, cancellationToken);
@@ -404,18 +526,42 @@ public class ApplicationHealthService : IApplicationHealthService
         };
     }
 
-    private static InstalledSoftware? FindMatchingSoftware(
+    public static InstalledSoftware? FindMatchingSoftware(
         string executablePath,
         string processName,
         IReadOnlyList<InstalledSoftware> softwareList)
     {
-        return softwareList.FirstOrDefault(s =>
-            (!string.IsNullOrEmpty(executablePath) && !string.IsNullOrEmpty(s.InstallLocation) &&
-             executablePath.StartsWith(s.InstallLocation, StringComparison.OrdinalIgnoreCase)) ||
-            (!string.IsNullOrEmpty(executablePath) && !string.IsNullOrEmpty(s.DisplayIcon) &&
-             executablePath.Equals(ExtractCleanPath(s.DisplayIcon), StringComparison.OrdinalIgnoreCase)) ||
-            (!string.IsNullOrEmpty(processName) && s.Name.StartsWith(processName, StringComparison.OrdinalIgnoreCase)) ||
-            (!string.IsNullOrEmpty(processName) && processName.StartsWith(s.Name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase)));
+        if (softwareList.Count == 0) return null;
+
+        // Priority 1: Exact normalized InstallLocation prefix match (longest root wins)
+        if (!string.IsNullOrWhiteSpace(executablePath))
+        {
+            var pathMatch = softwareList
+                .Where(s => StartupManagerService.PathStartsWith(executablePath, s.InstallLocation))
+                .OrderByDescending(s => s.InstallLocation!.Length)
+                .FirstOrDefault();
+            if (pathMatch != null) return pathMatch;
+
+            // Priority 2: Exact DisplayIcon executable match
+            string normExe = executablePath.Trim().Trim('"').Replace('/', '\\');
+            var iconMatch = softwareList.FirstOrDefault(s =>
+                !string.IsNullOrWhiteSpace(s.DisplayIcon) &&
+                normExe.Equals(ExtractCleanPath(s.DisplayIcon).Replace('/', '\\'), StringComparison.OrdinalIgnoreCase));
+            if (iconMatch != null) return iconMatch;
+        }
+
+        // Priority 3: Exact process name match (stripped .exe, min 4 chars to prevent false matches like "cmd" or "app")
+        string cleanProc = Path.GetFileNameWithoutExtension(processName ?? "").Trim();
+        if (cleanProc.Length >= 4)
+        {
+            string compactProc = cleanProc.Replace(" ", "");
+            return softwareList.FirstOrDefault(s =>
+                s.Name.Length >= 4 &&
+                (s.Name.Equals(cleanProc, StringComparison.OrdinalIgnoreCase) ||
+                 s.Name.Replace(" ", "").Equals(compactProc, StringComparison.OrdinalIgnoreCase)));
+        }
+
+        return null;
     }
 
     private static string ExtractCleanPath(string raw)
@@ -425,11 +571,5 @@ public class ApplicationHealthService : IApplicationHealthService
         int comma = clean.IndexOf(',');
         if (comma > 0) clean = clean[..comma].Trim('\"', ' ');
         return clean;
-    }
-
-    private static string? ExtractRegex(string input, string pattern)
-    {
-        var match = Regex.Match(input, pattern, RegexOptions.IgnoreCase);
-        return match.Success ? match.Groups[1].Value.Trim() : null;
     }
 }

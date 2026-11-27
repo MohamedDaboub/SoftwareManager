@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Security;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -14,12 +17,23 @@ namespace Application.Analysis.Startup;
 
 public class StartupManagerService : IStartupManagerService
 {
+    static StartupManagerService()
+    {
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+    }
+
+    [DllImport("shlwapi.dll", BestFitMapping = false, CharSet = CharSet.Unicode, ExactSpelling = true, ThrowOnUnmappableChar = false)]
+    private static extern int SHLoadIndirectString(string pszSource, StringBuilder pszOutBuf, int cchOutBuf, IntPtr ppvReserved);
+
     private static readonly HashSet<string> ProtectedServiceNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "WinDefend", "WdNisSvc", "Sense", "SecurityHealthService",
         "RpcSs", "RpcEptMapper", "DcomLaunch", "PlugPlay",
-        "EventLog", "Schedule", "CryptSvc", "Audiosrv",
-        "SamSs", "LsapSvc", "LSM", "CoreMessagingRegistrar"
+        "EventLog", "Schedule", "CryptSvc", "Audiosrv", "AudioEndpointBuilder",
+        "SamSs", "LsapSvc", "LSM", "CoreMessagingRegistrar",
+        "BFE", "mpssvc", "Winmgmt", "Dhcp", "Dnscache", "nsi",
+        "LanmanServer", "LanmanWorkstation", "Power", "ProfSvc",
+        "BrokerInfrastructure", "StateRepository", "TokenBroker", "UserManager"
     };
 
     private static readonly HashSet<string> HighImpactKnownNames = new(StringComparer.OrdinalIgnoreCase)
@@ -27,6 +41,24 @@ public class StartupManagerService : IStartupManagerService
         "Steam", "EpicGamesLauncher", "Epic Games Launcher", "Discord", "Spotify",
         "Docker Desktop", "Docker", "OneDrive", "Dropbox", "GoogleDrive", "Creative Cloud",
         "Adobe Creative Cloud", "Battle.net", "Origin", "EA Desktop", "RiotClient"
+    };
+
+    private static readonly string WindowsDir =
+        Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\');
+
+    private static readonly HashSet<string> GenericRootDirectories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        @"C:",
+        @"D:",
+        WindowsDir,
+        Path.Combine(WindowsDir, "System32"),
+        Path.Combine(WindowsDir, "SysWOW64"),
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles).TrimEnd('\\'),
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86).TrimEnd('\\'),
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles).TrimEnd('\\'),
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFilesX86).TrimEnd('\\'),
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData).TrimEnd('\\'),
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData).TrimEnd('\\')
     };
 
     public async Task<List<StartupItem>> GetStartupItemsAsync(
@@ -37,33 +69,51 @@ public class StartupManagerService : IStartupManagerService
         {
             var items = new List<StartupItem>();
 
+            var hkcuRunApproved = LoadStartupApprovedStates(
+                Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
+            var hkcuFolderApproved = LoadStartupApprovedStates(
+                Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder");
+            var hklmRunApproved = LoadStartupApprovedStates(
+                Registry.LocalMachine, @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
+            var hklmRun32Approved = LoadStartupApprovedStates(
+                Registry.LocalMachine, @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32");
+            var hklmFolderApproved = LoadStartupApprovedStates(
+                Registry.LocalMachine, @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder");
+
             // 1. HKCU\...\Run
             ScanRegistryRunKey(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run",
-                StartupLocationType.RegistryCurrentUserRun, "Registre (Utilisateur : Run)", items);
+                StartupLocationType.RegistryCurrentUserRun, isWow6432: false,
+                "Registre (Utilisateur : Run)", hkcuRunApproved, items);
 
             // 2. HKCU\...\RunOnce
             ScanRegistryRunKey(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\RunOnce",
-                StartupLocationType.RegistryCurrentUserRunOnce, "Registre (Utilisateur : RunOnce)", items);
+                StartupLocationType.RegistryCurrentUserRunOnce, isWow6432: false,
+                "Registre (Utilisateur : RunOnce)", hkcuRunApproved, items);
 
             // 3. HKLM\...\Run
             ScanRegistryRunKey(Registry.LocalMachine, @"Software\Microsoft\Windows\CurrentVersion\Run",
-                StartupLocationType.RegistryLocalMachineRun, "Registre (Système : Run)", items);
+                StartupLocationType.RegistryLocalMachineRun, isWow6432: false,
+                "Registre (Système : Run)", hklmRunApproved, items);
 
             // 4. HKLM\...\RunOnce
             ScanRegistryRunKey(Registry.LocalMachine, @"Software\Microsoft\Windows\CurrentVersion\RunOnce",
-                StartupLocationType.RegistryLocalMachineRunOnce, "Registre (Système : RunOnce)", items);
+                StartupLocationType.RegistryLocalMachineRunOnce, isWow6432: false,
+                "Registre (Système : RunOnce)", hklmRunApproved, items);
 
             // 5. HKLM WOW6432Node
             ScanRegistryRunKey(Registry.LocalMachine, @"Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run",
-                StartupLocationType.RegistryLocalMachineRun, "Registre (Système 32-bit : Run)", items);
+                StartupLocationType.RegistryLocalMachineRun, isWow6432: true,
+                "Registre (Système 32-bit : Run)", hklmRun32Approved, items);
 
             // 6. User Startup folder
             string userStartup = Environment.GetFolderPath(Environment.SpecialFolder.Startup);
-            ScanStartupFolder(userStartup, StartupLocationType.StartupFolderUser, "Dossier Démarrage (Utilisateur)", items);
+            ScanStartupFolder(userStartup, StartupLocationType.StartupFolderUser,
+                "Dossier Démarrage (Utilisateur)", hkcuFolderApproved, items);
 
             // 7. Common Startup folder
             string commonStartup = Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup);
-            ScanStartupFolder(commonStartup, StartupLocationType.StartupFolderCommon, "Dossier Démarrage (Tous les utilisateurs)", items);
+            ScanStartupFolder(commonStartup, StartupLocationType.StartupFolderCommon,
+                "Dossier Démarrage (Tous les utilisateurs)", hklmFolderApproved, items);
 
             // Associate with installed software & calculate impact
             foreach (var item in items)
@@ -76,20 +126,19 @@ public class StartupManagerService : IStartupManagerService
         }, cancellationToken);
     }
 
-    private void ScanRegistryRunKey(
+    private static void ScanRegistryRunKey(
         RegistryKey root,
         string subKeyPath,
         StartupLocationType locType,
+        bool isWow6432,
         string displayLocation,
+        IReadOnlyDictionary<string, bool> approvedStatus,
         List<StartupItem> results)
     {
         try
         {
             using var key = root.OpenSubKey(subKeyPath, writable: false);
             if (key == null) return;
-
-            // Load StartupApproved states if available
-            var approvedStatus = LoadStartupApprovedStates();
 
             foreach (string name in key.GetValueNames())
             {
@@ -106,14 +155,19 @@ public class StartupManagerService : IStartupManagerService
                     isEnabled = approved;
                 }
 
+                bool isProtected = name.Equals("SecurityHealth", StringComparison.OrdinalIgnoreCase) ||
+                                   exePath.Contains("SecurityHealthSystray", StringComparison.OrdinalIgnoreCase);
+
                 results.Add(new StartupItem
                 {
                     Name = name,
                     CommandLine = commandLine,
                     ExecutablePath = exePath,
                     LocationType = locType,
+                    IsWow6432 = isWow6432,
                     LocationDisplay = displayLocation,
-                    IsEnabled = isEnabled
+                    IsEnabled = isEnabled,
+                    IsProtected = isProtected
                 });
             }
         }
@@ -123,26 +177,26 @@ public class StartupManagerService : IStartupManagerService
         }
     }
 
-    private void ScanStartupFolder(
+    private static void ScanStartupFolder(
         string folderPath,
         StartupLocationType locType,
         string displayLocation,
+        IReadOnlyDictionary<string, bool> approvedStatus,
         List<StartupItem> results)
     {
         try
         {
             if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath)) return;
 
-            var approvedStatus = LoadStartupApprovedStates();
-
             foreach (var file in Directory.GetFiles(folderPath))
             {
                 string ext = Path.GetExtension(file).ToLowerInvariant();
                 if (ext is not (".lnk" or ".bat" or ".cmd" or ".exe" or ".vbs")) continue;
 
+                string fileName = Path.GetFileName(file);
                 string name = Path.GetFileNameWithoutExtension(file);
                 bool isEnabled = true;
-                if (approvedStatus.TryGetValue(Path.GetFileName(file), out bool appVal))
+                if (approvedStatus.TryGetValue(fileName, out bool appVal))
                     isEnabled = appVal;
                 else if (approvedStatus.TryGetValue(name, out bool appVal2))
                     isEnabled = appVal2;
@@ -164,38 +218,20 @@ public class StartupManagerService : IStartupManagerService
         }
     }
 
-    private Dictionary<string, bool> LoadStartupApprovedStates()
+    private static Dictionary<string, bool> LoadStartupApprovedStates(RegistryKey root, string subKeyPath)
     {
         var dict = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            using var key = Registry.CurrentUser.OpenSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run", false);
+            using var key = root.OpenSubKey(subKeyPath, false);
             if (key != null)
             {
                 foreach (string name in key.GetValueNames())
                 {
                     if (key.GetValue(name) is byte[] bytes && bytes.Length > 0)
                     {
-                        // 0x02 = Enabled, 0x03 (or other) = Disabled
-                        dict[name] = bytes[0] == 0x02;
-                    }
-                }
-            }
-        }
-        catch { }
-
-        try
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(
-                @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder", false);
-            if (key != null)
-            {
-                foreach (string name in key.GetValueNames())
-                {
-                    if (key.GetValue(name) is byte[] bytes && bytes.Length > 0)
-                    {
-                        dict[name] = bytes[0] == 0x02;
+                        // Windows StartupApproved: 0x02 or 0x06 (even) = Enabled; 0x03 or 0x07 (odd) = Disabled
+                        dict[name] = (bytes[0] & 0x01) == 0;
                     }
                 }
             }
@@ -207,7 +243,6 @@ public class StartupManagerService : IStartupManagerService
 
     private void EnrichStartupItem(StartupItem item, IReadOnlyList<InstalledSoftware>? softwareList)
     {
-        // Publisher & details from executable
         if (!string.IsNullOrEmpty(item.ExecutablePath) && File.Exists(item.ExecutablePath))
         {
             try
@@ -221,16 +256,14 @@ public class StartupManagerService : IStartupManagerService
             catch { }
         }
 
-        // Link with installed software
         if (softwareList != null && softwareList.Count > 0)
         {
             var match = softwareList.FirstOrDefault(s =>
-                (!string.IsNullOrEmpty(item.ExecutablePath) && !string.IsNullOrEmpty(s.InstallLocation) &&
-                 item.ExecutablePath.StartsWith(s.InstallLocation, StringComparison.OrdinalIgnoreCase)) ||
+                PathStartsWith(item.ExecutablePath, s.InstallLocation) ||
                 (!string.IsNullOrEmpty(item.ExecutablePath) && !string.IsNullOrEmpty(s.DisplayIcon) &&
                  item.ExecutablePath.Equals(ExtractExecutablePath(s.DisplayIcon), StringComparison.OrdinalIgnoreCase)) ||
                 s.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase) ||
-                item.Name.Contains(s.Name, StringComparison.OrdinalIgnoreCase));
+                (s.Name.Length >= 4 && item.Name.Contains(s.Name, StringComparison.OrdinalIgnoreCase)));
 
             if (match != null)
             {
@@ -241,7 +274,6 @@ public class StartupManagerService : IStartupManagerService
             }
         }
 
-        // Assess Impact
         AssessStartupImpact(item);
     }
 
@@ -291,29 +323,58 @@ public class StartupManagerService : IStartupManagerService
 
     public async Task<bool> ToggleStartupItemAsync(StartupItem item, bool enable, CancellationToken cancellationToken = default)
     {
+        if (item.IsProtected)
+        {
+            item.NotifyPropertyChanged(nameof(StartupItem.IsEnabled));
+            return false;
+        }
+
         return await Task.Run(() =>
         {
             try
             {
-                // Write to StartupApproved key
+                bool isLocalMachine = item.LocationType is
+                    StartupLocationType.RegistryLocalMachineRun or
+                    StartupLocationType.RegistryLocalMachineRunOnce or
+                    StartupLocationType.StartupFolderCommon;
+
+                RegistryKey root = isLocalMachine ? Registry.LocalMachine : Registry.CurrentUser;
+
                 string subPath = item.LocationType is StartupLocationType.StartupFolderUser or StartupLocationType.StartupFolderCommon
                     ? @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder"
-                    : @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+                    : item.IsWow6432
+                        ? @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run32"
+                        : @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
 
-                using var key = Registry.CurrentUser.CreateSubKey(subPath, writable: true);
+                string valueName = item.LocationType is StartupLocationType.StartupFolderUser or StartupLocationType.StartupFolderCommon
+                    && !string.IsNullOrEmpty(item.CommandLine)
+                    ? Path.GetFileName(item.CommandLine)
+                    : item.Name;
+
+                using var key = root.CreateSubKey(subPath, writable: true);
                 if (key != null)
                 {
                     byte[] data = new byte[12];
                     data[0] = (byte)(enable ? 0x02 : 0x03);
-                    key.SetValue(item.Name, data, RegistryValueKind.Binary);
+                    key.SetValue(valueName, data, RegistryValueKind.Binary);
                     item.IsEnabled = enable;
                     return true;
                 }
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                Debug.WriteLine($"Admin privileges required to toggle {item.Name}: {ex.Message}");
+            }
+            catch (SecurityException ex)
+            {
+                Debug.WriteLine($"Security exception toggling {item.Name}: {ex.Message}");
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Failed to toggle startup item {item.Name}: {ex.Message}");
             }
+
+            item.NotifyPropertyChanged(nameof(StartupItem.IsEnabled));
             return false;
         }, cancellationToken);
     }
@@ -325,11 +386,8 @@ public class StartupManagerService : IStartupManagerService
         return await Task.Run(() =>
         {
             var services = new List<BackgroundServiceItem>();
-
-            // Query live running/stopped states from sc.exe query state= all
             var liveStates = QueryServiceLiveStates();
 
-            // Read registry HKLM\SYSTEM\CurrentControlSet\Services
             try
             {
                 using var servicesKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services", false);
@@ -344,20 +402,19 @@ public class StartupManagerService : IStartupManagerService
                             using var subKey = servicesKey.OpenSubKey(serviceName, false);
                             if (subKey == null) continue;
 
-                            // Filter: must have ImagePath
-                            var rawImagePath = subKey.GetValue("ImagePath");
+                            var rawImagePath = subKey.GetValue("ImagePath", null, RegistryValueOptions.DoNotExpandEnvironmentNames);
                             if (rawImagePath == null) continue;
 
                             string imagePath = rawImagePath.ToString() ?? "";
-                            string binaryExe = ExtractExecutablePath(imagePath);
+                            string binaryExe = ExtractExecutablePath(NormalizeSystemPath(imagePath));
 
-                            // Skip kernel drivers (type 1 or 2)
-                            var rawType = subKey.GetValue("Type");
-                            int type = rawType is int t ? t : 0;
-                            if (type == 1 || type == 2) continue; // Kernel/FileSystem driver
+                            int type = subKey.GetValue("Type") is int t ? t : 0;
+                            if (type is 1 or 2) continue; // Kernel / FileSystem driver
 
-                            string displayName = subKey.GetValue("DisplayName")?.ToString() ?? serviceName;
-                            string description = subKey.GetValue("Description")?.ToString() ?? "";
+                            string rawDisplayName = subKey.GetValue("DisplayName")?.ToString() ?? serviceName;
+                            string displayName = ResolveIndirectString(rawDisplayName, serviceName);
+                            string rawDescription = subKey.GetValue("Description")?.ToString() ?? "";
+                            string description = ResolveIndirectString(rawDescription, string.Empty);
                             string account = subKey.GetValue("ObjectName")?.ToString() ?? "";
 
                             int startVal = subKey.GetValue("Start") is int s ? s : 3;
@@ -373,12 +430,30 @@ public class StartupManagerService : IStartupManagerService
                             if (liveStates.TryGetValue(serviceName, out var liveStatus))
                                 status = liveStatus;
 
+                            string publisher = string.Empty;
+                            if (!string.IsNullOrEmpty(binaryExe) && File.Exists(binaryExe))
+                            {
+                                try
+                                {
+                                    var vi = FileVersionInfo.GetVersionInfo(binaryExe);
+                                    if (!string.IsNullOrWhiteSpace(vi.CompanyName))
+                                        publisher = vi.CompanyName.Trim();
+                                }
+                                catch { }
+                            }
+
+                            bool isWindowsBinary = IsWindowsSystemBinary(binaryExe);
+                            bool isMicrosoftPublisher = publisher.Contains("Microsoft", StringComparison.OrdinalIgnoreCase);
+
                             bool isProtected = ProtectedServiceNames.Contains(serviceName) ||
                                                binaryExe.Contains(@"Windows Defender", StringComparison.OrdinalIgnoreCase) ||
-                                               binaryExe.Contains(@"SecurityHealth", StringComparison.OrdinalIgnoreCase);
+                                               binaryExe.Contains(@"SecurityHealth", StringComparison.OrdinalIgnoreCase) ||
+                                               (isWindowsBinary && isMicrosoftPublisher && startupType == ServiceStartupType.Automatic);
 
                             bool isThirdParty = !isProtected &&
-                                                !binaryExe.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.Windows), StringComparison.OrdinalIgnoreCase);
+                                                !isWindowsBinary &&
+                                                !isMicrosoftPublisher &&
+                                                !string.IsNullOrEmpty(binaryExe);
 
                             var serviceItem = new BackgroundServiceItem
                             {
@@ -389,32 +464,17 @@ public class StartupManagerService : IStartupManagerService
                                 StartupType = startupType,
                                 Status = status,
                                 Account = account,
+                                Publisher = publisher,
                                 IsProtected = isProtected,
                                 IsThirdParty = isThirdParty
                             };
 
-                            // Publisher from exe
-                            if (!string.IsNullOrEmpty(binaryExe) && File.Exists(binaryExe))
-                            {
-                                try
-                                {
-                                    var vi = FileVersionInfo.GetVersionInfo(binaryExe);
-                                    if (!string.IsNullOrWhiteSpace(vi.CompanyName))
-                                        serviceItem.Publisher = vi.CompanyName.Trim();
-                                }
-                                catch { }
-                            }
-
-                            // Link to software
                             if (softwareList != null && softwareList.Count > 0)
                             {
                                 var match = softwareList.FirstOrDefault(s =>
-                                    (!string.IsNullOrEmpty(binaryExe) && !string.IsNullOrEmpty(s.InstallLocation) &&
-                                     binaryExe.StartsWith(s.InstallLocation, StringComparison.OrdinalIgnoreCase)) ||
-                                    (!string.IsNullOrEmpty(serviceItem.Publisher) && !string.IsNullOrEmpty(s.Publisher) &&
-                                     serviceItem.Publisher.Equals(s.Publisher, StringComparison.OrdinalIgnoreCase)) ||
-                                    displayName.Contains(s.Name, StringComparison.OrdinalIgnoreCase) ||
-                                    serviceName.Contains(s.Name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase));
+                                    PathStartsWith(binaryExe, s.InstallLocation) ||
+                                    (s.Name.Length >= 4 && displayName.Contains(s.Name, StringComparison.OrdinalIgnoreCase)) ||
+                                    (s.Name.Length >= 4 && serviceName.Contains(s.Name.Replace(" ", ""), StringComparison.OrdinalIgnoreCase)));
 
                                 if (match != null)
                                 {
@@ -449,7 +509,7 @@ public class StartupManagerService : IStartupManagerService
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 CreateNoWindow = true,
-                StandardOutputEncoding = Encoding.UTF8
+                StandardOutputEncoding = GetOemEncoding()
             };
 
             using var proc = Process.Start(psi);
@@ -608,7 +668,7 @@ public class StartupManagerService : IStartupManagerService
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     CreateNoWindow = true,
-                    StandardOutputEncoding = Encoding.Default
+                    StandardOutputEncoding = GetOemEncoding()
                 };
 
                 using var proc = Process.Start(psi);
@@ -642,14 +702,21 @@ public class StartupManagerService : IStartupManagerService
                             string statusStr = idxStatus >= 0 && idxStatus < row.Count ? row[idxStatus] : "";
                             string schedState = idxSchedule >= 0 && idxSchedule < row.Count ? row[idxSchedule] : "";
 
-                            if (string.IsNullOrWhiteSpace(taskName)) continue;
+                            // Skip repeated CSV header lines if schtasks repeats them per folder
+                            if (string.IsNullOrWhiteSpace(taskName) ||
+                                taskName.Equals("Nom de la tâche", StringComparison.OrdinalIgnoreCase) ||
+                                taskName.Equals("TaskName", StringComparison.OrdinalIgnoreCase))
+                                continue;
 
                             bool isProtected = taskName.StartsWith(@"\Microsoft\Windows\", StringComparison.OrdinalIgnoreCase);
                             bool isThirdParty = !isProtected &&
-                                                !taskName.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase);
+                                                !taskName.StartsWith(@"\Microsoft\", StringComparison.OrdinalIgnoreCase) &&
+                                                !author.Contains("Microsoft", StringComparison.OrdinalIgnoreCase);
 
                             bool isEnabled = !schedState.Contains("Désactiv", StringComparison.OrdinalIgnoreCase) &&
-                                             !statusStr.Contains("Désactiv", StringComparison.OrdinalIgnoreCase);
+                                             !schedState.Contains("Disabled", StringComparison.OrdinalIgnoreCase) &&
+                                             !statusStr.Contains("Désactiv", StringComparison.OrdinalIgnoreCase) &&
+                                             !statusStr.Contains("Disabled", StringComparison.OrdinalIgnoreCase);
 
                             ScheduledTaskState state = statusStr.ToLowerInvariant() switch
                             {
@@ -682,16 +749,14 @@ public class StartupManagerService : IStartupManagerService
                                 IsThirdParty = isThirdParty
                             };
 
-                            // Link with software
                             if (softwareList != null && softwareList.Count > 0)
                             {
-                                string cleanExe = ExtractExecutablePath(action);
+                                string cleanExe = ExtractExecutablePath(NormalizeSystemPath(action));
                                 var match = softwareList.FirstOrDefault(s =>
-                                    (!string.IsNullOrEmpty(cleanExe) && !string.IsNullOrEmpty(s.InstallLocation) &&
-                                     cleanExe.StartsWith(s.InstallLocation, StringComparison.OrdinalIgnoreCase)) ||
+                                    PathStartsWith(cleanExe, s.InstallLocation) ||
                                     (!string.IsNullOrEmpty(author) && !string.IsNullOrEmpty(s.Publisher) &&
                                      author.Contains(s.Publisher, StringComparison.OrdinalIgnoreCase)) ||
-                                    taskName.Contains(s.Name, StringComparison.OrdinalIgnoreCase));
+                                    (s.Name.Length >= 4 && taskName.Contains(s.Name, StringComparison.OrdinalIgnoreCase)));
 
                                 if (match != null)
                                 {
@@ -740,8 +805,95 @@ public class StartupManagerService : IStartupManagerService
                     return true;
                 }
             }
+
+            task.NotifyPropertyChanged(nameof(ScheduledTaskItem.IsEnabled));
             return false;
         }, cancellationToken);
+    }
+
+    public static bool PathStartsWith(string? candidatePath, string? rootDir)
+    {
+        if (string.IsNullOrWhiteSpace(candidatePath) || string.IsNullOrWhiteSpace(rootDir))
+            return false;
+
+        string normalizedCandidate = candidatePath.Trim().Trim('"').Replace('/', '\\').TrimEnd('\\');
+        string normalizedRoot = Environment.ExpandEnvironmentVariables(rootDir.Trim().Trim('"')).Replace('/', '\\').TrimEnd('\\');
+
+        if (normalizedRoot.Length < 4 || GenericRootDirectories.Contains(normalizedRoot))
+            return false;
+
+        return normalizedCandidate.Equals(normalizedRoot, StringComparison.OrdinalIgnoreCase) ||
+               normalizedCandidate.StartsWith(normalizedRoot + "\\", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string NormalizeSystemPath(string rawPath)
+    {
+        if (string.IsNullOrWhiteSpace(rawPath)) return string.Empty;
+
+        string expanded = Environment.ExpandEnvironmentVariables(rawPath.Trim());
+        if (expanded.StartsWith(@"\SystemRoot\", StringComparison.OrdinalIgnoreCase))
+        {
+            expanded = Path.Combine(WindowsDir, expanded[@"\SystemRoot\".Length..]);
+        }
+        else if (expanded.StartsWith(@"System32\", StringComparison.OrdinalIgnoreCase))
+        {
+            expanded = Path.Combine(WindowsDir, expanded);
+        }
+        else if (expanded.StartsWith(@"\??\", StringComparison.OrdinalIgnoreCase))
+        {
+            expanded = expanded[4..];
+        }
+        return expanded;
+    }
+
+    public static bool IsWindowsSystemBinary(string? binaryPath)
+    {
+        if (string.IsNullOrWhiteSpace(binaryPath)) return false;
+
+        string normalized = NormalizeSystemPath(binaryPath).Replace('/', '\\').Trim('"');
+        if (normalized.StartsWith(WindowsDir + "\\", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        if (normalized.Equals("svchost.exe", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Equals("services.exe", StringComparison.OrdinalIgnoreCase) ||
+            normalized.Equals("lsass.exe", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return normalized.Contains(@"\WindowsApps\Microsoft.", StringComparison.OrdinalIgnoreCase) ||
+               normalized.Contains(@"\Windows Defender\", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public static string ResolveIndirectString(string? rawValue, string fallback)
+    {
+        if (string.IsNullOrWhiteSpace(rawValue)) return fallback;
+        string trimmed = rawValue.Trim();
+        if (!trimmed.StartsWith('@')) return trimmed;
+
+        try
+        {
+            var sb = new StringBuilder(512);
+            if (SHLoadIndirectString(trimmed, sb, sb.Capacity, IntPtr.Zero) == 0)
+            {
+                string resolved = sb.ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(resolved))
+                    return resolved;
+            }
+        }
+        catch { }
+
+        return string.IsNullOrEmpty(fallback) ? "" : fallback;
+    }
+
+    private static Encoding GetOemEncoding()
+    {
+        try
+        {
+            return Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+        }
+        catch
+        {
+            return Encoding.Default;
+        }
     }
 
     private static int FindColumnIndex(List<string> headers, params string[] candidates)
@@ -796,7 +948,7 @@ public class StartupManagerService : IStartupManagerService
     {
         if (string.IsNullOrWhiteSpace(commandLine)) return "";
 
-        string trimmed = commandLine.Trim();
+        string trimmed = NormalizeSystemPath(commandLine);
         if (trimmed.StartsWith("\""))
         {
             int nextQuote = trimmed.IndexOf('"', 1);
@@ -804,7 +956,6 @@ public class StartupManagerService : IStartupManagerService
                 return trimmed[1..nextQuote].Trim();
         }
 
-        // Find .exe
         int exeIdx = trimmed.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
         if (exeIdx > 0)
             return trimmed[..(exeIdx + 4)].Trim('"', ' ');

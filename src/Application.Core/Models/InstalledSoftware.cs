@@ -54,7 +54,20 @@ public sealed record InstalledSoftware : INotifyPropertyChanged
     public bool IsPerUser { get; init; }
     public DetectionConfidence Confidence { get; init; } = DetectionConfidence.Low;
     public DevToolKind DevTool { get; init; } = DevToolKind.None;
-    public string? AvailableVersion { get; init; }
+    private string? _availableVersion;
+    public string? AvailableVersion
+    {
+        get => _availableVersion;
+        set
+        {
+            if (_availableVersion != value)
+            {
+                _availableVersion = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(AvailableVersion)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(HasUpdate)));
+            }
+        }
+    }
     public bool? HasUpdate => !string.IsNullOrWhiteSpace(AvailableVersion);
 
     private bool _isSelected;

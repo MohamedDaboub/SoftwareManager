@@ -128,7 +128,7 @@ public partial class SettingsViewModel : ObservableObject
     {
         string[] suggestions = AiProvider switch
         {
-            "Claude" => new[] { "claude-sonnet-5-5", "claude-opus-5-5", "claude-haiku-5-5" },
+            "Claude" => new[] { "claude-sonnet-4-5", "claude-opus-4-5", "claude-haiku-4-5" },
             "OpenAI" => new[] { "gpt-4o", "gpt-4o-mini", "gpt-5", "o3-mini" },
             "Gemini" => new[] { "gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash" },
             "Ollama" => InstalledModels.ToArray(),

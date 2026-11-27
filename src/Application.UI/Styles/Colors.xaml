@@ -2,19 +2,19 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!--
-        Palette « Ardoise & azur » : une base bleu-ardoise en couches (la profondeur vient de la luminosité,
-        pas de bordures épaisses), un accent azur calme, et un dégradé aurore réservé à l'assistant IA.
+        Palette « Obsidienne & Azur Machined » : profondeur Z-axis en couches sombres,
+        bordures capillaires (hairline) et surfaces Double-Bezel pour un rendu haute précision.
     -->
 
     <!-- Surfaces -->
-    <Color x:Key="BgDarkColor">#0B0E14</Color>
-    <Color x:Key="SidebarBgColor">#0F131B</Color>
-    <Color x:Key="CardBgColor">#141925</Color>
-    <Color x:Key="CardRaisedColor">#1A2030</Color>
-    <Color x:Key="CardHoverColor">#212A3F</Color>
-    <Color x:Key="InputBgColor">#0F131C</Color>
-    <Color x:Key="BorderColor">#232B3D</Color>
-    <Color x:Key="BorderStrongColor">#32405C</Color>
+    <Color x:Key="BgDarkColor">#070A10</Color>
+    <Color x:Key="SidebarBgColor">#0B0F18</Color>
+    <Color x:Key="CardBgColor">#111622</Color>
+    <Color x:Key="CardRaisedColor">#171E2E</Color>
+    <Color x:Key="CardHoverColor">#1E273B</Color>
+    <Color x:Key="InputBgColor">#0C1018</Color>
+    <Color x:Key="BorderColor">#1E2638</Color>
+    <Color x:Key="BorderStrongColor">#31405E</Color>
 
     <!-- Accent azur -->
     <Color x:Key="PrimaryAccentColor">#5B8CFF</Color>
@@ -37,11 +37,11 @@
     <Color x:Key="PurpleColor">#C084FC</Color>
 
     <!-- Texte -->
-    <Color x:Key="TextPrimaryColor">#E8ECF4</Color>
-    <Color x:Key="TextSecondaryColor">#9AA6BD</Color>
-    <Color x:Key="TextMutedColor">#66728C</Color>
+    <Color x:Key="TextPrimaryColor">#EDF1F8</Color>
+    <Color x:Key="TextSecondaryColor">#9BA8C2</Color>
+    <Color x:Key="TextMutedColor">#64718B</Color>
 
-    <!-- Pinceaux (clés historiques conservées : toutes les vues existantes en dépendent) -->
+    <!-- Brosses -->
     <SolidColorBrush x:Key="BgDarkBrush" Color="{StaticResource BgDarkColor}" />
     <SolidColorBrush x:Key="SidebarBgBrush" Color="{StaticResource SidebarBgColor}" />
     <SolidColorBrush x:Key="CardBgBrush" Color="{StaticResource CardBgColor}" />
@@ -69,7 +69,7 @@
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
     <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
 
-    <!-- Teintes douces (fonds de badges et bandeaux) -->
+    <!-- Teintes adoucies (pour fonds de badges / états sélectionnés) -->
     <SolidColorBrush x:Key="SuccessSoftBrush" Color="#1A34D399" />
     <SolidColorBrush x:Key="WarningSoftBrush" Color="#1FFBBF24" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#1FF87171" />
@@ -78,7 +78,27 @@
     <SolidColorBrush x:Key="OrangeBrush" Color="#FB923C" />
     <SolidColorBrush x:Key="OrangeSoftBrush" Color="#1FFB923C" />
 
-    <!-- Dégradé aurore -->
+    <!-- Couches spatiales & Double-Bezel -->
+    <RadialGradientBrush x:Key="BgAmbientCanvasBrush" Center="0.18,0.06" GradientOrigin="0.18,0.06" RadiusX="0.75" RadiusY="0.65">
+        <GradientStop Color="#0E172A" Offset="0" />
+        <GradientStop Color="#090D16" Offset="0.55" />
+        <GradientStop Color="#070A10" Offset="1" />
+    </RadialGradientBrush>
+
+    <LinearGradientBrush x:Key="CardSurfaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#161C2C" Offset="0" />
+        <GradientStop Color="#101521" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="StatCardSurfaceBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#171E30" Offset="0" />
+        <GradientStop Color="#111623" Offset="1" />
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="BezelOuterBgBrush" Color="#0B0F18" />
+    <SolidColorBrush x:Key="HairlineTopBrush" Color="#1CFFFFFF" />
+    <SolidColorBrush x:Key="HairlineSubtleBrush" Color="#0EFFFFFF" />
+
     <LinearGradientBrush x:Key="AiGradientBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="{StaticResource AuroraStartColor}" Offset="0" />
         <GradientStop Color="{StaticResource AuroraMidColor}" Offset="0.55" />

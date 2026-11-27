@@ -46,6 +46,30 @@ public sealed class MarkdownCleanConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>
+/// Inverse un booléen (true -> false, false -> true). Indispensable pour les propriétés IsEnabled.
+/// </summary>
+public sealed class InvertBoolConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        !(value is bool b && b);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        !(value is bool b && b);
+}
+
+/// <summary>
+/// Retourne Visible lorsque la chaîne est nulle ou vide (utile pour les filigranes/placeholders).
+/// </summary>
+public sealed class StringEmptyToVisibilityConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        string.IsNullOrEmpty(value as string) ? Visibility.Visible : Visibility.Collapsed;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 public sealed class NullToVisibilityConverter : IValueConverter
 {
     public bool Invert { get; set; }

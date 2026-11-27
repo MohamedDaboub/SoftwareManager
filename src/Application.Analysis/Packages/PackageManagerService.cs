@@ -1002,29 +1002,14 @@ public class PackageManagerService : IPackageManagerService
         return "scoop.cmd";
     }
 
-    private static async Task<string?> TryGetVersionAsync(string fileName, string args, CancellationToken ct)
+    private async Task<string?> TryGetVersionAsync(string fileName, string args, CancellationToken ct)
     {
         try
         {
-            var psi = new ProcessStartInfo
-            {
-                FileName = fileName,
-                Arguments = args,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-
-            using var p = Process.Start(psi);
-            if (p == null) return null;
-
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(TimeSpan.FromSeconds(5));
 
-            var stdout = await p.StandardOutput.ReadToEndAsync(cts.Token);
-            await p.WaitForExitAsync(cts.Token);
-
+            var stdout = await _runCliFunc(fileName, args, cts.Token);
             return string.IsNullOrWhiteSpace(stdout) ? null : stdout.Trim();
         }
         catch

@@ -241,7 +241,7 @@
                                 <Button Command="{Binding StartDuplicateScanCommand}"
                                         Style="{StaticResource PrimaryButton}"
                                         Height="32" Padding="14,0" Margin="0,0,8,0"
-                                        IsEnabled="{Binding IsScanningDuplicates, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                        IsEnabled="{Binding IsScanningDuplicates, Converter={StaticResource InvertBool}}">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
                                         <TextBlock Text="Lancer l'analyse des doublons" VerticalAlignment="Center" />
@@ -789,7 +789,7 @@
                                                     <Button Command="{Binding DataContext.CompressSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
                                                             Style="{StaticResource PrimaryButton}" Height="26" Padding="8,0" FontSize="11" Margin="0,0,4,0"
-                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InvertBool}}">
                                                         <StackPanel Orientation="Horizontal">
                                                             <materialDesign:PackIcon Kind="FolderZipOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
                                                             <TextBlock Text="Compresser" VerticalAlignment="Center" />
@@ -799,7 +799,7 @@
                                                     <Button Command="{Binding DataContext.DecompressSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
                                                             Style="{StaticResource GhostButton}" Height="26" Padding="6,0" FontSize="10.5" ToolTip="Restaure l'état non compressé standard."
-                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                                            IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InvertBool}}">
                                                         <materialDesign:PackIcon Kind="FolderSyncOutline" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
                                                     </Button>
                                                 </StackPanel>
@@ -897,7 +897,7 @@
                                         CommandParameter="{Binding SelectedCompressibleFolder}"
                                         Style="{StaticResource PrimaryButton}"
                                         Height="34" Padding="12,0" FontSize="12" HorizontalAlignment="Stretch" Margin="0,0,0,8"
-                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource InvertBool}}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FolderZipOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
                                         <TextBlock Text="Lancer la compression" VerticalAlignment="Center" />
@@ -908,7 +908,7 @@
                                         CommandParameter="{Binding SelectedCompressibleFolder}"
                                         Style="{StaticResource SecondaryButton}"
                                         Height="32" Padding="12,0" FontSize="11.5" HorizontalAlignment="Stretch" Margin="0,0,0,8"
-                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                        IsEnabled="{Binding IsCompressing, Converter={StaticResource InvertBool}}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FolderSyncOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
                                         <TextBlock Text="Restaurer l'état non compressé" VerticalAlignment="Center" />

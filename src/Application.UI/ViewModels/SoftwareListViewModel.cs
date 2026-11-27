@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Data;
+using Application.Analysis.Recovery;
 using Application.Analysis.Residuals;
 using Application.Analysis.Size;
 using Application.Core.Models;
@@ -24,6 +25,9 @@ public partial class SoftwareListViewModel : ObservableObject
     private readonly IOrphanSoftwareCleaner _orphanCleaner;
     private readonly Func<Task> _refreshParentCallback;
     private readonly Application.Analysis.Security.ISoftwareSecurityService? _securityService;
+    private readonly ResidualsViewModel? _residualsVm;
+    private readonly IRecoveryService? _recoveryService;
+    private readonly Action? _navigateToResidualsCallback;
 
     [ObservableProperty]
     private ObservableCollection<InstalledSoftware> _allSoftware = new();
@@ -122,7 +126,10 @@ public partial class SoftwareListViewModel : ObservableObject
         ISoftwareStorage storage,
         Func<Task> refreshParentCallback,
         IOrphanSoftwareCleaner? orphanCleaner = null,
-        Application.Analysis.Security.ISoftwareSecurityService? securityService = null)
+        Application.Analysis.Security.ISoftwareSecurityService? securityService = null,
+        ResidualsViewModel? residualsVm = null,
+        IRecoveryService? recoveryService = null,
+        Action? navigateToResidualsCallback = null)
     {
         _dialogService = dialogService;
         _sizeCalculator = sizeCalculator;
@@ -133,6 +140,9 @@ public partial class SoftwareListViewModel : ObservableObject
         _refreshParentCallback = refreshParentCallback;
         _orphanCleaner = orphanCleaner ?? new OrphanSoftwareCleaner();
         _securityService = securityService;
+        _residualsVm = residualsVm;
+        _recoveryService = recoveryService;
+        _navigateToResidualsCallback = navigateToResidualsCallback;
     }
 
     partial void OnSelectedSoftwareChanged(InstalledSoftware? value)
@@ -225,7 +235,7 @@ public partial class SoftwareListViewModel : ObservableObject
     partial void OnSelectedFilterChanged(string value) => ApplyFiltersAndSort();
     partial void OnSelectedSortChanged(string value) => ApplyFiltersAndSort();
 
-    private void ApplyFiltersAndSort()
+    public void ApplyFiltersAndSort()
     {
         IEnumerable<InstalledSoftware> query = AllSoftware;
 
@@ -372,6 +382,28 @@ public partial class SoftwareListViewModel : ObservableObject
 
             if (res.Status == OperationStatus.Succeeded || res.Status == OperationStatus.SucceededRebootRequired)
             {
+                if (_recoveryService != null)
+                {
+                    string? reinstallCmd = !string.IsNullOrWhiteSpace(SelectedSoftware.PackageId)
+                        ? $"winget install --id \"{SelectedSoftware.PackageId}\" --exact"
+                        : null;
+
+                    await _recoveryService.RecordOperationAsync(new RecoveryOperationRecord(
+                        Id: Guid.NewGuid().ToString("N"),
+                        Timestamp: DateTime.Now,
+                        OperationKind: RecoveryOperationKind.Uninstall,
+                        TargetName: SelectedSoftware.Name,
+                        TargetDetails: $"Version {SelectedSoftware.DisplayVersion ?? "inconnue"} — {SelectedSoftware.Publisher ?? "Éditeur inconnu"}",
+                        BackupFilePath: null,
+                        IsReversible: reinstallCmd != null,
+                        ReinstallCommand: reinstallCmd,
+                        OfficialWebsiteUrl: null,
+                        RecoveryInstructions: reinstallCmd != null
+                            ? $"Vous pouvez réinstaller ce logiciel via WinGet avec : {reinstallCmd}"
+                            : "Réinstallez ce logiciel depuis le site officiel de son éditeur.",
+                        SafetyNotice: "Journalisation post-désinstallation."));
+                }
+
                 _dialogService.ShowMessage(
                     "Désinstallation terminée",
                     $"La désinstallation de « {SelectedSoftware.Name} » est terminée.\nMessage : {res.Message}");
@@ -384,9 +416,19 @@ public partial class SoftwareListViewModel : ObservableObject
                     var residualResult = await _residualAnalyzer.AnalyzePostUninstallAsync(SelectedSoftware);
                     if (residualResult.Items.Count > 0)
                     {
-                        _dialogService.ShowMessage(
+                        _residualsVm?.AddResiduals(residualResult.Items);
+                        if (_navigateToResidualsCallback != null && _dialogService.ShowConfirmation(
                             "Résidus détectés",
-                            $"{residualResult.Items.Count} résidu(s) détecté(s). Rendez-vous dans l'onglet « Résidus & Traces » pour les inspecter et les supprimer en toute sécurité.");
+                            $"{residualResult.Items.Count} résidu(s) détecté(s). Voulez-vous ouvrir directement l'onglet « Résidus & Traces » pour les inspecter et les nettoyer ?"))
+                        {
+                            _navigateToResidualsCallback();
+                        }
+                        else if (_navigateToResidualsCallback == null)
+                        {
+                            _dialogService.ShowMessage(
+                                "Résidus détectés",
+                                $"{residualResult.Items.Count} résidu(s) détecté(s). Rendez-vous dans l'onglet « Résidus & Traces » pour les inspecter et les supprimer en toute sécurité.");
+                        }
                     }
                     else
                     {
@@ -420,9 +462,38 @@ public partial class SoftwareListViewModel : ObservableObject
             return;
         }
 
+        string? regKeyPath = TryResolveUninstallRegistryPath(s);
+        string? backupPath = null;
+        if (_recoveryService != null && !string.IsNullOrWhiteSpace(regKeyPath))
+        {
+            var backupResult = await _recoveryService.BackupRegistryKeyAsync(regKeyPath);
+            if (backupResult.Success)
+                backupPath = backupResult.BackupFilePath;
+        }
+
         bool success = await _orphanCleaner.CleanOrphanSoftwareAsync(s);
         if (success)
         {
+            if (_recoveryService != null)
+            {
+                await _recoveryService.RecordOperationAsync(new RecoveryOperationRecord(
+                    Id: Guid.NewGuid().ToString("N"),
+                    Timestamp: DateTime.Now,
+                    OperationKind: RecoveryOperationKind.OrphanRegistryClean,
+                    TargetName: s.Name,
+                    TargetDetails: $"Entrée orpheline nettoyée ({reason})",
+                    BackupFilePath: backupPath,
+                    IsReversible: !string.IsNullOrEmpty(backupPath),
+                    ReinstallCommand: !string.IsNullOrWhiteSpace(s.PackageId)
+                        ? $"winget install --id \"{s.PackageId}\" --exact"
+                        : null,
+                    OfficialWebsiteUrl: null,
+                    RecoveryInstructions: !string.IsNullOrEmpty(backupPath)
+                        ? "Cliquez sur « Restaurer le registre » pour réimporter la clé sauvegardée avant suppression."
+                        : "Aucune sauvegarde .reg n'a pu être créée pour cette entrée.",
+                    SafetyNotice: "Nettoyage d'entrée orpheline du registre."));
+            }
+
             AllSoftware.Remove(s);
             FilteredSoftware.Remove(s);
             SelectedSoftware = null;
@@ -437,6 +508,19 @@ public partial class SoftwareListViewModel : ObservableObject
                 "Impossible de supprimer l'entrée de registre. Vérifiez que vous avez validé la demande d'élévation Administrateur (UAC).",
                 isError: true);
         }
+    }
+
+    private static string? TryResolveUninstallRegistryPath(InstalledSoftware s)
+    {
+        if (s.Id.StartsWith("HKLM-64:", StringComparison.OrdinalIgnoreCase))
+            return @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + s.Id["HKLM-64:".Length..];
+        if (s.Id.StartsWith("HKLM-32:", StringComparison.OrdinalIgnoreCase))
+            return @"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\" + s.Id["HKLM-32:".Length..];
+        if (s.Id.StartsWith("HKCU-64:", StringComparison.OrdinalIgnoreCase))
+            return @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + s.Id["HKCU-64:".Length..];
+        if (s.Id.StartsWith("HKCU-32:", StringComparison.OrdinalIgnoreCase))
+            return @"HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\" + s.Id["HKCU-32:".Length..];
+        return null;
     }
 
     [RelayCommand]

@@ -247,15 +247,14 @@
                             <!-- Sélection par lot -->
                             <DataGridTemplateColumn Width="42">
                                 <DataGridTemplateColumn.Header>
-                                    <CheckBox IsChecked="{Binding DataContext.IsAllBatchSelected, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=TwoWay}"
-                                              Command="{Binding DataContext.ToggleSelectAllBatchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    <CheckBox IsChecked="{Binding DataContext.IsAllSelected, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"
+                                              Command="{Binding DataContext.ToggleSelectAllCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                               ToolTip="Sélectionner ou désélectionner tous les logiciels affichés"
                                               HorizontalAlignment="Center" />
                                 </DataGridTemplateColumn.Header>
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <CheckBox IsChecked="{Binding IsSelectedForBatch, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                  Command="{Binding DataContext.ToggleBatchItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>

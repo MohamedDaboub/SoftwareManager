@@ -262,7 +262,7 @@
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                                 <TextBlock Text="Source :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <ComboBox SelectedValue="{Binding SelectedManagerFilter, Mode=TwoWay}" Width="120" Height="34">
+                                <ComboBox SelectedValue="{Binding SelectedManagerFilter, Mode=TwoWay}" SelectedValuePath="Content" Width="120" Height="34">
                                     <ComboBoxItem Content="Tous" IsSelected="True" />
                                     <ComboBoxItem Content="WinGet" />
                                     <ComboBoxItem Content="Scoop" />

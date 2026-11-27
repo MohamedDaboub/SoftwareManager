@@ -133,11 +133,13 @@ public partial class DiskOptimizationViewModel : ObservableObject
 
     private void PopulateCompressibleCandidates()
     {
-        if (CompressibleFolders.Count > 0) return;
+        if (IsCompressing) return;
 
+        CompressibleFolders.Clear();
         var candidates = new List<string>();
 
-        foreach (var sw in _cachedSoftware)
+        foreach (var sw in _cachedSoftware
+                     .OrderByDescending(s => s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0L))
         {
             if (!string.IsNullOrWhiteSpace(sw.InstallLocation) && Directory.Exists(sw.InstallLocation))
             {
@@ -146,14 +148,15 @@ public partial class DiskOptimizationViewModel : ObservableObject
         }
 
         // Ajouter les dossiers distincts
-        foreach (var folder in candidates.Distinct(StringComparer.OrdinalIgnoreCase).Take(15))
+        foreach (var folder in candidates.Distinct(StringComparer.OrdinalIgnoreCase).Take(20))
         {
             var sw = _cachedSoftware.FirstOrDefault(s => string.Equals(s.InstallLocation, folder, StringComparison.OrdinalIgnoreCase));
+            long sizeBytes = sw?.TotalEstimatedSpaceBytes ?? sw?.EstimatedSizeBytes ?? 0L;
             CompressibleFolders.Add(new CompressibleFolderTarget
             {
                 FolderPath = folder,
-                OriginalSizeBytes = sw?.EstimatedSizeBytes ?? 0L,
-                CompressedSizeBytes = sw?.EstimatedSizeBytes ?? 0L,
+                OriginalSizeBytes = sizeBytes,
+                CompressedSizeBytes = sizeBytes,
                 AssociatedSoftware = sw,
                 IsProtected = false
             });
