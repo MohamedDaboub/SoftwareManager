@@ -1525,19 +1525,19 @@
     <value>TRANSPARENCY &amp; LIMITS</value>
   </data>
   <data name="Ui_T_1_Initial_Snapshot_Capture" xml:space="preserve">
-    <value>1️⃣ Initial Snapshot Capture</value>
+    <value>Initial Snapshot Capture</value>
   </data>
   <data name="Ui_T_1_Official_Vendor_Uninstaller" xml:space="preserve">
-    <value>1️⃣ Official Vendor Uninstaller</value>
+    <value>Official Vendor Uninstaller</value>
   </data>
   <data name="Ui_T_2_Post_Install_Diff" xml:space="preserve">
-    <value>2️⃣ Post-Install Diff</value>
+    <value>Post-Install Diff</value>
   </data>
   <data name="Ui_T_3_Official_Uninstaller_First" xml:space="preserve">
-    <value>3️⃣ Official Uninstaller First</value>
+    <value>Official Uninstaller First</value>
   </data>
   <data name="Ui_T_4_Confidence_Guided_Cleanup" xml:space="preserve">
-    <value>4️⃣ Confidence-Guided Cleanup</value>
+    <value>Confidence-Guided Cleanup</value>
   </data>
   <data name="Ui_Tampered_Signatures" xml:space="preserve">
     <value>Tampered Signatures</value>

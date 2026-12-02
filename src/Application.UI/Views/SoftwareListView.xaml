@@ -47,7 +47,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Barre de recherche avec PackIcon et bouton d'effacement -->
-                <Border Grid.Column="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Height="34">
+                <Border Grid.Column="0" Background="#0A0E17" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="8" Height="36">
                     <Grid VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32" />

@@ -99,6 +99,21 @@
     <SolidColorBrush x:Key="HairlineTopBrush" Color="#1CFFFFFF" />
     <SolidColorBrush x:Key="HairlineSubtleBrush" Color="#0EFFFFFF" />
 
+    <LinearGradientBrush x:Key="PrimaryButtonGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#6C9BFF" Offset="0" />
+        <GradientStop Color="#4B7BF5" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="PrimaryButtonHoverBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#82ACFF" Offset="0" />
+        <GradientStop Color="#5B8CFF" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DangerButtonGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#F25B5B" Offset="0" />
+        <GradientStop Color="#DC2626" Offset="1" />
+    </LinearGradientBrush>
+
     <LinearGradientBrush x:Key="AiGradientBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="{StaticResource AuroraStartColor}" Offset="0" />
         <GradientStop Color="{StaticResource AuroraMidColor}" Offset="0.55" />

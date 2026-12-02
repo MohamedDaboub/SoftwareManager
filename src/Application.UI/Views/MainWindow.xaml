@@ -64,16 +64,16 @@
                     </Grid.RowDefinitions>
 
                     <!-- Marque / Header de la barre latérale -->
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="18,16,16,14">
-                        <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource CardRaisedBrush}"
-                                BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" Margin="0,0,12,0" ClipToBounds="True">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="16,14,14,14">
+                        <Border Width="40" Height="40" CornerRadius="10" Background="#070A10"
+                                BorderBrush="{StaticResource HairlineTopBrush}" BorderThickness="1" Margin="0,0,12,0" ClipToBounds="True">
                             <Image Source="pack://application:,,,/Application.UI;component/Assets/logo.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="SoftwareManager" FontSize="15" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" Foreground="White" />
-                                <Border Margin="8,0,0,0" Padding="5,1" CornerRadius="4" Background="#1E293B" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding SettingsVm.AppVersionDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}" />
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="SoftwareManager" FontSize="15" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" Foreground="White" VerticalAlignment="Center" />
+                                <Border Margin="7,0,0,0" Padding="6,2" CornerRadius="5" Background="#16223A" BorderBrush="#2C4472" BorderThickness="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding SettingsVm.AppVersionDisplay}" FontSize="9.5" FontWeight="Bold" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource AccentTextBrush}" />
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="{loc:Tr Ui_Management_Audit_Cleanup}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />

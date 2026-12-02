@@ -130,8 +130,13 @@
                     </Border>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
-                        <TextBlock Text="{Binding SelectedSoftware.Name, TargetNullValue='Choisir un logiciel à analyser'}"
-                                   FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="330" />
+                        <TextBlock Text="{loc:Tr Ui_Choose_an_application}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   FontWeight="Medium" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="330"
+                                   Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}" />
+                        <TextBlock Text="{Binding SelectedSoftware.Name}"
+                                   FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="330"
+                                   Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}" />
                         <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="330"
                                    Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}">
                             <Run Text="{Binding SelectedSoftware.Publisher, Mode=OneWay, TargetNullValue='Éditeur inconnu'}" />
@@ -157,11 +162,8 @@
                         </Grid.RowDefinitions>
 
                         <TextBox x:Name="PickerSearch" Style="{StaticResource SearchBoxStyle}" Height="36" Margin="0,0,0,8"
+                                 Tag="{loc:Tr Ui_Search_software_or_publisher}"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="{loc:Tr Ui_Search_software_or_publisher}" IsHitTestVisible="False" FontSize="13"
-                                   Foreground="{StaticResource TextMutedBrush}" Margin="13,0,0,0" VerticalAlignment="Top" Padding="0,8,0,0"
-                                   Height="36"
-                                   Visibility="{Binding Text, ElementName=PickerSearch, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
 
                         <ListBox Grid.Row="1" MaxHeight="340" Background="Transparent" BorderThickness="0"
                                  ItemsSource="{Binding SoftwareList}" SelectedItem="{Binding SelectedSoftware, Mode=OneWay}"

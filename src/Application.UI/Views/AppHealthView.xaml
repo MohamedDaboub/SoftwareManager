@@ -239,7 +239,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <TextBox Style="{StaticResource SearchBoxStyle}" Height="38"
+                            <TextBox Style="{StaticResource ModernTextBox}" Height="38"
                                      Tag="{loc:Tr Ui_File_or_folder_path_e_g_C_Program_Fi}"
                                      Text="{Binding LockTargetPath, UpdateSourceTrigger=PropertyChanged}" />
 

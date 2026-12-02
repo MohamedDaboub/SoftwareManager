@@ -188,7 +188,7 @@
                 <TextBox Grid.Column="2"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource SearchBoxStyle}"
-                         Width="220" Height="32" VerticalAlignment="Center"
+                         Width="240" Height="34" VerticalAlignment="Center"
                          Tag="{loc:Tr Ui_Search_software_publisher_or_SHA}" />
             </Grid>
         </Border>
@@ -570,10 +570,30 @@
                                         Height="28">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
-                                            <Setter Property="Content" Value="✓ Approuver ce logiciel (Marquer faux positif)" />
+                                            <Setter Property="ContentTemplate">
+                                                <Setter.Value>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <materialDesign:PackIcon Kind="CheckCircleOutline" Width="14" Height="14" Foreground="#34D399" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Setter Property="Content" Value="Approuver ce logiciel (Marquer faux positif)" />
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding SelectedReport.PuaAlert.IsWhitelisted}" Value="True">
-                                                    <Setter Property="Content" Value="↺ Réactiver l'alerte PUA" />
+                                                    <Setter Property="Content" Value="Réactiver l'alerte PUA" />
+                                                    <Setter Property="ContentTemplate">
+                                                        <Setter.Value>
+                                                            <DataTemplate>
+                                                                <StackPanel Orientation="Horizontal">
+                                                                    <materialDesign:PackIcon Kind="Restore" Width="14" Height="14" Foreground="#FBBF24" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>

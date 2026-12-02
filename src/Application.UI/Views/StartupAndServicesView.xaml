@@ -230,7 +230,7 @@
                         <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="{loc:Tr Ui_Filter_by_impact}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" Margin="0,0,10,0" />
-                                <ComboBox SelectedValue="{Binding SelectedImpactFilter, Mode=TwoWay}" SelectedValuePath="Tag" Width="150" Height="30">
+                                <ComboBox SelectedValue="{Binding SelectedImpactFilter, Mode=TwoWay}" SelectedValuePath="Tag" Width="160" Height="34">
                                     <ComboBoxItem Tag="Tous" Content="{loc:Tr Ui_All}" />
                                     <ComboBoxItem Tag="Élevé" Content="{loc:Tr Ui_High}" />
                                     <ComboBoxItem Tag="Moyen" Content="{loc:Tr Ui_Medium}" />

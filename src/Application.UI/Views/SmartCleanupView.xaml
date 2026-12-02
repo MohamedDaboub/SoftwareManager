@@ -186,7 +186,7 @@
                                       SelectedItem="{Binding SelectedItem}"
                                       Style="{StaticResource ModernDataGrid}">
                                 <DataGrid.Columns>
-                                    <DataGridCheckBoxColumn Header="{loc:Tr Ui_Selection}" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                                    <DataGridCheckBoxColumn Header="{loc:Tr Ui_Selection}" Binding="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" Width="90" />
                                     <DataGridTemplateColumn Header="{loc:Tr Ui_Recommendation}" Width="1.4*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>

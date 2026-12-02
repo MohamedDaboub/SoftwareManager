@@ -20,7 +20,7 @@ public static class AppVersionHelper
     {
         get
         {
-            var asm = Assembly.GetEntryAssembly() ?? typeof(AppVersionHelper).Assembly;
+            var asm = typeof(AppVersionHelper).Assembly;
             var infoVer = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
             if (!string.IsNullOrWhiteSpace(infoVer))
             {

@@ -72,16 +72,20 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
                         <materialDesign:PackIcon Kind="Harddisk" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Tr Ui_Disk_Advanced_Optimization}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Tr Ui_Disk_Advanced_Optimization}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" TextWrapping="Wrap" />
                         <TextBlock Text="{loc:Tr Ui_Strict_SHA_256_duplicate_detection_a}"
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap" />
                     </StackPanel>
-                </StackPanel>
+                </Grid>
 
                 <!-- Sélecteur d'onglets / sections -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -220,9 +224,9 @@
                             <!-- Saisie dossier personnalisé -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBox Text="{Binding CustomFolderInput, UpdateSourceTrigger=PropertyChanged}"
-                                         Style="{StaticResource SearchBoxStyle}"
-                                         Width="240" Height="30" Tag="{loc:Tr Ui_Add_a_folder_e_g_D_Data}" Margin="0,0,6,0" />
-                                <Button Command="{Binding AddCustomFolderCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="12,0" FontSize="11.5">
+                                         Style="{StaticResource ModernTextBox}"
+                                         Width="240" Height="32" Tag="{loc:Tr Ui_Add_a_folder_e_g_D_Data}" Margin="0,0,6,0" />
+                                <Button Command="{Binding AddCustomFolderCommand}" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0" FontSize="11.5">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Plus" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
                                         <TextBlock Text="{loc:Tr Ui_Add}" VerticalAlignment="Center" />

@@ -34,16 +34,20 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                <Grid Grid.Column="0" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
                         <materialDesign:PackIcon Kind="FamilyTree" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Tr Ui_Dependencies_Runtimes_Shared_Compone}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Tr Ui_Dependencies_Runtimes_Shared_Compone}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" TextWrapping="Wrap" />
                         <TextBlock Text="{loc:Tr Ui_Maps_declared_and_detected_dependenc}" 
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                     </StackPanel>
-                </StackPanel>
+                </Grid>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding ShowProtectionAdviceCommand}" Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0" Margin="0,0,8,0">
@@ -92,13 +96,13 @@
 
                             <!-- Recherche -->
                             <TextBox Grid.Column="0" Text="{Binding SearchFilter, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource SearchBoxStyle}" Height="32" Margin="0,0,12,0" Tag="{loc:Tr Ui_Filter_components}" />
+                                     Style="{StaticResource SearchBoxStyle}" Height="34" Margin="0,0,12,0" Tag="{loc:Tr Ui_Filter_components}" />
 
                             <!-- Filtre de catégorie -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBlock Text="{loc:Tr Ui_Filter_F111}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategoryFilter}" 
-                                          Width="210" Height="32" />
+                                          Width="210" Height="34" />
                             </StackPanel>
 
                             <TextBlock Grid.Column="2" Text="{Binding StatusMessage}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
@@ -302,8 +306,11 @@
                                 <TextBlock Text="{loc:Tr Ui_Visualize_coexisting_SDKs_NET_Java_J}" 
                                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                             </StackPanel>
-                            <Border Grid.Column="1" Background="#141925" CornerRadius="6" Padding="10,6">
-                                <TextBlock Text="{Binding DevRuntimes.Count, StringFormat='{}📦 {0} environnements répertoriés'}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" />
+                            <Border Grid.Column="1" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="PackageVariantClosed" Width="15" Height="15" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding DevRuntimes.Count, StringFormat='{}{0} environnements répertoriés'}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
                             </Border>
                         </Grid>
                     </Border>

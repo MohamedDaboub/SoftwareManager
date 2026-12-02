@@ -1525,19 +1525,19 @@
     <value>TRANSPARENCE ET LIMITES</value>
   </data>
   <data name="Ui_T_1_Initial_Snapshot_Capture" xml:space="preserve">
-    <value>1️⃣ Capture de l'Empreinte Initiale</value>
+    <value>Capture de l'Empreinte Initiale</value>
   </data>
   <data name="Ui_T_1_Official_Vendor_Uninstaller" xml:space="preserve">
-    <value>1️⃣ Désinstalleur Officiel de l'Éditeur</value>
+    <value>Désinstalleur Officiel de l'Éditeur</value>
   </data>
   <data name="Ui_T_2_Post_Install_Diff" xml:space="preserve">
-    <value>2️⃣ Différentiel Post-Installation</value>
+    <value>Différentiel Post-Installation</value>
   </data>
   <data name="Ui_T_3_Official_Uninstaller_First" xml:space="preserve">
-    <value>3️⃣ Désinstalleur Officiel en Priorité</value>
+    <value>Désinstalleur Officiel en Priorité</value>
   </data>
   <data name="Ui_T_4_Confidence_Guided_Cleanup" xml:space="preserve">
-    <value>4️⃣ Nettoyage Guidé par Confiance</value>
+    <value>Nettoyage Guidé par Confiance</value>
   </data>
   <data name="Ui_Tampered_Signatures" xml:space="preserve">
     <value>Signatures altérées</value>
