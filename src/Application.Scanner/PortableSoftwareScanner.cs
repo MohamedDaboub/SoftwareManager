@@ -5,33 +5,55 @@ using Application.Core.Models;
 namespace Application.Scanner;
 
 /// <summary>
-/// Détecte les applications portables dans les répertoires d'outils connus.
+/// Détecte les applications portables et installations autonomes utilisateur dans les répertoires dédiés.
 /// Applique des heuristiques prudentes pour ne pas lister chaque fichier EXE ou bibliothèque.
 /// </summary>
 public sealed class PortableSoftwareScanner : ISoftwareScanner
 {
-    private static readonly string[] SearchLocations =
+    private static readonly string[] RelativeFolders =
     {
-        @"C:\PortableApps",
-        @"C:\Tools",
-        @"C:\Portable",
-        @"C:\Bin"
+        "PortableApps", "Tools", "Portable", "Apps", "Bin"
     };
 
     private static readonly HashSet<string> ExcludedExeNames = new(StringComparer.OrdinalIgnoreCase)
     {
         "uninstall.exe", "unins000.exe", "helper.exe", "update.exe", "updater.exe",
-        "crashreporter.exe", "elevate.exe", "cmd.exe", "powershell.exe", "conhost.exe"
+        "crashreporter.exe", "crashpad_handler.exe", "elevate.exe", "cmd.exe",
+        "powershell.exe", "conhost.exe", "createdump.exe", "setup.exe"
     };
 
     public Task<IReadOnlyList<InstalledSoftware>> ScanAsync(IProgress<string>? progress, CancellationToken ct) =>
         Task.Run<IReadOnlyList<InstalledSoftware>>(() => Scan(progress, ct), ct);
 
+    private static IEnumerable<string> GetSearchLocations()
+    {
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady && d.DriveType == DriveType.Fixed))
+        {
+            foreach (var rel in RelativeFolders)
+            {
+                var p = Path.Combine(drive.RootDirectory.FullName, rel);
+                if (seen.Add(p)) yield return p;
+            }
+        }
+
+        string userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        foreach (var rel in new[] { "PortableApps", "Tools", "Portable", "Apps" })
+        {
+            var p = Path.Combine(userProfile, rel);
+            if (seen.Add(p)) yield return p;
+        }
+
+        var localPrograms = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs");
+        if (seen.Add(localPrograms)) yield return localPrograms;
+    }
+
     private static IReadOnlyList<InstalledSoftware> Scan(IProgress<string>? progress, CancellationToken ct)
     {
         var list = new List<InstalledSoftware>();
 
-        foreach (var loc in SearchLocations)
+        foreach (var loc in GetSearchLocations())
         {
             ct.ThrowIfCancellationRequested();
             if (!Directory.Exists(loc)) continue;
@@ -60,17 +82,23 @@ public sealed class PortableSoftwareScanner : ISoftwareScanner
         return list;
     }
 
-    private static InstalledSoftware? IdentifyPortableAppInDirectory(string dirPath)
+    public static InstalledSoftware? IdentifyPortableAppInDirectory(string dirPath)
     {
         try
         {
             var dirName = Path.GetFileName(dirPath);
-            if (string.IsNullOrWhiteSpace(dirName)) return null;
+            if (string.IsNullOrWhiteSpace(dirName) || dirName.StartsWith('.')) return null;
 
             var exeFiles = Directory.GetFiles(dirPath, "*.exe", SearchOption.TopDirectoryOnly);
-            if (exeFiles.Length == 0) return null;
+            if (exeFiles.Length == 0)
+            {
+                // Vérifier un niveau plus bas (ex: App\bin\app.exe ou App\app\app.exe)
+                string binSub = Path.Combine(dirPath, "bin");
+                if (Directory.Exists(binSub))
+                    exeFiles = Directory.GetFiles(binSub, "*.exe", SearchOption.TopDirectoryOnly);
+                if (exeFiles.Length == 0) return null;
+            }
 
-            // Trouver le meilleur exécutable principal : celui dont le nom ressemble le plus au dossier
             string? primaryExe = null;
             foreach (var exe in exeFiles)
             {
@@ -88,9 +116,12 @@ public sealed class PortableSoftwareScanner : ISoftwareScanner
             if (primaryExe == null) return null;
 
             var versionInfo = FileVersionInfo.GetVersionInfo(primaryExe);
-            var name = !string.IsNullOrWhiteSpace(versionInfo.ProductName) ? versionInfo.ProductName : dirName;
-            var publisher = !string.IsNullOrWhiteSpace(versionInfo.CompanyName) ? versionInfo.CompanyName : null;
-            var version = !string.IsNullOrWhiteSpace(versionInfo.FileVersion) ? versionInfo.FileVersion : null;
+            var rawProd = versionInfo.ProductName?.Trim();
+            var name = !string.IsNullOrWhiteSpace(rawProd) ? rawProd : dirName;
+            var publisher = !string.IsNullOrWhiteSpace(versionInfo.CompanyName) ? versionInfo.CompanyName.Trim() : null;
+            var version = !string.IsNullOrWhiteSpace(versionInfo.ProductVersion)
+                ? versionInfo.ProductVersion.Split('+')[0].Trim()
+                : !string.IsNullOrWhiteSpace(versionInfo.FileVersion) ? versionInfo.FileVersion.Trim() : null;
 
             return new InstalledSoftware
             {

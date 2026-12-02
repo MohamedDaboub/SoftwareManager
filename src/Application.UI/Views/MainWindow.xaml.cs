@@ -43,6 +43,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                 // Charger les paramètres et lancer l'analyse initiale automatiquement
                 await viewModel.SettingsVm.LoadSettingsAsync();
                 await viewModel.ScanAllCommand.ExecuteAsync(null);
+                if (viewModel.SettingsVm.CheckUpdatesOnStartup)
+                {
+                    _ = viewModel.PackageStoreVm.CheckForUpdatesAsync();
+                }
             };
         }
     }

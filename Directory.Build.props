@@ -4,5 +4,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
+    <Version Condition="'$(Version)' == ''">0.0.2</Version>
+    <FileVersion Condition="'$(FileVersion)' == ''">0.0.2.0</FileVersion>
+    <InformationalVersion Condition="'$(InformationalVersion)' == ''">$(Version)</InformationalVersion>
+    <Authors>Mohamed Daboub</Authors>
+    <Product>SoftwareManager</Product>
   </PropertyGroup>
 </Project>

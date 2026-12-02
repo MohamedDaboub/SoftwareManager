@@ -3,6 +3,7 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:Application.UI.Localization"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
                  xmlns:views="clr-namespace:Application.UI.Views"
@@ -11,7 +12,7 @@
                  xmlns:controls="clr-namespace:Application.UI.Controls"
                  mc:Ignorable="d"
                  d:DataContext="{d:DesignInstance Type=viewmodels:MainViewModel}"
-                 Title="SoftwareManager — Gestionnaire et Désinstallateur Avancé"
+                 Title="{loc:Tr Ui_SoftwareManager_Advanced_Software_Ma}"
                  Icon="pack://application:,,,/Application.UI;component/Assets/logo.png"
                  Height="880" Width="1420"
                  MinHeight="680" MinWidth="1100"
@@ -42,7 +43,7 @@
 
         <!-- Barre de titre Fluent Windows 11 avec contrôles natifs intégrés -->
         <ui:TitleBar Grid.Row="0"
-                     Title="SoftwareManager — Gestionnaire &amp; Optimisation Système"
+                     Title="{loc:Tr Ui_SoftwareManager_System_Management_Op}"
                      Height="36"
                      Padding="14,0"
                      Icon="pack://application:,,,/Application.UI;component/Assets/logo.png" />
@@ -72,10 +73,10 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="SoftwareManager" FontSize="15" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" Foreground="White" />
                                 <Border Margin="8,0,0,0" Padding="5,1" CornerRadius="4" Background="#1E293B" VerticalAlignment="Center">
-                                    <TextBlock Text="PRO" FontSize="9" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}" />
+                                    <TextBlock Text="{Binding SettingsVm.AppVersionDisplay}" FontSize="9" FontWeight="Bold" Foreground="{StaticResource PrimaryAccentBrush}" />
                                 </Border>
                             </StackPanel>
-                            <TextBlock Text="Gestion, Audit &amp; Nettoyage" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                            <TextBlock Text="{loc:Tr Ui_Management_Audit_Cleanup}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
 
@@ -84,14 +85,14 @@
                         <StackPanel Margin="10,2,10,10">
 
                             <!-- SECTION 1 : GÉRER -->
-                            <TextBlock Text="GÉRER" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="12,4,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_MANAGE}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="12,4,0,6" />
 
                             <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="SoftwareList"
                                          IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=SoftwareList}"
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="PackageVariantClosed" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{StaticResource PrimaryAccentBrush}" />
-                                    <TextBlock Text="Logiciels installés" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Installed_Software}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -100,7 +101,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Sparkles" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#38BDF8" />
-                                    <TextBlock Text="Nettoyage intelligent" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Smart_Cleanup}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -109,7 +110,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="StoreOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#34D399" />
-                                    <TextBlock Text="Magasin &amp; Paquets" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Package_Store}" VerticalAlignment="Center" />
                                     <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="5" Background="#064E3B" BorderBrush="#1A34D399" BorderThickness="1" VerticalAlignment="Center"
                                             Visibility="{Binding PackageStoreVm.AvailableUpdatesCount, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="{Binding PackageStoreVm.AvailableUpdatesCount}" FontSize="10" FontWeight="Bold" Foreground="#34D399" />
@@ -122,20 +123,20 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="CodeBraces" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#C084FC" />
-                                    <TextBlock Text="Outils de développement" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Developer_Tools}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
                             <!-- SECTION 2 : ANALYSER -->
                             <Border Height="1" Background="{StaticResource BorderBrush}" Margin="8,10,8,8" />
-                            <TextBlock Text="ANALYSER" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="12,2,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_SCAN}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="12,2,0,6" />
 
                             <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="Snapshot"
                                          IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=Snapshot}"
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="CameraOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#60A5FA" />
-                                    <TextBlock Text="Moniteur &amp; Instantanés" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Monitor_Snapshots}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -144,7 +145,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Broom" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#F59E0B" />
-                                    <TextBlock Text="Résidus et traces" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Residuals_Traces}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -153,7 +154,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="FamilyTree" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#A78BFA" />
-                                    <TextBlock Text="Dépendances &amp; Runtimes" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Dependencies_Runtimes}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -162,7 +163,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#10B981" />
-                                    <TextBlock Text="Sécurité &amp; Réputation" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Security_Reputation}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -171,7 +172,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="Harddisk" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#F97316" />
-                                    <TextBlock Text="Optimisation disque" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Disk_Optimization}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -180,7 +181,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#38BDF8" />
-                                    <TextBlock Text="Démarrage &amp; Services" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Startup_Services}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -189,7 +190,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="HeartPulse" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#EC4899" />
-                                    <TextBlock Text="Santé &amp; Processus" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_App_Health_Processes}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -198,20 +199,20 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="History" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#94A3B8" />
-                                    <TextBlock Text="Historique &amp; Logs" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_History_Logs}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
                             <!-- SECTION 3 : ASSISTANT & PARAMÈTRES -->
                             <Border Height="1" Background="{StaticResource BorderBrush}" Margin="8,10,8,8" />
-                            <TextBlock Text="ASSISTANT &amp; SYSTÈME" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="12,2,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_ASSISTANT_SYSTEM}" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextMutedBrush}" Margin="12,2,0,6" />
 
                             <RadioButton GroupName="NavTabs" Command="{Binding NavigateCommand}" CommandParameter="AiAssistant"
                                          IsChecked="{Binding CurrentTab, Mode=OneWay, Converter={StaticResource TabIs}, ConverterParameter=AiAssistant}"
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="RobotOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="#C084FC" />
-                                    <TextBlock Text="Assistant IA" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_AI_Assistant}" VerticalAlignment="Center" />
                                     <Border Margin="10,0,0,0" Padding="6,1" CornerRadius="5" Background="{StaticResource AiGradientBrush}" VerticalAlignment="Center">
                                         <TextBlock Text="IA" FontSize="9.5" FontWeight="Bold" Foreground="White" />
                                     </Border>
@@ -223,7 +224,7 @@
                                          Style="{StaticResource NavRadioButtonStyle}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="CogOutline" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" Foreground="{StaticResource TextSecondaryBrush}" />
-                                    <TextBlock Text="Paramètres" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Settings}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </RadioButton>
 
@@ -236,7 +237,7 @@
                                 Visibility="{Binding IsBusy, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="MagnifyScan" Width="18" Height="18" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Analyser le système" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Scan_System}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
 
@@ -244,7 +245,7 @@
                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="StopCircleOutline" Width="18" Height="18" Foreground="White" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Annuler l'analyse" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Cancel_Scan}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -276,7 +277,7 @@
                                     <materialDesign:PackIcon Kind="PackageVariantClosed" Width="18" Height="18" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Détectés" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
+                                    <TextBlock Text="{loc:Tr Ui_Detected}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
                                     <TextBlock Text="{Binding TotalDetectedCount}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                                 </StackPanel>
                             </Grid>
@@ -293,7 +294,7 @@
                                     <materialDesign:PackIcon Kind="Harddisk" Width="18" Height="18" Foreground="{StaticResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Espace estimé" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
+                                    <TextBlock Text="{loc:Tr Ui_Estimated_Space}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
                                     <TextBlock Text="{Binding TotalDiskSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </Grid>
@@ -310,7 +311,7 @@
                                     <materialDesign:PackIcon Kind="ArrowUpCircleOutline" Width="18" Height="18" Foreground="{StaticResource InfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Mises à jour" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
+                                    <TextBlock Text="{loc:Tr Ui_Updates}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
                                     <TextBlock Text="{Binding AvailableUpdatesCount}" Foreground="{StaticResource InfoBrush}" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                                 </StackPanel>
                             </Grid>
@@ -327,7 +328,7 @@
                                     <materialDesign:PackIcon Kind="MicrosoftWindows" Width="18" Height="18" Foreground="#94A3B8" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Apps système" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
+                                    <TextBlock Text="{loc:Tr Ui_System_Apps}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
                                     <TextBlock Text="{Binding SystemAppsCount}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                                 </StackPanel>
                             </Grid>
@@ -344,7 +345,7 @@
                                     <materialDesign:PackIcon Kind="CodeBraces" Width="18" Height="18" Foreground="{StaticResource PurpleBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Outils de dev" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
+                                    <TextBlock Text="{loc:Tr Ui_Dev_Tools}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
                                     <TextBlock Text="{Binding DevToolsCount}" Foreground="{StaticResource PurpleBrush}" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                                 </StackPanel>
                             </Grid>
@@ -361,7 +362,7 @@
                                     <materialDesign:PackIcon Kind="HelpCircleOutline" Width="18" Height="18" Foreground="{StaticResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Taille incertaine" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
+                                    <TextBlock Text="{loc:Tr Ui_Unknown_Size}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
                                     <TextBlock Text="{Binding UnknownSizeCount}" Foreground="{StaticResource WarningBrush}" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                                 </StackPanel>
                             </Grid>
@@ -378,7 +379,7 @@
                                     <materialDesign:PackIcon Kind="TrashCanOutline" Width="18" Height="18" Foreground="#2DD4BF" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="Désinstallables" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
+                                    <TextBlock Text="{loc:Tr Ui_Uninstallable}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="10.5" />
                                     <TextBlock Text="{Binding NormalUninstallsCount}" Foreground="#2DD4BF" FontSize="16" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                                 </StackPanel>
                             </Grid>
@@ -438,19 +439,34 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
                         <!-- Statut textuel -->
                         <TextBlock Grid.Column="0" Text="{Binding StatusMessage}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12"
                                    VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
 
+                        <!-- Notification Mise à jour applicative (Stable / Nightly) -->
+                        <Button Grid.Column="1" Command="{Binding NavigateCommand}" CommandParameter="Settings"
+                                Style="{StaticResource GhostButton}" Margin="10,0,0,0" Padding="10,4" VerticalAlignment="Center"
+                                Visibility="{Binding SettingsVm.AppUpdateAvailable, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <materialDesign:PackIcon Kind="Update" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{StaticResource SuccessBrush}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{loc:Tr Ui_Updates}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text=" : " FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding SettingsVm.LatestAppRelease.TagName}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+
                         <!-- Barre de progression -->
-                        <ProgressBar Grid.Column="1" Width="200" IsIndeterminate="{Binding IsBusy}" Height="4" VerticalAlignment="Center" Margin="12,0,0,0"
+                        <ProgressBar Grid.Column="2" Width="200" IsIndeterminate="{Binding IsBusy}" Height="4" VerticalAlignment="Center" Margin="12,0,0,0"
                                      Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
 
                         <!-- Voyant IA avec PackIcon -->
-                        <Button Grid.Column="2" Command="{Binding AiAssistantVm.OpenSettingsCommand}" Style="{StaticResource GhostButton}" Margin="14,0,0,0"
-                                Padding="10,4" VerticalAlignment="Center" ToolTip="État du modèle IA — cliquer pour configurer">
+                        <Button Grid.Column="3" Command="{Binding AiAssistantVm.OpenSettingsCommand}" Style="{StaticResource GhostButton}" Margin="14,0,0,0"
+                                Padding="10,4" VerticalAlignment="Center" ToolTip="{loc:Tr Ui_AI_model_status_click_to_configure}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <materialDesign:PackIcon Kind="RobotOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{StaticResource PurpleBrush}" />
                                 <Ellipse Width="7" Height="7" Margin="0,0,6,0" VerticalAlignment="Center"

@@ -121,19 +121,22 @@ public sealed class UninstallPlanner
         if (item.InstallationKind == InstallationKind.Winget && !string.IsNullOrWhiteSpace(item.PackageId))
         {
             return (new UninstallOperation(item.Id, item.Name, item.Publisher, OperationKind.RunPackageManager,
-                "winget.exe", $"uninstall --id {item.PackageId} --accept-source-agreements", summary + " Désinstallation via Winget.", item.EstimatedSizeBytes), null);
+                ResolveToolPath("winget.exe", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe")),
+                $"uninstall --id \"{item.PackageId}\" --exact --accept-source-agreements", summary + " Désinstallation via Winget.", item.EstimatedSizeBytes), null);
         }
 
         if (item.InstallationKind == InstallationKind.Chocolatey && !string.IsNullOrWhiteSpace(item.PackageId))
         {
             return (new UninstallOperation(item.Id, item.Name, item.Publisher, OperationKind.RunPackageManager,
-                "choco.exe", $"uninstall {item.PackageId} -y", summary + " Désinstallation via Chocolatey.", item.EstimatedSizeBytes), null);
+                ResolveToolPath("choco.exe", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "chocolatey", "bin", "choco.exe")),
+                $"uninstall {item.PackageId} -y", summary + " Désinstallation via Chocolatey.", item.EstimatedSizeBytes), null);
         }
 
         if (item.InstallationKind == InstallationKind.Scoop && !string.IsNullOrWhiteSpace(item.PackageId))
         {
             return (new UninstallOperation(item.Id, item.Name, item.Publisher, OperationKind.RunPackageManager,
-                "scoop.cmd", $"uninstall {item.PackageId}", summary + " Désinstallation via Scoop.", item.EstimatedSizeBytes), null);
+                ResolveToolPath("scoop.cmd", Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scoop", "shims", "scoop.cmd")),
+                $"uninstall {item.PackageId}", summary + " Désinstallation via Scoop.", item.EstimatedSizeBytes), null);
         }
 
         // 3. Applications portables
@@ -162,6 +165,9 @@ public sealed class UninstallPlanner
         return (new UninstallOperation(item.Id, item.Name, item.Publisher, OperationKind.RunUninstaller,
             file, arguments, summary + $" Commande officielle : {file} {arguments}", item.EstimatedSizeBytes), null);
     }
+
+    private static string ResolveToolPath(string fallbackName, string fullPath) =>
+        File.Exists(fullPath) ? fullPath : fallbackName;
 
     public static string FormatSize(long bytes)
     {

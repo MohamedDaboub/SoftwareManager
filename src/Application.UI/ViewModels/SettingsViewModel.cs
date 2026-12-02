@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using Application.Core.Localization;
 using Application.Core.Services;
 using Application.Core.Services.Llm;
+using Application.Core.Updates;
 using Application.Storage;
 using Application.UI.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -15,6 +17,7 @@ public partial class SettingsViewModel : ObservableObject
     private readonly ISoftwareStorage _storage;
     private readonly IDialogService _dialogService;
     private readonly IAiSoftwareAssistant _aiAssistant;
+    private readonly IAppUpdateService? _appUpdateService;
 
     private readonly Dictionary<string, string> _keysByProvider = new(StringComparer.OrdinalIgnoreCase);
     private CancellationTokenSource? _testCts;
@@ -22,6 +25,50 @@ public partial class SettingsViewModel : ObservableObject
 
     /// <summary>Levé après chargement ou enregistrement : la configuration IA active a changé.</summary>
     public event Action? AiSettingsApplied;
+
+    // ───────────────────────── Langue & Mises à jour applicatives ─────────────────────────
+    [ObservableProperty]
+    private string _language = "fr";
+
+    partial void OnLanguageChanged(string value)
+    {
+        LocalizationManager.Instance.SetLanguage(value);
+        OnPropertyChanged(nameof(ProviderHint));
+    }
+
+    public IReadOnlyList<string> AvailableLanguages { get; } = new[] { "fr", "en" };
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsNightlyChannel))]
+    private string _updateChannel = "Stable";
+
+    public IReadOnlyList<string> AvailableUpdateChannels { get; } = new[] { "Stable", "Nightly" };
+
+    public bool IsNightlyChannel => string.Equals(UpdateChannel, "Nightly", StringComparison.OrdinalIgnoreCase);
+
+    [ObservableProperty]
+    private bool _autoCheckAppUpdates = true;
+
+    [ObservableProperty]
+    private bool _isCheckingAppUpdates;
+
+    [ObservableProperty]
+    private bool _isDownloadingAppUpdate;
+
+    [ObservableProperty]
+    private double _appUpdateDownloadProgress;
+
+    [ObservableProperty]
+    private bool _appUpdateAvailable;
+
+    [ObservableProperty]
+    private AppReleaseInfo? _latestAppRelease;
+
+    [ObservableProperty]
+    private string _appUpdateStatusMessage = "";
+
+    public string AppVersionDisplay =>
+        $"v{AppVersionHelper.CurrentVersion}" + (AppVersionHelper.IsNightlyBuild ? " (Nightly)" : "");
 
     [ObservableProperty]
     private bool _autoCalculateSize;
@@ -96,11 +143,11 @@ public partial class SettingsViewModel : ObservableObject
 
     public string ProviderHint => AiProvider switch
     {
-        "Ollama" => "Modèles exécutés sur votre PC : gratuit, privé, sans clé d'API. Ollama doit être lancé.",
-        "Claude" => "API Anthropic. Les fiches de logiciel sont envoyées à Anthropic pour être analysées.",
-        "OpenAI" => "API OpenAI, ou tout serveur compatible (LM Studio, vLLM…) en changeant l'adresse.",
-        "Gemini" => "API Google Gemini. Les fiches de logiciel sont envoyées à Google pour être analysées.",
-        _ => "Base de connaissances intégrée : instantanée, 100 % privée, sans aucune connexion."
+        "Ollama" => Loc.Get("Vm_ProviderHint_Ollama"),
+        "Claude" => Loc.Get("Vm_ProviderHint_Claude"),
+        "OpenAI" => Loc.Get("Vm_ProviderHint_OpenAI"),
+        "Gemini" => Loc.Get("Vm_ProviderHint_Gemini"),
+        _ => Loc.Get("Vm_ProviderHint_Offline")
     };
 
     public IReadOnlyList<string> AiProviders => AiProviderInfo.All;
@@ -224,11 +271,13 @@ public partial class SettingsViewModel : ObservableObject
     public SettingsViewModel(
         ISoftwareStorage storage,
         IDialogService dialogService,
-        IAiSoftwareAssistant aiAssistant)
+        IAiSoftwareAssistant aiAssistant,
+        IAppUpdateService? appUpdateService = null)
     {
         _storage = storage;
         _dialogService = dialogService;
         _aiAssistant = aiAssistant;
+        _appUpdateService = appUpdateService;
     }
 
     public async Task LoadSettingsAsync()
@@ -238,6 +287,10 @@ public partial class SettingsViewModel : ObservableObject
         _isLoading = true;
         try
         {
+            Language = string.IsNullOrWhiteSpace(settings.Language) ? "fr" : settings.Language;
+            UpdateChannel = string.IsNullOrWhiteSpace(settings.UpdateChannel) ? "Stable" : settings.UpdateChannel;
+            AutoCheckAppUpdates = settings.AutoCheckAppUpdates;
+
             AutoCalculateSize = settings.AutoCalculateSizeOnSelection;
             ConfirmSensitiveActions = settings.ConfirmSensitiveActions;
             CheckUpdatesOnStartup = settings.CheckUpdatesOnStartup;
@@ -262,6 +315,7 @@ public partial class SettingsViewModel : ObservableObject
         AiSettingsApplied?.Invoke();
 
         if (IsOllama) _ = TestConnectionAsync();
+        if (AutoCheckAppUpdates && _appUpdateService != null) _ = CheckAppUpdatesSilentAsync();
     }
 
     [RelayCommand]
@@ -269,6 +323,9 @@ public partial class SettingsViewModel : ObservableObject
     {
         var settings = new AppSettings
         {
+            Language = Language,
+            UpdateChannel = UpdateChannel,
+            AutoCheckAppUpdates = AutoCheckAppUpdates,
             AutoCalculateSizeOnSelection = AutoCalculateSize,
             ConfirmSensitiveActions = ConfirmSensitiveActions,
             CheckUpdatesOnStartup = CheckUpdatesOnStartup,
@@ -290,11 +347,125 @@ public partial class SettingsViewModel : ObservableObject
 
         if (!AiProviderInfo.IsOffline(ai.Provider) && !AiProviderInfo.IsOnlineConfigured(ai))
         {
-            _dialogService.ShowMessage("Paramètres enregistrés",
-                $"Il manque la clé d'API {ai.Provider} : l'assistant utilisera le moteur hors-ligne tant qu'elle n'est pas renseignée.");
+            _dialogService.ShowMessage(Loc.Get("Vm_SettingsSavedTitle"),
+                Loc.Format("Vm_SettingsSavedMissingKey", ai.Provider));
             return;
         }
 
-        _dialogService.ShowMessage("Paramètres enregistrés", "Vos préférences ont été sauvegardées avec succès.");
+        _dialogService.ShowMessage(Loc.Get("Vm_SettingsSavedTitle"), Loc.Get("Vm_SettingsSavedBody"));
+    }
+
+    public Task CheckAppUpdatesSilentAsync() => CheckAppUpdatesInternalAsync(showErrorDialog: false);
+
+    [RelayCommand]
+    public Task CheckAppUpdatesAsync() => CheckAppUpdatesInternalAsync(showErrorDialog: true);
+
+    private async Task CheckAppUpdatesInternalAsync(bool showErrorDialog)
+    {
+        if (_appUpdateService == null || IsCheckingAppUpdates) return;
+
+        IsCheckingAppUpdates = true;
+        AppUpdateStatusMessage = IsNightlyChannel
+            ? Loc.Get("Vm_UpdateCheckingNightly")
+            : Loc.Get("Vm_UpdateCheckingStable");
+
+        try
+        {
+            var channel = AppVersionHelper.ParseChannel(UpdateChannel);
+            var result = await _appUpdateService.CheckForUpdatesAsync(channel);
+
+            if (!string.IsNullOrEmpty(result.ErrorMessage))
+            {
+                AppUpdateAvailable = false;
+                LatestAppRelease = null;
+                AppUpdateStatusMessage = $"GitHub Releases ({result.ErrorMessage})";
+                if (showErrorDialog)
+                    _dialogService.ShowMessage(Loc.Get("Vm_UpdateTitle"), AppUpdateStatusMessage, isError: true);
+                return;
+            }
+
+            LatestAppRelease = result.LatestRelease;
+            AppUpdateAvailable = result.UpdateAvailable;
+
+            if (result.UpdateAvailable && result.LatestRelease != null)
+            {
+                string kindLabel = result.LatestRelease.IsNightly ? "Nightly" : "Stable";
+                AppUpdateStatusMessage = Loc.Format("Vm_UpdateAvailable", kindLabel, result.LatestRelease.TagName);
+            }
+            else if (result.LatestRelease != null)
+            {
+                AppUpdateStatusMessage = Loc.Format("Vm_UpdateUpToDate", AppVersionDisplay);
+            }
+            else
+            {
+                AppUpdateStatusMessage = Loc.Format("Vm_UpdateNoneFound", UpdateChannel, AppVersionDisplay);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppUpdateStatusMessage = $"Erreur de vérification : {ex.Message}";
+        }
+        finally
+        {
+            IsCheckingAppUpdates = false;
+        }
+    }
+
+    [RelayCommand]
+    public async Task InstallAppUpdateAsync()
+    {
+        if (_appUpdateService == null || LatestAppRelease == null || IsDownloadingAppUpdate) return;
+
+        if (string.IsNullOrWhiteSpace(LatestAppRelease.DownloadUrl))
+        {
+            OpenUrl(LatestAppRelease.HtmlUrl);
+            return;
+        }
+
+        IsDownloadingAppUpdate = true;
+        AppUpdateDownloadProgress = 0;
+        AppUpdateStatusMessage = $"Téléchargement de {LatestAppRelease.AssetFileName}…";
+
+        try
+        {
+            var progress = new Progress<double>(p => AppUpdateDownloadProgress = p);
+            string? filePath = await _appUpdateService.DownloadAndVerifyUpdateAsync(LatestAppRelease, progress);
+
+            if (string.IsNullOrWhiteSpace(filePath))
+            {
+                AppUpdateStatusMessage = "Échec du téléchargement de la mise à jour.";
+                return;
+            }
+
+            if (_appUpdateService.TryLaunchDownloadedUpdate(filePath, out string msg))
+            {
+                AppUpdateStatusMessage = msg;
+                if (filePath.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    System.Windows.Application.Current?.Shutdown();
+                }
+            }
+            else
+            {
+                AppUpdateStatusMessage = msg;
+            }
+        }
+        catch (Exception ex)
+        {
+            AppUpdateStatusMessage = $"Erreur lors du téléchargement : {ex.Message}";
+            _dialogService.ShowMessage("Mise à jour", AppUpdateStatusMessage, isError: true);
+        }
+        finally
+        {
+            IsDownloadingAppUpdate = false;
+        }
+    }
+
+    [RelayCommand]
+    public void OpenAppReleasePage()
+    {
+        string url = LatestAppRelease?.HtmlUrl
+            ?? $"https://github.com/{AppVersionHelper.GitHubOwner}/{AppVersionHelper.GitHubRepo}/releases";
+        OpenUrl(url);
     }
 }

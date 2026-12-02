@@ -44,8 +44,9 @@ public class PlannerAndExecutorTests
         Assert.Single(plan.Operations);
         var op = plan.Operations[0];
         Assert.Equal(OperationKind.RunPackageManager, op.Kind);
-        Assert.Equal("winget.exe", op.FileName);
-        Assert.Contains("uninstall --id Git.Git", op.Arguments);
+        Assert.EndsWith("winget.exe", op.FileName, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("uninstall --id", op.Arguments);
+        Assert.Contains("Git.Git", op.Arguments);
     }
 
     [Fact]

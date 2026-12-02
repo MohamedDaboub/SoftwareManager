@@ -1,0 +1,1869 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Ui_ACTIVE_STARTUP" xml:space="preserve">
+    <value>ACTIVE STARTUP</value>
+  </data>
+  <data name="Ui_AI_ADVISOR_RISKS_IMPACT" xml:space="preserve">
+    <value>AI ADVISOR — RISKS &amp; IMPACT</value>
+  </data>
+  <data name="Ui_AI_Assistant" xml:space="preserve">
+    <value>AI Assistant</value>
+  </data>
+  <data name="Ui_AI_Assistant_Ethical_Advisor" xml:space="preserve">
+    <value>AI Assistant &amp; Ethical Advisor</value>
+  </data>
+  <data name="Ui_AI_model_status_click_to_configure" xml:space="preserve">
+    <value>AI model status — click to configure</value>
+  </data>
+  <data name="Ui_API_Key" xml:space="preserve">
+    <value>API Key</value>
+  </data>
+  <data name="Ui_APPLICATIONS_USING_THIS_COMPONENT" xml:space="preserve">
+    <value>APPLICATIONS USING THIS COMPONENT</value>
+  </data>
+  <data name="Ui_ASSISTANT_SYSTEM" xml:space="preserve">
+    <value>ASSISTANT &amp; SYSTEM</value>
+  </data>
+  <data name="Ui_Abort" xml:space="preserve">
+    <value>Abort</value>
+  </data>
+  <data name="Ui_Abort_Queue" xml:space="preserve">
+    <value>Abort Queue</value>
+  </data>
+  <data name="Ui_Action_Command" xml:space="preserve">
+    <value>Action / Command</value>
+  </data>
+  <data name="Ui_Active_usage_profile" xml:space="preserve">
+    <value>Active usage profile:</value>
+  </data>
+  <data name="Ui_Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Ui_Add_a_folder_e_g_D_Data" xml:space="preserve">
+    <value>Add a folder (e.g. D:\Data)...</value>
+  </data>
+  <data name="Ui_After_uninstalling_software_orphan_f" xml:space="preserve">
+    <value>After uninstalling software, orphan folders and leftover traces are scanned automatically.</value>
+  </data>
+  <data name="Ui_Algorithm" xml:space="preserve">
+    <value>Algorithm:</value>
+  </data>
+  <data name="Ui_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Ui_All_B1C9" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Ui_All_managed_applications_are_complet" xml:space="preserve">
+    <value>All managed applications are completely up to date!</value>
+  </data>
+  <data name="Ui_Allow_querying_the_VirusTotal_API_to" xml:space="preserve">
+    <value>Allow querying the VirusTotal API to verify SHA-256 digests</value>
+  </data>
+  <data name="Ui_Analysis" xml:space="preserve">
+    <value>Analysis: </value>
+  </data>
+  <data name="Ui_Analyze_locks_on_a_file_or_installat" xml:space="preserve">
+    <value>Analyze locks on a file or installation folder</value>
+  </data>
+  <data name="Ui_App_Health_Processes" xml:space="preserve">
+    <value>App Health &amp; Processes</value>
+  </data>
+  <data name="Ui_App_Type" xml:space="preserve">
+    <value>App Type</value>
+  </data>
+  <data name="Ui_Application_Folder" xml:space="preserve">
+    <value>Application / Folder</value>
+  </data>
+  <data name="Ui_Application_Health_Active_Processes" xml:space="preserve">
+    <value>Application Health, Active Processes &amp; File Locks</value>
+  </data>
+  <data name="Ui_Application_preferences_AI_assistant" xml:space="preserve">
+    <value>Application preferences, AI assistant, and ethical safety guarantees.</value>
+  </data>
+  <data name="Ui_Applications_configured_in_Windows_R" xml:space="preserve">
+    <value>Applications configured in Windows Run registry keys (Auto-start):</value>
+  </data>
+  <data name="Ui_Apps_Excluded_from_Recommendations" xml:space="preserve">
+    <value>Apps Excluded from Recommendations</value>
+  </data>
+  <data name="Ui_Ask_AI_Advisor" xml:space="preserve">
+    <value>Ask AI Advisor</value>
+  </data>
+  <data name="Ui_Ask_a_question_about_this_software" xml:space="preserve">
+    <value>Ask a question about this software…</value>
+  </data>
+  <data name="Ui_Ask_confirmation_before_sensitive_ac" xml:space="preserve">
+    <value>Ask confirmation before sensitive actions</value>
+  </data>
+  <data name="Ui_Audience" xml:space="preserve">
+    <value>Audience: </value>
+  </data>
+  <data name="Ui_Audit_Report" xml:space="preserve">
+    <value>Audit Report</value>
+  </data>
+  <data name="Ui_Authenticode_Signature" xml:space="preserve">
+    <value>Authenticode Signature</value>
+  </data>
+  <data name="Ui_Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="Ui_Auto_select" xml:space="preserve">
+    <value>Auto-select:</value>
+  </data>
+  <data name="Ui_Automatic_startup" xml:space="preserve">
+    <value>Automatic startup</value>
+  </data>
+  <data name="Ui_Automatically_check_for_new_versions" xml:space="preserve">
+    <value>Automatically check for new versions (Stable / Nightly) at startup</value>
+  </data>
+  <data name="Ui_Automatically_measure_folder_sizes" xml:space="preserve">
+    <value>Automatically measure folder sizes</value>
+  </data>
+  <data name="Ui_BACKUP_FILE_REG" xml:space="preserve">
+    <value>BACKUP FILE (.REG)</value>
+  </data>
+  <data name="Ui_BATCH_SELECTION" xml:space="preserve">
+    <value>BATCH SELECTION</value>
+  </data>
+  <data name="Ui_Batch_Uninstall" xml:space="preserve">
+    <value>Batch Uninstall</value>
+  </data>
+  <data name="Ui_Browse" xml:space="preserve">
+    <value>Browse</value>
+  </data>
+  <data name="Ui_Browse_84A9" xml:space="preserve">
+    <value>Browse...</value>
+  </data>
+  <data name="Ui_Browse_My_Software" xml:space="preserve">
+    <value>Browse My Software</value>
+  </data>
+  <data name="Ui_Browse_models" xml:space="preserve">
+    <value>Browse models</value>
+  </data>
+  <data name="Ui_CRITICAL_SHARED_COMPONENT" xml:space="preserve">
+    <value>CRITICAL SHARED COMPONENT</value>
+  </data>
+  <data name="Ui_Cache_temp_files" xml:space="preserve">
+    <value>Cache &amp; temp files:</value>
+  </data>
+  <data name="Ui_Caches_Dev_Games" xml:space="preserve">
+    <value>Caches (Dev &amp; Games)</value>
+  </data>
+  <data name="Ui_Calculate_Sizes" xml:space="preserve">
+    <value>Calculate Sizes</value>
+  </data>
+  <data name="Ui_Can_it_be_safely_uninstalled" xml:space="preserve">
+    <value>Can it be safely uninstalled?</value>
+  </data>
+  <data name="Ui_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Ui_Cancel_6EAE" xml:space="preserve">
+    <value>✕ Cancel</value>
+  </data>
+  <data name="Ui_Cancel_Scan" xml:space="preserve">
+    <value>Cancel Scan</value>
+  </data>
+  <data name="Ui_Capture_Current_State" xml:space="preserve">
+    <value>Capture Current State</value>
+  </data>
+  <data name="Ui_Captures_application_folders_and_uni" xml:space="preserve">
+    <value>Captures application folders and uninstall registry keys before the installer runs.</value>
+  </data>
+  <data name="Ui_Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="Ui_Centralize_package_installs_1_click" xml:space="preserve">
+    <value>Centralize package installs, 1-click updates, and source verification without opaque installers.</value>
+  </data>
+  <data name="Ui_Certificate_Thumbprint" xml:space="preserve">
+    <value>Certificate Thumbprint:</value>
+  </data>
+  <data name="Ui_Chat_with_Assistant" xml:space="preserve">
+    <value>Chat with Assistant</value>
+  </data>
+  <data name="Ui_Check_All_Unused" xml:space="preserve">
+    <value>Check All (Unused)</value>
+  </data>
+  <data name="Ui_Check_Dependencies" xml:space="preserve">
+    <value>Check Dependencies</value>
+  </data>
+  <data name="Ui_Check_for_Updates" xml:space="preserve">
+    <value>Check for Updates</value>
+  </data>
+  <data name="Ui_Check_software_updates_via_WinGet" xml:space="preserve">
+    <value>Check software updates via WinGet</value>
+  </data>
+  <data name="Ui_Checks_GitHub_Releases_on_the_select" xml:space="preserve">
+    <value>Checks GitHub Releases on the selected channel and notifies when a new build is published.</value>
+  </data>
+  <data name="Ui_Choose_an_application" xml:space="preserve">
+    <value>Choose an application</value>
+  </data>
+  <data name="Ui_Choose_the_interface_language_and_ap" xml:space="preserve">
+    <value>Choose the interface language and application update channel.</value>
+  </data>
+  <data name="Ui_Choose_who_analyzes_your_software_an" xml:space="preserve">
+    <value>Choose who analyzes your software and answers your questions transparently.</value>
+  </data>
+  <data name="Ui_Classic_conflict_detected" xml:space="preserve">
+    <value>Classic conflict detected</value>
+  </data>
+  <data name="Ui_Clean_Orphan_Entry" xml:space="preserve">
+    <value>Clean Orphan Entry</value>
+  </data>
+  <data name="Ui_Clean_Selected" xml:space="preserve">
+    <value>Clean Selected</value>
+  </data>
+  <data name="Ui_Clean_Selected_Items" xml:space="preserve">
+    <value>Clean Selected Items</value>
+  </data>
+  <data name="Ui_Cleanup_Impact" xml:space="preserve">
+    <value>Cleanup Impact</value>
+  </data>
+  <data name="Ui_Clear_All_Caches" xml:space="preserve">
+    <value>Clear All Caches</value>
+  </data>
+  <data name="Ui_Clear_This_Cache_Now" xml:space="preserve">
+    <value>Clear This Cache Now</value>
+  </data>
+  <data name="Ui_Clear_search" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
+  <data name="Ui_Click_Check_for_Updates_to_query_liv" xml:space="preserve">
+    <value>Click "Check for Updates" to query live package catalogs.</value>
+  </data>
+  <data name="Ui_Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Ui_Close_details" xml:space="preserve">
+    <value>Close details</value>
+  </data>
+  <data name="Ui_Close_inspector" xml:space="preserve">
+    <value>Close inspector</value>
+  </data>
+  <data name="Ui_Close_panel" xml:space="preserve">
+    <value>Close panel</value>
+  </data>
+  <data name="Ui_Close_summary" xml:space="preserve">
+    <value>Close summary</value>
+  </data>
+  <data name="Ui_Command_Executed" xml:space="preserve">
+    <value>Command Executed</value>
+  </data>
+  <data name="Ui_Command_Line" xml:space="preserve">
+    <value>Command Line</value>
+  </data>
+  <data name="Ui_Command_line_arguments_optional_e_g" xml:space="preserve">
+    <value>Command-line arguments (optional, e.g. /S or /qn):</value>
+  </data>
+  <data name="Ui_Compatibility_guarantee_Compressed_f" xml:space="preserve">
+    <value>Compatibility guarantee: Compressed files remain 100% executable and transparently readable by Windows without manual decompression. Fully reversible anytime.</value>
+  </data>
+  <data name="Ui_Compilers_CLI" xml:space="preserve">
+    <value>Compilers &amp; CLI</value>
+  </data>
+  <data name="Ui_Completed_Uninstalls" xml:space="preserve">
+    <value>Completed Uninstalls</value>
+  </data>
+  <data name="Ui_Component_Software" xml:space="preserve">
+    <value>Component / Software</value>
+  </data>
+  <data name="Ui_Compress" xml:space="preserve">
+    <value>Compress</value>
+  </data>
+  <data name="Ui_Compress_Selected" xml:space="preserve">
+    <value>Compress Selected</value>
+  </data>
+  <data name="Ui_Compressible_application_folders" xml:space="preserve">
+    <value>Compressible application folders:</value>
+  </data>
+  <data name="Ui_Compression_Inspector" xml:space="preserve">
+    <value>Compression Inspector</value>
+  </data>
+  <data name="Ui_Compression_algorithm" xml:space="preserve">
+    <value>Compression algorithm:</value>
+  </data>
+  <data name="Ui_Compute_Diff" xml:space="preserve">
+    <value>Compute Diff</value>
+  </data>
+  <data name="Ui_Confidence" xml:space="preserve">
+    <value>Confidence</value>
+  </data>
+  <data name="Ui_Confidence_Level" xml:space="preserve">
+    <value>Confidence Level</value>
+  </data>
+  <data name="Ui_Configure_AI_in_Settings" xml:space="preserve">
+    <value>Configure AI in Settings</value>
+  </data>
+  <data name="Ui_Confirm_and_Run" xml:space="preserve">
+    <value>Confirm and Run</value>
+  </data>
+  <data name="Ui_Console_output" xml:space="preserve">
+    <value>Console output:</value>
+  </data>
+  <data name="Ui_Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="Ui_Copy_command" xml:space="preserve">
+    <value>Copy command</value>
+  </data>
+  <data name="Ui_Copy_response" xml:space="preserve">
+    <value>Copy response</value>
+  </data>
+  <data name="Ui_Create_a_free_account_on_virustotal" xml:space="preserve">
+    <value>Create a free account on virustotal.com for a personal API key (4 requests/min).</value>
+  </data>
+  <data name="Ui_Create_a_restore_point" xml:space="preserve">
+    <value>Create a restore point</value>
+  </data>
+  <data name="Ui_Critical_Windows_protected_component" xml:space="preserve">
+    <value>Critical Windows-protected component</value>
+  </data>
+  <data name="Ui_Custom_usage_profiles_disk_space_bre" xml:space="preserve">
+    <value>Custom usage profiles, disk space breakdown dashboard, and oversized directory detection.</value>
+  </data>
+  <data name="Ui_DEPENDENCIES_USAGE" xml:space="preserve">
+    <value>DEPENDENCIES &amp; USAGE</value>
+  </data>
+  <data name="Ui_DETAILED_DISK_USAGE" xml:space="preserve">
+    <value>DETAILED DISK USAGE</value>
+  </data>
+  <data name="Ui_DISK_LOCATION" xml:space="preserve">
+    <value>DISK LOCATION</value>
+  </data>
+  <data name="Ui_Date_Time" xml:space="preserve">
+    <value>Date &amp; Time</value>
+  </data>
+  <data name="Ui_Declared_size_registry" xml:space="preserve">
+    <value>Declared size (registry):</value>
+  </data>
+  <data name="Ui_Decompression_Speed" xml:space="preserve">
+    <value>Decompression Speed</value>
+  </data>
+  <data name="Ui_Deep_detection_of_SDKs_compilers_run" xml:space="preserve">
+    <value>Deep detection of SDKs, compilers, runtimes, large caches, and startup entries.</value>
+  </data>
+  <data name="Ui_Delete_Checked_Duplicates" xml:space="preserve">
+    <value>Delete Checked Duplicates</value>
+  </data>
+  <data name="Ui_Delete_Selected_Residuals" xml:space="preserve">
+    <value>Delete Selected Residuals</value>
+  </data>
+  <data name="Ui_Delete_Selected_Snapshot" xml:space="preserve">
+    <value>Delete Selected Snapshot</value>
+  </data>
+  <data name="Ui_Delete_This_Trace" xml:space="preserve">
+    <value>Delete This Trace</value>
+  </data>
+  <data name="Ui_Dependencies_Runtimes" xml:space="preserve">
+    <value>Dependencies &amp; Runtimes</value>
+  </data>
+  <data name="Ui_Dependencies_Runtimes_Shared_Compone" xml:space="preserve">
+    <value>Dependencies, Runtimes &amp; Shared Components</value>
+  </data>
+  <data name="Ui_Dependency_Graph" xml:space="preserve">
+    <value>Dependency Graph</value>
+  </data>
+  <data name="Ui_Description" xml:space="preserve">
+    <value>Description:</value>
+  </data>
+  <data name="Ui_Description_Protection" xml:space="preserve">
+    <value>Description &amp; Protection</value>
+  </data>
+  <data name="Ui_Deselect_All" xml:space="preserve">
+    <value>Deselect All</value>
+  </data>
+  <data name="Ui_Detail" xml:space="preserve">
+    <value>Detail</value>
+  </data>
+  <data name="Ui_Detected" xml:space="preserve">
+    <value>Detected</value>
+  </data>
+  <data name="Ui_Detected_Consumers" xml:space="preserve">
+    <value>Detected Consumers</value>
+  </data>
+  <data name="Ui_Detected_Software" xml:space="preserve">
+    <value>Detected Software</value>
+  </data>
+  <data name="Ui_Detection_source" xml:space="preserve">
+    <value>Detection source:</value>
+  </data>
+  <data name="Ui_Detections" xml:space="preserve">
+    <value>Detections: </value>
+  </data>
+  <data name="Ui_Detects_oversized_node_modules_stale" xml:space="preserve">
+    <value>Detects oversized node_modules, stale build caches, ISO images, and large media files.</value>
+  </data>
+  <data name="Ui_Dev_Caches" xml:space="preserve">
+    <value>Dev Caches</value>
+  </data>
+  <data name="Ui_Dev_Tools" xml:space="preserve">
+    <value>Dev Tools</value>
+  </data>
+  <data name="Ui_Developer_Tools" xml:space="preserve">
+    <value>Developer Tools</value>
+  </data>
+  <data name="Ui_Developer_Tools_Environments" xml:space="preserve">
+    <value>Developer Tools &amp; Environments</value>
+  </data>
+  <data name="Ui_Diagnose_Locks" xml:space="preserve">
+    <value>Diagnose Locks</value>
+  </data>
+  <data name="Ui_Disable" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="Ui_Disable_service" xml:space="preserve">
+    <value>Disable service</value>
+  </data>
+  <data name="Ui_Disk_Advanced_Optimization" xml:space="preserve">
+    <value>Disk &amp; Advanced Optimization</value>
+  </data>
+  <data name="Ui_Disk_Location_2" xml:space="preserve">
+    <value>Disk Location</value>
+  </data>
+  <data name="Ui_Disk_Optimization" xml:space="preserve">
+    <value>Disk Optimization</value>
+  </data>
+  <data name="Ui_Disk_Space" xml:space="preserve">
+    <value>Disk Space</value>
+  </data>
+  <data name="Ui_Disk_Space_0CE7" xml:space="preserve">
+    <value>Disk Space</value>
+  </data>
+  <data name="Ui_Disk_Usage" xml:space="preserve">
+    <value>Disk Usage</value>
+  </data>
+  <data name="Ui_Distinct_Homonyms" xml:space="preserve">
+    <value>Distinct Homonyms</value>
+  </data>
+  <data name="Ui_Download_Ollama" xml:space="preserve">
+    <value>Download Ollama</value>
+  </data>
+  <data name="Ui_Drive" xml:space="preserve">
+    <value>Drive:</value>
+  </data>
+  <data name="Ui_Dry_Run_Simulation" xml:space="preserve">
+    <value>Dry Run Simulation</value>
+  </data>
+  <data name="Ui_Duplicate_Files" xml:space="preserve">
+    <value>Duplicate Files</value>
+  </data>
+  <data name="Ui_Duplicate_Finder_SHA_256" xml:space="preserve">
+    <value>Duplicate Finder (SHA-256)</value>
+  </data>
+  <data name="Ui_Duplicate_Groups" xml:space="preserve">
+    <value>Duplicate Groups</value>
+  </data>
+  <data name="Ui_Duplicate_Inspector" xml:space="preserve">
+    <value>Duplicate Inspector</value>
+  </data>
+  <data name="Ui_During_removal_the_official_vendor_u" xml:space="preserve">
+    <value>During removal, the official vendor uninstaller runs first to stop services and processes cleanly.</value>
+  </data>
+  <data name="Ui_Enable_or_disable_this_program_at_st" xml:space="preserve">
+    <value>Enable or disable this program at startup</value>
+  </data>
+  <data name="Ui_Enable_or_pause_this_scheduled_task" xml:space="preserve">
+    <value>Enable or pause this scheduled task</value>
+  </data>
+  <data name="Ui_Environment" xml:space="preserve">
+    <value>Environment</value>
+  </data>
+  <data name="Ui_Environment_Tool" xml:space="preserve">
+    <value>Environment / Tool</value>
+  </data>
+  <data name="Ui_Estimated_Ratio" xml:space="preserve">
+    <value>Estimated Ratio</value>
+  </data>
+  <data name="Ui_Estimated_Space" xml:space="preserve">
+    <value>Estimated Space</value>
+  </data>
+  <data name="Ui_Ethical_note_An_unsigned_binary_is_N" xml:space="preserve">
+    <value>Ethical note: An unsigned binary is NOT necessarily malicious. Many legitimate open-source utilities lack paid certificates. No automatic deletions are performed.</value>
+  </data>
+  <data name="Ui_Evaluate_application_stability" xml:space="preserve">
+    <value>Evaluate application stability:</value>
+  </data>
+  <data name="Ui_Every_sensitive_operation_creates_a" xml:space="preserve">
+    <value>Every sensitive operation creates a registry backup (.reg) or prepares an official reinstall command (WinGet / Scoop).</value>
+  </data>
+  <data name="Ui_Exact_Path" xml:space="preserve">
+    <value>Exact Path</value>
+  </data>
+  <data name="Ui_Examples_VLC_Git_VS_Code_Python_7_Zi" xml:space="preserve">
+    <value>Examples: VLC, Git, VS Code, Python, 7-Zip, Discord, Blender…</value>
+  </data>
+  <data name="Ui_Exception_Code" xml:space="preserve">
+    <value>Exception Code</value>
+  </data>
+  <data name="Ui_Exclude_from_future_recommendations" xml:space="preserve">
+    <value>Exclude from future recommendations</value>
+  </data>
+  <data name="Ui_Excluded_On" xml:space="preserve">
+    <value>Excluded On</value>
+  </data>
+  <data name="Ui_Excluded_Software" xml:space="preserve">
+    <value>Excluded Software</value>
+  </data>
+  <data name="Ui_Excluded_applications_are_protected" xml:space="preserve">
+    <value>Excluded applications are protected and will never appear in cleanup recommendations.</value>
+  </data>
+  <data name="Ui_Exclusion_List" xml:space="preserve">
+    <value>Exclusion List</value>
+  </data>
+  <data name="Ui_Executable" xml:space="preserve">
+    <value>Executable</value>
+  </data>
+  <data name="Ui_Exit_Code" xml:space="preserve">
+    <value>Exit Code</value>
+  </data>
+  <data name="Ui_Exit_guided_mode" xml:space="preserve">
+    <value>Exit guided mode</value>
+  </data>
+  <data name="Ui_Expires" xml:space="preserve">
+    <value>Expires:</value>
+  </data>
+  <data name="Ui_Explicit_consent_required_for_any_ne" xml:space="preserve">
+    <value>Explicit consent required for any network query to the reputation service.</value>
+  </data>
+  <data name="Ui_Export_as_CSV" xml:space="preserve">
+    <value>Export as CSV</value>
+  </data>
+  <data name="Ui_Export_as_JSON" xml:space="preserve">
+    <value>Export as JSON</value>
+  </data>
+  <data name="Ui_FOLDER_LOCATION" xml:space="preserve">
+    <value>FOLDER LOCATION</value>
+  </data>
+  <data name="Ui_Fault_Offset" xml:space="preserve">
+    <value>Fault Offset</value>
+  </data>
+  <data name="Ui_Faulting_Application" xml:space="preserve">
+    <value>Faulting Application</value>
+  </data>
+  <data name="Ui_Faulting_Module" xml:space="preserve">
+    <value>Faulting Module</value>
+  </data>
+  <data name="Ui_File_Location" xml:space="preserve">
+    <value>File / Location</value>
+  </data>
+  <data name="Ui_File_Lock_Diagnostics_Restart_Manage" xml:space="preserve">
+    <value>File Lock Diagnostics &amp; Restart Manager</value>
+  </data>
+  <data name="Ui_File_Name" xml:space="preserve">
+    <value>File Name</value>
+  </data>
+  <data name="Ui_File_Path" xml:space="preserve">
+    <value>File / Path</value>
+  </data>
+  <data name="Ui_File_Reputation_VirusTotal" xml:space="preserve">
+    <value>File Reputation (VirusTotal)</value>
+  </data>
+  <data name="Ui_File_or_folder_path_e_g_C_Program_Fi" xml:space="preserve">
+    <value>File or folder path (e.g. C:\Program Files\...)...</value>
+  </data>
+  <data name="Ui_Files" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="Ui_Files_Scanned" xml:space="preserve">
+    <value>Files Scanned</value>
+  </data>
+  <data name="Ui_Files_sharing_the_same_name_with_dif" xml:space="preserve">
+    <value>Files sharing the same name with different SHA-256 digests. False positives safely avoided.</value>
+  </data>
+  <data name="Ui_Filter" xml:space="preserve">
+    <value>Filter:</value>
+  </data>
+  <data name="Ui_Filter_F111" xml:space="preserve">
+    <value>Filter:</value>
+  </data>
+  <data name="Ui_Filter_by_impact" xml:space="preserve">
+    <value>Filter by impact:</value>
+  </data>
+  <data name="Ui_Filter_components" xml:space="preserve">
+    <value>Filter components...</value>
+  </data>
+  <data name="Ui_Finds_leftover_install_directories_A" xml:space="preserve">
+    <value>Finds leftover install directories, AppData/ProgramData caches, broken shortcuts, and orphan registry keys. Protected by PathGuard &amp; RegistryGuard.</value>
+  </data>
+  <data name="Ui_Folder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Ui_Folder_Name" xml:space="preserve">
+    <value>Folder Name</value>
+  </data>
+  <data name="Ui_Folder_Path" xml:space="preserve">
+    <value>Folder Path</value>
+  </data>
+  <data name="Ui_Free_Space" xml:space="preserve">
+    <value>Free Space</value>
+  </data>
+  <data name="Ui_Freed_Space" xml:space="preserve">
+    <value>Freed Space</value>
+  </data>
+  <data name="Ui_Full_Path" xml:space="preserve">
+    <value>Full Path</value>
+  </data>
+  <data name="Ui_Full_Path_8DA5" xml:space="preserve">
+    <value>Full Path</value>
+  </data>
+  <data name="Ui_GHOST_PROCESSES" xml:space="preserve">
+    <value>GHOST PROCESSES</value>
+  </data>
+  <data name="Ui_General_Preferences" xml:space="preserve">
+    <value>General Preferences</value>
+  </data>
+  <data name="Ui_Generate_Health_Report" xml:space="preserve">
+    <value>Generate Health Report</value>
+  </data>
+  <data name="Ui_Generate_a_printable_HTML_PDF_execut" xml:space="preserve">
+    <value>Generate a printable HTML/PDF executive audit report</value>
+  </data>
+  <data name="Ui_Ghost" xml:space="preserve">
+    <value>Ghost</value>
+  </data>
+  <data name="Ui_Ghost_s" xml:space="preserve">
+    <value>Ghost(s)</value>
+  </data>
+  <data name="Ui_Global_Updates" xml:space="preserve">
+    <value>Global Updates</value>
+  </data>
+  <data name="Ui_Graceful_Close" xml:space="preserve">
+    <value>Graceful Close</value>
+  </data>
+  <data name="Ui_HIGH_IMPACT" xml:space="preserve">
+    <value>HIGH IMPACT</value>
+  </data>
+  <data name="Ui_Hide_Windows_system_tasks_Third_part" xml:space="preserve">
+    <value>Hide Windows system tasks (Third-party only)</value>
+  </data>
+  <data name="Ui_Hide_native_Windows_services_Third_p" xml:space="preserve">
+    <value>Hide native Windows services (Third-party only)</value>
+  </data>
+  <data name="Ui_High" xml:space="preserve">
+    <value>High</value>
+  </data>
+  <data name="Ui_High_risk_items_system_shared_are_un" xml:space="preserve">
+    <value>High-risk items (system/shared) are unchecked by default to protect your PC integrity.</value>
+  </data>
+  <data name="Ui_History_Logs" xml:space="preserve">
+    <value>History &amp; Logs</value>
+  </data>
+  <data name="Ui_History_Logs_Recovery_Center" xml:space="preserve">
+    <value>History, Logs &amp; Recovery Center</value>
+  </data>
+  <data name="Ui_Inspect" xml:space="preserve">
+    <value>Inspect</value>
+  </data>
+  <data name="Ui_Inspect_live_RAM_usage_detect_orphan" xml:space="preserve">
+    <value>Inspect live RAM usage, detect orphan ghost processes, and diagnose file locks.</value>
+  </data>
+  <data name="Ui_Inspect_live_process_details_and_ter" xml:space="preserve">
+    <value>Inspect live process details and terminate ghost agents safely.</value>
+  </data>
+  <data name="Ui_Install" xml:space="preserve">
+    <value>Install</value>
+  </data>
+  <data name="Ui_Install_Monitor_Guided_Cleanup" xml:space="preserve">
+    <value>Install Monitor &amp; Guided Cleanup</value>
+  </data>
+  <data name="Ui_Install_Name" xml:space="preserve">
+    <value>Install Name</value>
+  </data>
+  <data name="Ui_Install_This_Software" xml:space="preserve">
+    <value>Install This Software</value>
+  </data>
+  <data name="Ui_Install_location" xml:space="preserve">
+    <value>Install location:</value>
+  </data>
+  <data name="Ui_Installation_Monitor" xml:space="preserve">
+    <value>Installation Monitor</value>
+  </data>
+  <data name="Ui_Installed" xml:space="preserve">
+    <value>Installed</value>
+  </data>
+  <data name="Ui_Installed_Files" xml:space="preserve">
+    <value>Installed Files</value>
+  </data>
+  <data name="Ui_Installed_Software" xml:space="preserve">
+    <value>Installed Software</value>
+  </data>
+  <data name="Ui_Installer_executable_path" xml:space="preserve">
+    <value>Installer executable path...</value>
+  </data>
+  <data name="Ui_Installer_file_exe_msi" xml:space="preserve">
+    <value>Installer file (*.exe, *.msi):</value>
+  </data>
+  <data name="Ui_Issuer_CA" xml:space="preserve">
+    <value>Issuer (CA):</value>
+  </data>
+  <data name="Ui_Keep_Newest" xml:space="preserve">
+    <value>Keep Newest</value>
+  </data>
+  <data name="Ui_Keep_Oldest" xml:space="preserve">
+    <value>Keep Oldest</value>
+  </data>
+  <data name="Ui_Key_Location" xml:space="preserve">
+    <value>Key Location</value>
+  </data>
+  <data name="Ui_Keys" xml:space="preserve">
+    <value>Keys</value>
+  </data>
+  <data name="Ui_LIVE_CHECK" xml:space="preserve">
+    <value>LIVE CHECK</value>
+  </data>
+  <data name="Ui_Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Ui_Language_App_Updates_Stable_Nightly" xml:space="preserve">
+    <value>Language &amp; App Updates (Stable / Nightly)</value>
+  </data>
+  <data name="Ui_Large_Files_100_MB" xml:space="preserve">
+    <value>Large Files (&gt;100 MB)</value>
+  </data>
+  <data name="Ui_Large_Folders_Detected" xml:space="preserve">
+    <value>Large Folders Detected</value>
+  </data>
+  <data name="Ui_Large_Folders_Files" xml:space="preserve">
+    <value>Large Folders &amp; Files</value>
+  </data>
+  <data name="Ui_Last_modified" xml:space="preserve">
+    <value>Last modified:</value>
+  </data>
+  <data name="Ui_Launch_Monitor_Installer" xml:space="preserve">
+    <value>Launch &amp; Monitor Installer</value>
+  </data>
+  <data name="Ui_Leave_blank_to_automatically_use_the" xml:space="preserve">
+    <value>Leave blank to automatically use the first installed local model.</value>
+  </data>
+  <data name="Ui_License" xml:space="preserve">
+    <value>License:</value>
+  </data>
+  <data name="Ui_Linked_Software" xml:space="preserve">
+    <value>Linked Software</value>
+  </data>
+  <data name="Ui_Linked_to" xml:space="preserve">
+    <value>Linked to: </value>
+  </data>
+  <data name="Ui_Live_execution" xml:space="preserve">
+    <value>Live execution: </value>
+  </data>
+  <data name="Ui_Local_Ollama" xml:space="preserve">
+    <value>Local Ollama</value>
+  </data>
+  <data name="Ui_Locate" xml:space="preserve">
+    <value>Locate</value>
+  </data>
+  <data name="Ui_Location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="Ui_Locking_Process" xml:space="preserve">
+    <value>Locking Process</value>
+  </data>
+  <data name="Ui_Lossless_Transparent_NTFS_CompactOS" xml:space="preserve">
+    <value>Lossless Transparent NTFS &amp; CompactOS Compression (Windows Overlay Filter - WOF)</value>
+  </data>
+  <data name="Ui_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Ui_MANAGE" xml:space="preserve">
+    <value>MANAGE</value>
+  </data>
+  <data name="Ui_Machine_Name" xml:space="preserve">
+    <value>Machine Name</value>
+  </data>
+  <data name="Ui_Main_Executable_exe" xml:space="preserve">
+    <value>Main Executable (.exe)</value>
+  </data>
+  <data name="Ui_Managed_by_Visual_Studio" xml:space="preserve">
+    <value>Managed by Visual Studio</value>
+  </data>
+  <data name="Ui_Management_Audit_Cleanup" xml:space="preserve">
+    <value>Management, Audit &amp; Cleanup</value>
+  </data>
+  <data name="Ui_Management_Mode" xml:space="preserve">
+    <value>Management Mode</value>
+  </data>
+  <data name="Ui_Manager" xml:space="preserve">
+    <value>Manager</value>
+  </data>
+  <data name="Ui_Managers_Sources" xml:space="preserve">
+    <value>Managers &amp; Sources</value>
+  </data>
+  <data name="Ui_Manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Ui_Manual_startup" xml:space="preserve">
+    <value>Manual startup</value>
+  </data>
+  <data name="Ui_Maps_declared_and_detected_dependenc" xml:space="preserve">
+    <value>Maps declared and detected dependencies, side-by-side versions, and protects critical runtimes.</value>
+  </data>
+  <data name="Ui_Marks_all_newer_duplicates_for_delet" xml:space="preserve">
+    <value>Marks all newer duplicates for deletion while keeping the oldest original file.</value>
+  </data>
+  <data name="Ui_Marks_all_older_duplicates_for_delet" xml:space="preserve">
+    <value>Marks all older duplicates for deletion while keeping the newest copy.</value>
+  </data>
+  <data name="Ui_Measure" xml:space="preserve">
+    <value>Measure</value>
+  </data>
+  <data name="Ui_Measure_Real_Size" xml:space="preserve">
+    <value>Measure Real Size</value>
+  </data>
+  <data name="Ui_Measure_and_control_startup_programs" xml:space="preserve">
+    <value>Measure and control startup programs, background services, and scheduled tasks safely.</value>
+  </data>
+  <data name="Ui_Measured_size_disk" xml:space="preserve">
+    <value>Measured size (disk):</value>
+  </data>
+  <data name="Ui_Measures_physical_size_allocated_on" xml:space="preserve">
+    <value>Measures physical size allocated on NTFS clusters.</value>
+  </data>
+  <data name="Ui_Measures_real_disk_space_usage_in_th" xml:space="preserve">
+    <value>Measures real disk space usage in the background.</value>
+  </data>
+  <data name="Ui_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="Ui_Memory_Footprint_Active_Processes" xml:space="preserve">
+    <value>Memory Footprint &amp; Active Processes</value>
+  </data>
+  <data name="Ui_Memory_RAM" xml:space="preserve">
+    <value>Memory (RAM)</value>
+  </data>
+  <data name="Ui_Model" xml:space="preserve">
+    <value>Model</value>
+  </data>
+  <data name="Ui_Models_installed_on_this_PC" xml:space="preserve">
+    <value>Models installed on this PC</value>
+  </data>
+  <data name="Ui_Monitor_Snapshots" xml:space="preserve">
+    <value>Monitor &amp; Snapshots</value>
+  </data>
+  <data name="Ui_Monitor_live_software_installs_run_o" xml:space="preserve">
+    <value>Monitor live software installs, run official uninstallers first, and clean leftovers safely by confidence level.</value>
+  </data>
+  <data name="Ui_NET_Runtime" xml:space="preserve">
+    <value>.NET Runtime</value>
+  </data>
+  <data name="Ui_NTFS_CompactOS_Compression" xml:space="preserve">
+    <value>NTFS / CompactOS Compression</value>
+  </data>
+  <data name="Ui_Name_ID" xml:space="preserve">
+    <value>Name &amp; ID</value>
+  </data>
+  <data name="Ui_Name_Publisher" xml:space="preserve">
+    <value>Name / Publisher</value>
+  </data>
+  <data name="Ui_Never_uninstall_solely_due_to_age_Ma" xml:space="preserve">
+    <value>Never uninstall solely due to age. Many games, desktop apps, and portable tools rely on it.</value>
+  </data>
+  <data name="Ui_New_system_snapshot" xml:space="preserve">
+    <value>New system snapshot:</value>
+  </data>
+  <data name="Ui_Next_Run" xml:space="preserve">
+    <value>Next Run</value>
+  </data>
+  <data name="Ui_No_models_detected_yet_Once_Ollama_i" xml:space="preserve">
+    <value>No models detected yet. Once Ollama is running, install one in a terminal, for example:</value>
+  </data>
+  <data name="Ui_No_modification_history_yet" xml:space="preserve">
+    <value>No modification history yet</value>
+  </data>
+  <data name="Ui_No_residual_items_detected" xml:space="preserve">
+    <value>No residual items detected</value>
+  </data>
+  <data name="Ui_No_specific_application_listed_in_th" xml:space="preserve">
+    <value>No specific application listed in the Windows Registry (may still be used by portable apps or games).</value>
+  </data>
+  <data name="Ui_No_telemetry_is_collected_Only_the_A" xml:space="preserve">
+    <value>No telemetry is collected. Only the AI Assistant, when using a cloud provider, sends the analyzed app summary (name, publisher, version, path). With Ollama or Offline mode, nothing leaves your PC.</value>
+  </data>
+  <data name="Ui_None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Ui_OFFICIAL_REINSTALL_COMMAND" xml:space="preserve">
+    <value>OFFICIAL REINSTALL COMMAND</value>
+  </data>
+  <data name="Ui_ORPHAN_ENTRY_DETECTED" xml:space="preserve">
+    <value>ORPHAN ENTRY DETECTED</value>
+  </data>
+  <data name="Ui_Official_Metadata" xml:space="preserve">
+    <value>Official Metadata:</value>
+  </data>
+  <data name="Ui_Official_Package_Store_Managers" xml:space="preserve">
+    <value>Official Package Store &amp; Managers</value>
+  </data>
+  <data name="Ui_Official_URL_Arguments" xml:space="preserve">
+    <value>Official URL / Arguments</value>
+  </data>
+  <data name="Ui_Official_Windows_Uninstaller" xml:space="preserve">
+    <value>Official Windows Uninstaller</value>
+  </data>
+  <data name="Ui_Official_command_to_execute" xml:space="preserve">
+    <value>Official command to execute:</value>
+  </data>
+  <data name="Ui_Official_repositories_and_configured" xml:space="preserve">
+    <value>Official repositories and configured package sources</value>
+  </data>
+  <data name="Ui_On_Disk" xml:space="preserve">
+    <value>On Disk</value>
+  </data>
+  <data name="Ui_Only_officially_managed_packages_are" xml:space="preserve">
+    <value>Only officially managed packages are upgraded. Your personal settings remain untouched.</value>
+  </data>
+  <data name="Ui_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Ui_Open_Cache_Folder" xml:space="preserve">
+    <value>Open Cache Folder</value>
+  </data>
+  <data name="Ui_Open_GitHub_Releases" xml:space="preserve">
+    <value>Open GitHub Releases</value>
+  </data>
+  <data name="Ui_Open_Location" xml:space="preserve">
+    <value>Open Location</value>
+  </data>
+  <data name="Ui_Open_Settings" xml:space="preserve">
+    <value>Open Settings</value>
+  </data>
+  <data name="Ui_Operating_System" xml:space="preserve">
+    <value>Operating System</value>
+  </data>
+  <data name="Ui_Operation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="Ui_Overall_Assessment" xml:space="preserve">
+    <value>Overall Assessment</value>
+  </data>
+  <data name="Ui_Overall_Disk_Space_Breakdown" xml:space="preserve">
+    <value>Overall Disk Space Breakdown</value>
+  </data>
+  <data name="Ui_PREREQUISITES_REQUIRED_DEPENDENCIES" xml:space="preserve">
+    <value>PREREQUISITES &amp; REQUIRED DEPENDENCIES</value>
+  </data>
+  <data name="Ui_PUA_Adware_Alerts" xml:space="preserve">
+    <value>PUA / Adware Alerts</value>
+  </data>
+  <data name="Ui_PUA_Alert" xml:space="preserve">
+    <value>PUA Alert</value>
+  </data>
+  <data name="Ui_PUA_Alerts" xml:space="preserve">
+    <value>PUA Alerts</value>
+  </data>
+  <data name="Ui_Package_Store" xml:space="preserve">
+    <value>Package Store</value>
+  </data>
+  <data name="Ui_Parent_Software" xml:space="preserve">
+    <value>Parent Software:</value>
+  </data>
+  <data name="Ui_PathGuard_RegistryGuard_Safeguards" xml:space="preserve">
+    <value>PathGuard &amp; RegistryGuard Safeguards</value>
+  </data>
+  <data name="Ui_Permanently_deletes_selected_duplica" xml:space="preserve">
+    <value>Permanently deletes selected duplicate files. System DLLs, drivers, and executables are strictly protected.</value>
+  </data>
+  <data name="Ui_Physical_Disk_Measurement" xml:space="preserve">
+    <value>Physical Disk Measurement</value>
+  </data>
+  <data name="Ui_Physical_Properties" xml:space="preserve">
+    <value>Physical Properties</value>
+  </data>
+  <data name="Ui_Pick_an_installer_exe_or_msi_The_app" xml:space="preserve">
+    <value>Pick an installer (.exe or .msi). The app captures a baseline snapshot, waits for setup completion, and logs exact changes.</value>
+  </data>
+  <data name="Ui_Planned_steps" xml:space="preserve">
+    <value>Planned steps:</value>
+  </data>
+  <data name="Ui_Post_Uninstall_Residuals_Leftovers" xml:space="preserve">
+    <value>Post-Uninstall Residuals &amp; Leftovers</value>
+  </data>
+  <data name="Ui_Potentially_Unwanted_Application_PUA" xml:space="preserve">
+    <value>Potentially Unwanted Application (PUA)</value>
+  </data>
+  <data name="Ui_Prerequisites" xml:space="preserve">
+    <value>Prerequisites</value>
+  </data>
+  <data name="Ui_Preservation_Rule" xml:space="preserve">
+    <value>Preservation Rule</value>
+  </data>
+  <data name="Ui_Press_Enter_to_send_Shift_Enter_for" xml:space="preserve">
+    <value>Press Enter to send, Shift+Enter for new line.</value>
+  </data>
+  <data name="Ui_Prioritizes_the_vendor_uninstaller_o" xml:space="preserve">
+    <value>Prioritizes the vendor uninstaller or Windows Installer (MSI), never using brute-force deletion.</value>
+  </data>
+  <data name="Ui_Privacy_Protection_Zero_Binary_Uploa" xml:space="preserve">
+    <value>Privacy Protection &amp; Zero Binary Uploads</value>
+  </data>
+  <data name="Ui_Processes" xml:space="preserve">
+    <value>Processes</value>
+  </data>
+  <data name="Ui_Product" xml:space="preserve">
+    <value>Product</value>
+  </data>
+  <data name="Ui_Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="Ui_Protected" xml:space="preserve">
+    <value>Protected</value>
+  </data>
+  <data name="Ui_Provider" xml:space="preserve">
+    <value>Provider</value>
+  </data>
+  <data name="Ui_Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="Ui_Publisher_33CD" xml:space="preserve">
+    <value>Publisher:</value>
+  </data>
+  <data name="Ui_Publisher_Project" xml:space="preserve">
+    <value>Publisher / Project</value>
+  </data>
+  <data name="Ui_Queries_security_engines_to_evaluate" xml:space="preserve">
+    <value>Queries security engines to evaluate executable reputation.</value>
+  </data>
+  <data name="Ui_Queries_the_official_Windows_Package" xml:space="preserve">
+    <value>Queries the official Windows Package Manager catalog without modifying your system.</value>
+  </data>
+  <data name="Ui_Quick_Action" xml:space="preserve">
+    <value>Quick Action</value>
+  </data>
+  <data name="Ui_RAM_USAGE" xml:space="preserve">
+    <value>RAM USAGE</value>
+  </data>
+  <data name="Ui_RECOMMENDED_UNINSTALL_METHOD" xml:space="preserve">
+    <value>RECOMMENDED UNINSTALL METHOD</value>
+  </data>
+  <data name="Ui_RECOVERY_INSTRUCTIONS" xml:space="preserve">
+    <value>RECOVERY INSTRUCTIONS</value>
+  </data>
+  <data name="Ui_RUNNING_SOFTWARE" xml:space="preserve">
+    <value>RUNNING SOFTWARE</value>
+  </data>
+  <data name="Ui_Rationale" xml:space="preserve">
+    <value>Rationale</value>
+  </data>
+  <data name="Ui_Raw_Size" xml:space="preserve">
+    <value>Raw Size</value>
+  </data>
+  <data name="Ui_Re_analyze" xml:space="preserve">
+    <value>Re-analyze</value>
+  </data>
+  <data name="Ui_Real_disk_size" xml:space="preserve">
+    <value>Real disk size:</value>
+  </data>
+  <data name="Ui_Recommendation" xml:space="preserve">
+    <value>Recommendation</value>
+  </data>
+  <data name="Ui_Recommendation_Rationale" xml:space="preserve">
+    <value>Recommendation Rationale</value>
+  </data>
+  <data name="Ui_Recommendations_Profiles" xml:space="preserve">
+    <value>Recommendations &amp; Profiles</value>
+  </data>
+  <data name="Ui_Recommended_Action" xml:space="preserve">
+    <value>Recommended Action</value>
+  </data>
+  <data name="Ui_Recommended_for" xml:space="preserve">
+    <value>Recommended for</value>
+  </data>
+  <data name="Ui_Recorded_Install_Traces" xml:space="preserve">
+    <value>Recorded Install Traces</value>
+  </data>
+  <data name="Ui_Recoverable_space" xml:space="preserve">
+    <value>Recoverable space: </value>
+  </data>
+  <data name="Ui_Recovery_Backups" xml:space="preserve">
+    <value>Recovery &amp; Backups</value>
+  </data>
+  <data name="Ui_Redistributable_Runtime" xml:space="preserve">
+    <value>Redistributable / Runtime</value>
+  </data>
+  <data name="Ui_Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Ui_Refresh_AI_Analysis" xml:space="preserve">
+    <value>Refresh AI Analysis</value>
+  </data>
+  <data name="Ui_Refresh_All" xml:space="preserve">
+    <value>Refresh All</value>
+  </data>
+  <data name="Ui_Refresh_Diagnostics" xml:space="preserve">
+    <value>Refresh Diagnostics</value>
+  </data>
+  <data name="Ui_Refresh_Graph" xml:space="preserve">
+    <value>Refresh Graph</value>
+  </data>
+  <data name="Ui_Refresh_Inventory" xml:space="preserve">
+    <value>Refresh Inventory</value>
+  </data>
+  <data name="Ui_Registry_Key_Path" xml:space="preserve">
+    <value>Registry Key Path</value>
+  </data>
+  <data name="Ui_Registry_Keys" xml:space="preserve">
+    <value>Registry Keys</value>
+  </data>
+  <data name="Ui_Registry_backups_and_operation_recor" xml:space="preserve">
+    <value>Registry backups and operation records will appear here after uninstalls, cleanups, or upgrades.</value>
+  </data>
+  <data name="Ui_Remaining_Files" xml:space="preserve">
+    <value>Remaining Files</value>
+  </data>
+  <data name="Ui_Remaining_Registry_Keys" xml:space="preserve">
+    <value>Remaining Registry Keys</value>
+  </data>
+  <data name="Ui_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Ui_Remove_Folder" xml:space="preserve">
+    <value>Remove Folder</value>
+  </data>
+  <data name="Ui_Report" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="Ui_Rerun" xml:space="preserve">
+    <value>Rerun</value>
+  </data>
+  <data name="Ui_Rescan" xml:space="preserve">
+    <value>Rescan</value>
+  </data>
+  <data name="Ui_Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="Ui_Reset_Exclusions" xml:space="preserve">
+    <value>Reset Exclusions</value>
+  </data>
+  <data name="Ui_Residuals_Traces" xml:space="preserve">
+    <value>Residuals &amp; Traces</value>
+  </data>
+  <data name="Ui_Residuals_are_classified_by_confiden" xml:space="preserve">
+    <value>Residuals are classified by confidence (Safe, Review, Shared). Shared components are protected.</value>
+  </data>
+  <data name="Ui_Residuals_detected" xml:space="preserve">
+    <value>Residuals detected: </value>
+  </data>
+  <data name="Ui_Restart_conversation" xml:space="preserve">
+    <value>Restart conversation</value>
+  </data>
+  <data name="Ui_Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="Ui_Restore_Uncompressed_State" xml:space="preserve">
+    <value>Restore Uncompressed State</value>
+  </data>
+  <data name="Ui_Restore_to_Registry" xml:space="preserve">
+    <value>Restore to Registry</value>
+  </data>
+  <data name="Ui_Restores_standard_uncompressed_NTFS" xml:space="preserve">
+    <value>Restores standard uncompressed NTFS state.</value>
+  </data>
+  <data name="Ui_Reveal_in_Windows_Explorer" xml:space="preserve">
+    <value>Reveal in Windows Explorer</value>
+  </data>
+  <data name="Ui_Reversibility" xml:space="preserve">
+    <value>Reversibility</value>
+  </data>
+  <data name="Ui_Review_automatic_registry_backups_re" xml:space="preserve">
+    <value>Review automatic registry backups, recovery commands, and past uninstallation logs.</value>
+  </data>
+  <data name="Ui_Run_Full_Security_Audit" xml:space="preserve">
+    <value>Run Full Security Audit</value>
+  </data>
+  <data name="Ui_Run_Official_Uninstaller" xml:space="preserve">
+    <value>Run Official Uninstaller</value>
+  </data>
+  <data name="Ui_SCAN" xml:space="preserve">
+    <value>SCAN</value>
+  </data>
+  <data name="Ui_SCHEDULED_TASKS" xml:space="preserve">
+    <value>SCHEDULED TASKS</value>
+  </data>
+  <data name="Ui_SDKs_Runtimes_Side_by_Side" xml:space="preserve">
+    <value>SDKs &amp; Runtimes (Side-by-Side)</value>
+  </data>
+  <data name="Ui_SHA_256_Cryptographic_Digest" xml:space="preserve">
+    <value>SHA-256 Cryptographic Digest</value>
+  </data>
+  <data name="Ui_SHA_256_Hash" xml:space="preserve">
+    <value>SHA-256 Hash</value>
+  </data>
+  <data name="Ui_STABILITY_SCORE" xml:space="preserve">
+    <value>STABILITY SCORE</value>
+  </data>
+  <data name="Ui_SYSTEM_INFORMATION" xml:space="preserve">
+    <value>SYSTEM INFORMATION</value>
+  </data>
+  <data name="Ui_Safe" xml:space="preserve">
+    <value>Safe</value>
+  </data>
+  <data name="Ui_Safe_diff_engine_combining_official" xml:space="preserve">
+    <value>Safe diff engine combining official uninstallers and confidence-scored residual cleanup.</value>
+  </data>
+  <data name="Ui_Safety_Backups_Step_by_Step_Recovery" xml:space="preserve">
+    <value>Safety Backups &amp; Step-by-Step Recovery</value>
+  </data>
+  <data name="Ui_Safety_First_Full_Preservation_of_Sh" xml:space="preserve">
+    <value>Safety First: Full Preservation of Shared Runtimes</value>
+  </data>
+  <data name="Ui_Save_AI_Settings" xml:space="preserve">
+    <value>Save AI Settings</value>
+  </data>
+  <data name="Ui_Save_Language_Channel" xml:space="preserve">
+    <value>Save Language &amp; Channel</value>
+  </data>
+  <data name="Ui_Save_Preferences" xml:space="preserve">
+    <value>Save Preferences</value>
+  </data>
+  <data name="Ui_Save_VirusTotal_Settings" xml:space="preserve">
+    <value>Save VirusTotal Settings</value>
+  </data>
+  <data name="Ui_Saved_Snapshots" xml:space="preserve">
+    <value>Saved Snapshots</value>
+  </data>
+  <data name="Ui_Scan_Massive_Items" xml:space="preserve">
+    <value>Scan Massive Items</value>
+  </data>
+  <data name="Ui_Scan_System" xml:space="preserve">
+    <value>Scan System</value>
+  </data>
+  <data name="Ui_Scans_performed" xml:space="preserve">
+    <value>Scans performed</value>
+  </data>
+  <data name="Ui_Schedule" xml:space="preserve">
+    <value>Schedule</value>
+  </data>
+  <data name="Ui_Scheduled_Task" xml:space="preserve">
+    <value>Scheduled Task</value>
+  </data>
+  <data name="Ui_Scheduled_Tasks_2" xml:space="preserve">
+    <value>Scheduled Tasks</value>
+  </data>
+  <data name="Ui_Scope" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="Ui_Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="Ui_Search_a_package_e_g_VLC_Git_VS_Code" xml:space="preserve">
+    <value>Search a package (e.g. VLC, Git, VS Code, Python)...</value>
+  </data>
+  <data name="Ui_Search_a_process_software_or_crash" xml:space="preserve">
+    <value>Search a process, software or crash…</value>
+  </data>
+  <data name="Ui_Search_a_startup_item_publisher_or_s" xml:space="preserve">
+    <value>Search a startup item, publisher or service…</value>
+  </data>
+  <data name="Ui_Search_software_across_official_pack" xml:space="preserve">
+    <value>Search software across official package catalogs</value>
+  </data>
+  <data name="Ui_Search_software_or_publisher" xml:space="preserve">
+    <value>Search software or publisher…</value>
+  </data>
+  <data name="Ui_Search_software_or_publisher_36F8" xml:space="preserve">
+    <value>Search software or publisher…</value>
+  </data>
+  <data name="Ui_Search_software_publisher_or_SHA" xml:space="preserve">
+    <value>Search software, publisher or SHA...</value>
+  </data>
+  <data name="Ui_Security" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="Ui_Security_Assessment_Ethics" xml:space="preserve">
+    <value>Security Assessment &amp; Ethics</value>
+  </data>
+  <data name="Ui_Security_Guided_Cleanup" xml:space="preserve">
+    <value>Security &amp; Guided Cleanup</value>
+  </data>
+  <data name="Ui_Security_Privacy" xml:space="preserve">
+    <value>Security &amp; Privacy</value>
+  </data>
+  <data name="Ui_Security_Reputation" xml:space="preserve">
+    <value>Security &amp; Reputation</value>
+  </data>
+  <data name="Ui_Security_Signature" xml:space="preserve">
+    <value>Security &amp; Signature</value>
+  </data>
+  <data name="Ui_Security_audit_Authenticode_signatur" xml:space="preserve">
+    <value>Security audit, Authenticode signature &amp; executable reputation</value>
+  </data>
+  <data name="Ui_Security_notes_conflicts" xml:space="preserve">
+    <value>Security notes &amp; conflicts:</value>
+  </data>
+  <data name="Ui_Security_recommendation_Keep_only_tr" xml:space="preserve">
+    <value>Security recommendation: Keep only trusted official sources (winget, msstore, Scoop Main, Chocolatey Community). Avoid adding unknown private feeds.</value>
+  </data>
+  <data name="Ui_Select_All" xml:space="preserve">
+    <value>Select All</value>
+  </data>
+  <data name="Ui_Select_an_application" xml:space="preserve">
+    <value>Select an application</value>
+  </data>
+  <data name="Ui_Select_an_install_trace_to_inspect_l" xml:space="preserve">
+    <value>Select an install trace to inspect leftovers or start guided cleanup.</value>
+  </data>
+  <data name="Ui_Select_or_deselect_all_displayed_app" xml:space="preserve">
+    <value>Select or deselect all displayed applications</value>
+  </data>
+  <data name="Ui_Select_two_snapshots_to_compute_an_e" xml:space="preserve">
+    <value>Select two snapshots to compute an exact diff (created/modified/deleted files and added registry keys).</value>
+  </data>
+  <data name="Ui_Selected_space" xml:space="preserve">
+    <value>Selected space: </value>
+  </data>
+  <data name="Ui_Selection" xml:space="preserve">
+    <value>Selection</value>
+  </data>
+  <data name="Ui_Send_Enter" xml:space="preserve">
+    <value>Send (Enter)</value>
+  </data>
+  <data name="Ui_Sends_a_standard_close_signal_so_the" xml:space="preserve">
+    <value>Sends a standard close signal so the app can save work before exiting</value>
+  </data>
+  <data name="Ui_Sequential_Queue_Manager" xml:space="preserve">
+    <value>Sequential Queue Manager</value>
+  </data>
+  <data name="Ui_Server_URL" xml:space="preserve">
+    <value>Server URL</value>
+  </data>
+  <data name="Ui_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Ui_Settings_Configuration" xml:space="preserve">
+    <value>Settings &amp; Configuration</value>
+  </data>
+  <data name="Ui_Show_a_summary_confirmation_before_u" xml:space="preserve">
+    <value>Show a summary confirmation before uninstalling software or deleting residuals.</value>
+  </data>
+  <data name="Ui_Show_only_applications_with_ghost_pr" xml:space="preserve">
+    <value>Show only applications with ghost processes</value>
+  </data>
+  <data name="Ui_Show_or_hide_API_key" xml:space="preserve">
+    <value>Show or hide API key</value>
+  </data>
+  <data name="Ui_Side_by_Side_Multiple_Versions_Detec" xml:space="preserve">
+    <value>Side-by-Side Multiple Versions Detection</value>
+  </data>
+  <data name="Ui_Signed" xml:space="preserve">
+    <value>Signed</value>
+  </data>
+  <data name="Ui_Signed_By" xml:space="preserve">
+    <value>Signed By</value>
+  </data>
+  <data name="Ui_Signed_Valid" xml:space="preserve">
+    <value>Signed &amp; Valid</value>
+  </data>
+  <data name="Ui_Signer" xml:space="preserve">
+    <value>Signer:</value>
+  </data>
+  <data name="Ui_Silent_arguments" xml:space="preserve">
+    <value>Silent arguments...</value>
+  </data>
+  <data name="Ui_Size" xml:space="preserve">
+    <value>Size</value>
+  </data>
+  <data name="Ui_Size_on_NTFS_clusters" xml:space="preserve">
+    <value>Size on NTFS clusters:</value>
+  </data>
+  <data name="Ui_Smart_Cleanup" xml:space="preserve">
+    <value>Smart Cleanup</value>
+  </data>
+  <data name="Ui_Smart_Cleanup_Deep_Disk_Analysis" xml:space="preserve">
+    <value>Smart Cleanup &amp; Deep Disk Analysis</value>
+  </data>
+  <data name="Ui_Snapshot_1_Before" xml:space="preserve">
+    <value>Snapshot 1 (Before):</value>
+  </data>
+  <data name="Ui_Snapshot_2_After" xml:space="preserve">
+    <value>Snapshot 2 (After):</value>
+  </data>
+  <data name="Ui_Snapshot_Comparator" xml:space="preserve">
+    <value>Snapshot Comparator</value>
+  </data>
+  <data name="Ui_Snapshot_Name" xml:space="preserve">
+    <value>Snapshot Name</value>
+  </data>
+  <data name="Ui_Snapshot_name_e_g_Before_Docker_inst" xml:space="preserve">
+    <value>Snapshot name (e.g. Before Docker install)...</value>
+  </data>
+  <data name="Ui_Snapshots_Diff" xml:space="preserve">
+    <value>Snapshots &amp; Diff</value>
+  </data>
+  <data name="Ui_Software" xml:space="preserve">
+    <value>Software</value>
+  </data>
+  <data name="Ui_SoftwareManager_Advanced_Software_Ma" xml:space="preserve">
+    <value>SoftwareManager — Advanced Software Manager &amp; Clean Uninstaller</value>
+  </data>
+  <data name="Ui_SoftwareManager_System_Management_Op" xml:space="preserve">
+    <value>SoftwareManager — System Management &amp; Optimization</value>
+  </data>
+  <data name="Ui_SoftwareManager_strictly_transmits_o" xml:space="preserve">
+    <value>SoftwareManager strictly transmits only the SHA-256 hash of the selected file. No binaries, personal files, or usernames ever leave your PC.</value>
+  </data>
+  <data name="Ui_Software_Component" xml:space="preserve">
+    <value>Software / Component</value>
+  </data>
+  <data name="Ui_Software_EE3C" xml:space="preserve">
+    <value>Software: </value>
+  </data>
+  <data name="Ui_Software_Inspector" xml:space="preserve">
+    <value>Software Inspector</value>
+  </data>
+  <data name="Ui_Software_Name" xml:space="preserve">
+    <value>Software Name</value>
+  </data>
+  <data name="Ui_Software_Package_ID" xml:space="preserve">
+    <value>Software &amp; Package ID</value>
+  </data>
+  <data name="Ui_Software_Publisher" xml:space="preserve">
+    <value>Software &amp; Publisher</value>
+  </data>
+  <data name="Ui_Software_name_2" xml:space="preserve">
+    <value>Software name:</value>
+  </data>
+  <data name="Ui_Sort" xml:space="preserve">
+    <value>Sort:</value>
+  </data>
+  <data name="Ui_Source_Name" xml:space="preserve">
+    <value>Source Name</value>
+  </data>
+  <data name="Ui_Space_Saved" xml:space="preserve">
+    <value>Space Saved</value>
+  </data>
+  <data name="Ui_Space_saved_2" xml:space="preserve">
+    <value>Space saved:</value>
+  </data>
+  <data name="Ui_Stability_Crash_History" xml:space="preserve">
+    <value>Stability &amp; Crash History</value>
+  </data>
+  <data name="Ui_Start_Duplicate_Scan" xml:space="preserve">
+    <value>Start Duplicate Scan</value>
+  </data>
+  <data name="Ui_Start_Guided_Uninstall" xml:space="preserve">
+    <value>Start Guided Uninstall</value>
+  </data>
+  <data name="Ui_Start_Monitoring_Install" xml:space="preserve">
+    <value>Start Monitoring &amp; Install</value>
+  </data>
+  <data name="Ui_Startup_Impact" xml:space="preserve">
+    <value>Startup Impact</value>
+  </data>
+  <data name="Ui_Startup_Programs" xml:space="preserve">
+    <value>Startup Programs</value>
+  </data>
+  <data name="Ui_Startup_Services" xml:space="preserve">
+    <value>Startup &amp; Services</value>
+  </data>
+  <data name="Ui_Startup_Services_Tasks_Manager" xml:space="preserve">
+    <value>Startup, Services &amp; Tasks Manager</value>
+  </data>
+  <data name="Ui_State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="Ui_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Ui_Status_24A2" xml:space="preserve">
+    <value>Status:</value>
+  </data>
+  <data name="Ui_Status_Warnings" xml:space="preserve">
+    <value>Status &amp; Warnings</value>
+  </data>
+  <data name="Ui_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Ui_Stop_Response" xml:space="preserve">
+    <value>Stop Response</value>
+  </data>
+  <data name="Ui_Store_Search" xml:space="preserve">
+    <value>Store &amp; Search</value>
+  </data>
+  <data name="Ui_Strict_SHA_256_duplicate_detection_a" xml:space="preserve">
+    <value>Strict SHA-256 duplicate detection and lossless transparent NTFS / CompactOS compression.</value>
+  </data>
+  <data name="Ui_Suspicious_Reputation" xml:space="preserve">
+    <value>Suspicious Reputation</value>
+  </data>
+  <data name="Ui_System_Apps" xml:space="preserve">
+    <value>System Apps</value>
+  </data>
+  <data name="Ui_System_Environment" xml:space="preserve">
+    <value>System Environment</value>
+  </data>
+  <data name="Ui_System_Identifier" xml:space="preserve">
+    <value>System Identifier</value>
+  </data>
+  <data name="Ui_System_Impact" xml:space="preserve">
+    <value>System Impact</value>
+  </data>
+  <data name="Ui_System_Other" xml:space="preserve">
+    <value>System &amp; Other</value>
+  </data>
+  <data name="Ui_TARGET_REGISTRY_KEY_PATH" xml:space="preserve">
+    <value>TARGET / REGISTRY KEY / PATH</value>
+  </data>
+  <data name="Ui_THIRD_PARTY_SERVICES" xml:space="preserve">
+    <value>THIRD-PARTY SERVICES</value>
+  </data>
+  <data name="Ui_TRANSPARENCY_LIMITS" xml:space="preserve">
+    <value>TRANSPARENCY &amp; LIMITS</value>
+  </data>
+  <data name="Ui_T_1_Initial_Snapshot_Capture" xml:space="preserve">
+    <value>1️⃣ Initial Snapshot Capture</value>
+  </data>
+  <data name="Ui_T_1_Official_Vendor_Uninstaller" xml:space="preserve">
+    <value>1️⃣ Official Vendor Uninstaller</value>
+  </data>
+  <data name="Ui_T_2_Post_Install_Diff" xml:space="preserve">
+    <value>2️⃣ Post-Install Diff</value>
+  </data>
+  <data name="Ui_T_3_Official_Uninstaller_First" xml:space="preserve">
+    <value>3️⃣ Official Uninstaller First</value>
+  </data>
+  <data name="Ui_T_4_Confidence_Guided_Cleanup" xml:space="preserve">
+    <value>4️⃣ Confidence-Guided Cleanup</value>
+  </data>
+  <data name="Ui_Tampered_Signatures" xml:space="preserve">
+    <value>Tampered Signatures</value>
+  </data>
+  <data name="Ui_Target_Item" xml:space="preserve">
+    <value>Target Item</value>
+  </data>
+  <data name="Ui_Target_folders" xml:space="preserve">
+    <value>Target folders:</value>
+  </data>
+  <data name="Ui_Temp_Files" xml:space="preserve">
+    <value>Temp Files</value>
+  </data>
+  <data name="Ui_Test_Command" xml:space="preserve">
+    <value>Test Command</value>
+  </data>
+  <data name="Ui_Test_Connection" xml:space="preserve">
+    <value>Test Connection</value>
+  </data>
+  <data name="Ui_Test_command_2" xml:space="preserve">
+    <value>Test command:</value>
+  </data>
+  <data name="Ui_The_assistant_explains_what_each_app" xml:space="preserve">
+    <value>The assistant explains what each app does, whether it is safe to uninstall, and answers your questions.</value>
+  </data>
+  <data name="Ui_These_libraries_must_NEVER_be_uninst" xml:space="preserve">
+    <value>These libraries must NEVER be uninstalled just because they appear old (e.g. Visual C++ 2008/2012). Third-party apps and games compiled against them depend on them.</value>
+  </data>
+  <data name="Ui_Third_Party" xml:space="preserve">
+    <value>Third-Party</value>
+  </data>
+  <data name="Ui_Timestamp" xml:space="preserve">
+    <value>Timestamp</value>
+  </data>
+  <data name="Ui_Tool" xml:space="preserve">
+    <value>Tool</value>
+  </data>
+  <data name="Ui_Total_Audited" xml:space="preserve">
+    <value>Total Audited</value>
+  </data>
+  <data name="Ui_Total_Estimated_Disk_Space" xml:space="preserve">
+    <value>Total Estimated Disk Space</value>
+  </data>
+  <data name="Ui_Total_estimated_space" xml:space="preserve">
+    <value> • Total estimated space: </value>
+  </data>
+  <data name="Ui_Total_footprint" xml:space="preserve">
+    <value>Total footprint: </value>
+  </data>
+  <data name="Ui_Total_recoverable_cache_space" xml:space="preserve">
+    <value>Total recoverable cache space: </value>
+  </data>
+  <data name="Ui_Traces_Guided_Uninstall" xml:space="preserve">
+    <value>Traces &amp; Guided Uninstall</value>
+  </data>
+  <data name="Ui_Tracks_all_files_and_registry_entrie" xml:space="preserve">
+    <value>Tracks all files and registry entries created during installation.</value>
+  </data>
+  <data name="Ui_Trade_off_CPU_Load" xml:space="preserve">
+    <value>Trade-off &amp; CPU Load</value>
+  </data>
+  <data name="Ui_Type_Kind" xml:space="preserve">
+    <value>Type / Kind</value>
+  </data>
+  <data name="Ui_Type_Role" xml:space="preserve">
+    <value>Type &amp; Role</value>
+  </data>
+  <data name="Ui_Typical_Consumers" xml:space="preserve">
+    <value>Typical Consumers</value>
+  </data>
+  <data name="Ui_UPD" xml:space="preserve">
+    <value>UPD</value>
+  </data>
+  <data name="Ui_Uncheck_All" xml:space="preserve">
+    <value>Uncheck All</value>
+  </data>
+  <data name="Ui_Uncompressed_size" xml:space="preserve">
+    <value>Uncompressed size:</value>
+  </data>
+  <data name="Ui_Understand_what_each_application_doe" xml:space="preserve">
+    <value>Understand what each application does before safely uninstalling it.</value>
+  </data>
+  <data name="Ui_Uninstall_Immediately" xml:space="preserve">
+    <value>Uninstall Immediately</value>
+  </data>
+  <data name="Ui_Uninstall_This_Software" xml:space="preserve">
+    <value>Uninstall This Software</value>
+  </data>
+  <data name="Ui_Uninstall_command" xml:space="preserve">
+    <value>Uninstall command:</value>
+  </data>
+  <data name="Ui_Uninstallable" xml:space="preserve">
+    <value>Uninstallable</value>
+  </data>
+  <data name="Ui_Unknown_Size" xml:space="preserve">
+    <value>Unknown Size</value>
+  </data>
+  <data name="Ui_Unsigned" xml:space="preserve">
+    <value>Unsigned</value>
+  </data>
+  <data name="Ui_Unsigned_Neutral" xml:space="preserve">
+    <value>Unsigned (Neutral)</value>
+  </data>
+  <data name="Ui_Update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="Ui_Update_1_Click" xml:space="preserve">
+    <value>Update (1-Click)</value>
+  </data>
+  <data name="Ui_Update_Available" xml:space="preserve">
+    <value>Update Available</value>
+  </data>
+  <data name="Ui_Update_Channel" xml:space="preserve">
+    <value>Update Channel</value>
+  </data>
+  <data name="Ui_Update_Selected" xml:space="preserve">
+    <value>Update Selected</value>
+  </data>
+  <data name="Ui_Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="Ui_Use_this_model" xml:space="preserve">
+    <value>Use this model</value>
+  </data>
+  <data name="Ui_User_Data" xml:space="preserve">
+    <value>User Data</value>
+  </data>
+  <data name="Ui_User_data_AppData" xml:space="preserve">
+    <value>User data (AppData):</value>
+  </data>
+  <data name="Ui_Verdict" xml:space="preserve">
+    <value> — Verdict: </value>
+  </data>
+  <data name="Ui_Verified_SHA_256_Hash" xml:space="preserve">
+    <value>Verified SHA-256 Hash:</value>
+  </data>
+  <data name="Ui_Verify" xml:space="preserve">
+    <value>Verify</value>
+  </data>
+  <data name="Ui_Verify_catalog_origins_to_guarantee" xml:space="preserve">
+    <value>Verify catalog origins to guarantee package integrity.</value>
+  </data>
+  <data name="Ui_Version_Transition" xml:space="preserve">
+    <value>Version Transition</value>
+  </data>
+  <data name="Ui_VirusTotal_API_Key_free" xml:space="preserve">
+    <value>VirusTotal API Key (free)</value>
+  </data>
+  <data name="Ui_Visual_C_Shared_Redistributables" xml:space="preserve">
+    <value>Visual C++ &amp; Shared Redistributables</value>
+  </data>
+  <data name="Ui_Visualize_coexisting_SDKs_NET_Java_J" xml:space="preserve">
+    <value>Visualize coexisting SDKs (.NET, Java JDK, Python, Node.js) with exact install locations and retention guidance.</value>
+  </data>
+  <data name="Ui_Wasted_Space" xml:space="preserve">
+    <value>Wasted Space</value>
+  </data>
+  <data name="Ui_What_it_does" xml:space="preserve">
+    <value>What it does</value>
+  </data>
+  <data name="Ui_Why_this_recommendation" xml:space="preserve">
+    <value>Why this recommendation?</value>
+  </data>
+  <data name="Ui_Windows_Services" xml:space="preserve">
+    <value>Windows Services</value>
+  </data>
+  <data name="Ui_Windows_Startup" xml:space="preserve">
+    <value>Windows Startup</value>
+  </data>
+  <data name="Ui_Windows_system_directories_critical" xml:space="preserve">
+    <value>Windows system directories, critical registry hives, and personal user folders are strictly protected.</value>
+  </data>
+  <data name="Ui_Your_data_stays_on_your_PC" xml:space="preserve">
+    <value>Your data stays on your PC</value>
+  </data>
+  <data name="Ui_Your_key_is_stored_locally_in_your_W" xml:space="preserve">
+    <value>Your key is stored locally in your Windows user profile settings and sent only to the selected provider.</value>
+  </data>
+  <data name="Ui_active" xml:space="preserve">
+    <value> active</value>
+  </data>
+  <data name="Ui_applications" xml:space="preserve">
+    <value> applications</value>
+  </data>
+  <data name="Ui_detected_2" xml:space="preserve">
+    <value> detected</value>
+  </data>
+  <data name="Ui_e_g_Node_js_7_Zip_Visual_Studio_Code" xml:space="preserve">
+    <value>e.g. Node.js, 7-Zip, Visual Studio Code...</value>
+  </data>
+  <data name="Ui_orphans" xml:space="preserve">
+    <value> orphans</value>
+  </data>
+  <data name="Ui_processed" xml:space="preserve">
+    <value> processed</value>
+  </data>
+  <data name="Ui_processes_2" xml:space="preserve">
+    <value> processes</value>
+  </data>
+  <data name="Conv_Auto" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="Conv_ConfHigh" xml:space="preserve">
+    <value>High confidence</value>
+  </data>
+  <data name="Conv_ConfLow" xml:space="preserve">
+    <value>Low confidence</value>
+  </data>
+  <data name="Conv_ConfMedium" xml:space="preserve">
+    <value>Medium confidence</value>
+  </data>
+  <data name="Conv_Declared" xml:space="preserve">
+    <value>Declared</value>
+  </data>
+  <data name="Conv_Disabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="Conv_ImpactHigh" xml:space="preserve">
+    <value>High Impact</value>
+  </data>
+  <data name="Conv_ImpactLow" xml:space="preserve">
+    <value>Low Impact</value>
+  </data>
+  <data name="Conv_ImpactMedium" xml:space="preserve">
+    <value>Medium Impact</value>
+  </data>
+  <data name="Conv_Manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="Conv_Measured" xml:space="preserve">
+    <value>Measured</value>
+  </data>
+  <data name="Conv_NotEvaluated" xml:space="preserve">
+    <value>Not evaluated</value>
+  </data>
+  <data name="Conv_Paused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="Conv_Ready" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="Conv_Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Conv_Start" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="Conv_Stop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="Conv_Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Conv_Unknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="Vm_BytesZero" xml:space="preserve">
+    <value>0 B</value>
+  </data>
+  <data name="Vm_Calculating" xml:space="preserve">
+    <value>Calculating…</value>
+  </data>
+  <data name="Vm_ProviderHint_Claude" xml:space="preserve">
+    <value>Anthropic API. Application metadata summaries are sent to Anthropic for analysis.</value>
+  </data>
+  <data name="Vm_ProviderHint_Gemini" xml:space="preserve">
+    <value>Google Gemini API. Application metadata summaries are sent to Google for analysis.</value>
+  </data>
+  <data name="Vm_ProviderHint_Offline" xml:space="preserve">
+    <value>Built-in offline knowledge base: instant, 100% private, no internet required.</value>
+  </data>
+  <data name="Vm_ProviderHint_Ollama" xml:space="preserve">
+    <value>Local models running on your PC: free, private, no API key needed. Ollama must be running.</value>
+  </data>
+  <data name="Vm_ProviderHint_OpenAI" xml:space="preserve">
+    <value>OpenAI API, or any compatible endpoint (LM Studio, vLLM…) by changing the server URL.</value>
+  </data>
+  <data name="Vm_Ready" xml:space="preserve">
+    <value>Ready.</value>
+  </data>
+  <data name="Vm_ScanCancelled" xml:space="preserve">
+    <value>Scan cancelled by user.</value>
+  </data>
+  <data name="Vm_ScanCancelling" xml:space="preserve">
+    <value>Cancellation requested…</value>
+  </data>
+  <data name="Vm_ScanCompleted" xml:space="preserve">
+    <value>Scan complete: {0} applications detected.</value>
+  </data>
+  <data name="Vm_ScanError" xml:space="preserve">
+    <value>Scan error: {0}</value>
+  </data>
+  <data name="Vm_ScanErrorTitle" xml:space="preserve">
+    <value>Scan Error</value>
+  </data>
+  <data name="Vm_ScanStarting" xml:space="preserve">
+    <value>Starting full system scan…</value>
+  </data>
+  <data name="Vm_SettingsSavedBody" xml:space="preserve">
+    <value>Your preferences have been saved successfully.</value>
+  </data>
+  <data name="Vm_SettingsSavedMissingKey" xml:space="preserve">
+    <value>Missing {0} API key: the assistant will use the offline engine until configured.</value>
+  </data>
+  <data name="Vm_SettingsSavedTitle" xml:space="preserve">
+    <value>Settings Saved</value>
+  </data>
+  <data name="Vm_UpdateAvailable" xml:space="preserve">
+    <value>New {0} version available: {1}</value>
+  </data>
+  <data name="Vm_UpdateBanner" xml:space="preserve">
+    <value>Update: {0}</value>
+  </data>
+  <data name="Vm_UpdateCheckingNightly" xml:space="preserve">
+    <value>Checking Nightly channel (pre-releases &amp; daily builds)…</value>
+  </data>
+  <data name="Vm_UpdateCheckingStable" xml:space="preserve">
+    <value>Checking Stable channel…</value>
+  </data>
+  <data name="Vm_UpdateNoneFound" xml:space="preserve">
+    <value>No releases found on the {0} channel ({1}).</value>
+  </data>
+  <data name="Vm_UpdateTitle" xml:space="preserve">
+    <value>Application Update</value>
+  </data>
+  <data name="Vm_UpdateUpToDate" xml:space="preserve">
+    <value>You are already running the latest version ({0}).</value>
+  </data>
+</root>

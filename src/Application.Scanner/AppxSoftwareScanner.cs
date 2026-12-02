@@ -1,6 +1,7 @@
 using System.Diagnostics;
-using System.Security;
+using System.Text;
 using System.Text.Json;
+using System.Xml.Linq;
 using Application.Core;
 using Application.Core.Models;
 
@@ -20,6 +21,8 @@ public sealed class AppxSoftwareScanner : ISoftwareScanner
         public string? PackageFullName { get; set; }
         public string? InstallLocation { get; set; }
         public bool? NonRemovable { get; set; }
+        public bool? IsFramework { get; set; }
+        public bool? IsResourcePackage { get; set; }
         public string? Architecture { get; set; }
     }
 
@@ -33,9 +36,10 @@ public sealed class AppxSoftwareScanner : ISoftwareScanner
             var psi = new ProcessStartInfo
             {
                 FileName = "powershell.exe",
-                Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"Get-AppxPackage | Select-Object Name, Publisher, Version, PackageFullName, InstallLocation, NonRemovable, Architecture | ConvertTo-Json -Compress\"",
+                Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"[Console]::OutputEncoding=[System.Text.Encoding]::UTF8; Get-AppxPackage | Select-Object Name, Publisher, Version, PackageFullName, InstallLocation, NonRemovable, IsFramework, IsResourcePackage, Architecture | ConvertTo-Json -Compress\"",
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
+                StandardOutputEncoding = Encoding.UTF8,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
@@ -73,10 +77,16 @@ public sealed class AppxSoftwareScanner : ISoftwareScanner
                 if (string.IsNullOrWhiteSpace(item.Name) || string.IsNullOrWhiteSpace(item.PackageFullName))
                     continue;
 
-                // Filtrer les frameworks internes purs invisibles dans le menu démarrer si nécessaire,
-                // mais les conserver s'ils sont des runtimes identifiables.
-                var cleanName = CleanDisplayName(item.Name);
-                var isSystem = item.NonRemovable ?? false;
+                // Ignorer les paquets de ressources purement linguistiques
+                if (item.IsResourcePackage == true)
+                    continue;
+
+                var manifestInfo = ReadManifestDisplayAndIcon(item.InstallLocation);
+                var cleanName = !string.IsNullOrWhiteSpace(manifestInfo.DisplayName)
+                    ? manifestInfo.DisplayName
+                    : CleanDisplayName(item.Name);
+
+                var isSystem = (item.NonRemovable ?? false) || (item.IsFramework ?? false);
                 var arch = ParseArchitecture(item.Architecture);
 
                 var software = new InstalledSoftware
@@ -88,6 +98,7 @@ public sealed class AppxSoftwareScanner : ISoftwareScanner
                     Architecture = arch,
                     InstallationKind = InstallationKind.Appx,
                     InstallLocation = item.InstallLocation,
+                    DisplayIcon = manifestInfo.IconPath,
                     PackageFullName = item.PackageFullName,
                     Source = "Microsoft Store / AppX",
                     IsSystemComponent = isSystem,
@@ -111,9 +122,53 @@ public sealed class AppxSoftwareScanner : ISoftwareScanner
         return result;
     }
 
+    private static (string? DisplayName, string? IconPath) ReadManifestDisplayAndIcon(string? installLocation)
+    {
+        if (string.IsNullOrWhiteSpace(installLocation)) return (null, null);
+        try
+        {
+            string manifestPath = Path.Combine(installLocation, "AppxManifest.xml");
+            if (!File.Exists(manifestPath)) return (null, null);
+
+            var doc = XDocument.Load(manifestPath);
+            var props = doc.Root?.Elements().FirstOrDefault(e => e.Name.LocalName == "Properties");
+            if (props == null) return (null, null);
+
+            string? dispName = props.Elements().FirstOrDefault(e => e.Name.LocalName == "DisplayName")?.Value?.Trim();
+            if (!string.IsNullOrWhiteSpace(dispName) && dispName.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase))
+                dispName = null;
+
+            string? logoRel = props.Elements().FirstOrDefault(e => e.Name.LocalName == "Logo")?.Value?.Trim();
+            string? resolvedIcon = null;
+            if (!string.IsNullOrWhiteSpace(logoRel))
+            {
+                string direct = Path.Combine(installLocation, logoRel.Replace('/', '\\'));
+                if (File.Exists(direct))
+                    resolvedIcon = direct;
+                else
+                {
+                    // Chercher variante scaled (ex: Assets\Logo.scale-100.png ou Logo.png)
+                    string? logoDir = Path.GetDirectoryName(direct);
+                    string stem = Path.GetFileNameWithoutExtension(direct);
+                    string ext = Path.GetExtension(direct);
+                    if (!string.IsNullOrWhiteSpace(logoDir) && Directory.Exists(logoDir))
+                    {
+                        resolvedIcon = Directory.EnumerateFiles(logoDir, $"{stem}*{ext}", SearchOption.TopDirectoryOnly)
+                            .FirstOrDefault();
+                    }
+                }
+            }
+
+            return (dispName, resolvedIcon);
+        }
+        catch
+        {
+            return (null, null);
+        }
+    }
+
     private static string CleanDisplayName(string rawName)
     {
-        // Enlever les préfixes de type Microsoft.Windows. ou les UUID
         if (rawName.StartsWith("Microsoft.", StringComparison.OrdinalIgnoreCase))
         {
             var shortName = rawName["Microsoft.".Length..];
@@ -131,10 +186,14 @@ public sealed class AppxSoftwareScanner : ISoftwareScanner
             foreach (var part in parts)
             {
                 var trimmed = part.Trim();
-                if (trimmed.StartsWith("CN=", StringComparison.OrdinalIgnoreCase))
-                    return trimmed[3..];
                 if (trimmed.StartsWith("O=", StringComparison.OrdinalIgnoreCase))
                     return trimmed[2..];
+            }
+            foreach (var part in parts)
+            {
+                var trimmed = part.Trim();
+                if (trimmed.StartsWith("CN=", StringComparison.OrdinalIgnoreCase))
+                    return trimmed[3..];
             }
         }
         return rawPublisher;

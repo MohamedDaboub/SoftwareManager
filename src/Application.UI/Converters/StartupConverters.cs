@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
 using Application.Analysis.Startup;
+using Application.Core.Localization;
 
 namespace Application.UI.Converters;
 
@@ -36,10 +37,10 @@ public sealed class StartupImpactToLabelConverter : IValueConverter
         var impact = value is StartupImpact i ? i : StartupImpact.Unknown;
         return impact switch
         {
-            StartupImpact.High => "Impact Élevé",
-            StartupImpact.Medium => "Impact Moyen",
-            StartupImpact.Low => "Impact Faible",
-            _ => "Non évalué"
+            StartupImpact.High => Loc.Get("Conv_ImpactHigh"),
+            StartupImpact.Medium => Loc.Get("Conv_ImpactMedium"),
+            StartupImpact.Low => Loc.Get("Conv_ImpactLow"),
+            _ => Loc.Get("Conv_NotEvaluated")
         };
     }
 
@@ -75,10 +76,10 @@ public sealed class ServiceStatusToLabelConverter : IValueConverter
         var status = value is ServiceStatus s ? s : ServiceStatus.Unknown;
         return status switch
         {
-            ServiceStatus.Running => "En cours",
-            ServiceStatus.Paused => "En pause",
-            ServiceStatus.Stopped => "Arrêté",
-            _ => "Inconnu"
+            ServiceStatus.Running => Loc.Get("Conv_Running"),
+            ServiceStatus.Paused => Loc.Get("Conv_Paused"),
+            ServiceStatus.Stopped => Loc.Get("Conv_Stopped"),
+            _ => Loc.Get("Conv_Unknown")
         };
     }
 
@@ -93,10 +94,10 @@ public sealed class ServiceStartupTypeToLabelConverter : IValueConverter
         var type = value is ServiceStartupType st ? st : ServiceStartupType.Unknown;
         return type switch
         {
-            ServiceStartupType.Automatic => "Automatique",
-            ServiceStartupType.Manual => "Manuel",
-            ServiceStartupType.Disabled => "Désactivé",
-            _ => "Inconnu"
+            ServiceStartupType.Automatic => Loc.Get("Conv_Auto"),
+            ServiceStartupType.Manual => Loc.Get("Conv_Manual"),
+            ServiceStartupType.Disabled => Loc.Get("Conv_Disabled"),
+            _ => Loc.Get("Conv_Unknown")
         };
     }
 
@@ -131,7 +132,7 @@ public sealed class ServiceActionLabelConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         var status = value is ServiceStatus s ? s : ServiceStatus.Unknown;
-        return status == ServiceStatus.Running ? "Arrêter" : "Démarrer";
+        return status == ServiceStatus.Running ? Loc.Get("Conv_Stop") : Loc.Get("Conv_Start");
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

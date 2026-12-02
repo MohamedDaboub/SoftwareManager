@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:Application.UI.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:viewmodels="clr-namespace:Application.UI.ViewModels"
@@ -80,14 +81,14 @@
                     <materialDesign:PackIcon Kind="RobotOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Assistant IA &amp; Conseiller Déontologique" Style="{StaticResource PageTitle}" FontSize="18" />
-                    <TextBlock Text="Comprenez ce que fait chaque logiciel avant de le désinstaller sans risque." Style="{StaticResource MutedText}" Margin="0,3,0,0" />
+                    <TextBlock Text="{loc:Tr Ui_AI_Assistant_Ethical_Advisor}" Style="{StaticResource PageTitle}" FontSize="18" />
+                    <TextBlock Text="{loc:Tr Ui_Understand_what_each_application_doe}" Style="{StaticResource MutedText}" Margin="0,3,0,0" />
                 </StackPanel>
             </StackPanel>
 
             <!-- Voyant : qui répond (Ollama, Claude… ou le moteur hors-ligne) -->
             <Button Grid.Column="1" Command="{Binding OpenSettingsCommand}" Style="{StaticResource SecondaryButton}"
-                    Height="34" VerticalAlignment="Top" Padding="12,0" ToolTip="Configurer l'IA dans les paramètres">
+                    Height="34" VerticalAlignment="Top" Padding="12,0" ToolTip="{loc:Tr Ui_Configure_AI_in_Settings}">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Ellipse Width="8" Height="8" Margin="0,0,9,0" VerticalAlignment="Center"
                              Fill="{Binding ProviderState, Converter={StaticResource AiStateBrush}}" />
@@ -157,7 +158,7 @@
 
                         <TextBox x:Name="PickerSearch" Style="{StaticResource SearchBoxStyle}" Height="36" Margin="0,0,0,8"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="Rechercher un logiciel ou un éditeur…" IsHitTestVisible="False" FontSize="13"
+                        <TextBlock Text="{loc:Tr Ui_Search_software_or_publisher}" IsHitTestVisible="False" FontSize="13"
                                    Foreground="{StaticResource TextMutedBrush}" Margin="13,0,0,0" VerticalAlignment="Top" Padding="0,8,0,0"
                                    Height="36"
                                    Visibility="{Binding Text, ElementName=PickerSearch, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
@@ -207,7 +208,7 @@
                 <materialDesign:PackIcon Grid.Column="0" Kind="AlertCircleOutline" Foreground="{StaticResource WarningBrush}" Margin="0,1,12,0" VerticalAlignment="Top" Width="18" Height="18" />
                 <TextBlock Grid.Column="1" Text="{Binding WarningText}" Style="{StaticResource BodyText}" FontSize="12.5" LineHeight="18"
                            VerticalAlignment="Center" />
-                <Button Grid.Column="2" Content="Ouvrir les paramètres" Command="{Binding OpenSettingsCommand}"
+                <Button Grid.Column="2" Content="{loc:Tr Ui_Open_Settings}" Command="{Binding OpenSettingsCommand}"
                         Style="{StaticResource GhostButton}" Margin="12,0,0,0" Foreground="{StaticResource WarningBrush}" />
             </Grid>
         </Border>
@@ -218,10 +219,10 @@
             <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource AiGradientBrush}" HorizontalAlignment="Center" Margin="0,0,0,20">
                 <materialDesign:PackIcon Kind="Sparkles" Width="32" Height="32" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
-            <TextBlock Text="Choisissez un logiciel" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
-            <TextBlock Text="L'assistant explique son rôle, dit s'il peut être désinstallé sans risque et répond à vos questions."
+            <TextBlock Text="{loc:Tr Ui_Choose_an_application}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
+            <TextBlock Text="{loc:Tr Ui_The_assistant_explains_what_each_app}"
                        Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,8,0,18" />
-            <Button Content="Parcourir mes logiciels" Command="{Binding TogglePickerCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Height="36" Padding="16,0" />
+            <Button Content="{loc:Tr Ui_Browse_My_Software}" Command="{Binding TogglePickerCommand}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Center" Height="36" Padding="16,0" />
         </StackPanel>
 
         <!-- ═════════ Contenu : fiche + discussion ═════════ -->
@@ -276,11 +277,11 @@
                             <!-- Rôle -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                 <materialDesign:PackIcon Kind="LightbulbOutline" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
-                                <TextBlock Text="À quoi ça sert" Style="{StaticResource DossierTitle}" />
+                                <TextBlock Text="{loc:Tr Ui_What_it_does}" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.Summary}" Style="{StaticResource BodyText}" />
                             <TextBlock Style="{StaticResource MutedText}" Foreground="#CBD5E1" Margin="0,8,0,0">
-                                <Run Text="Public : " FontWeight="SemiBold" Foreground="{StaticResource PrimaryAccentBrush}" /><Run Text="{Binding CurrentAnalysis.TargetAudience, Mode=OneWay}" />
+                                <Run Text="{loc:Tr Ui_Audience}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryAccentBrush}" /><Run Text="{Binding CurrentAnalysis.TargetAudience, Mode=OneWay}" />
                             </TextBlock>
 
                             <Separator Margin="0,16,0,16" />
@@ -289,7 +290,7 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                 <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="16" Height="16"
                                                        Foreground="{Binding CurrentAnalysis.SafetyLevel, Converter={StaticResource SafetyFg}}" Margin="0,0,9,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Peut-on le désinstaller ?" Style="{StaticResource DossierTitle}" />
+                                <TextBlock Text="{loc:Tr Ui_Can_it_be_safely_uninstalled}" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.UninstallAdvice}" Style="{StaticResource BodyText}" />
 
@@ -298,7 +299,7 @@
                             <!-- Impact -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                 <materialDesign:PackIcon Kind="LightningBoltOutline" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Impact sur le système" Style="{StaticResource DossierTitle}" />
+                                <TextBlock Text="{loc:Tr Ui_System_Impact}" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.SystemImpact}" Style="{StaticResource BodyText}" />
 
@@ -307,7 +308,7 @@
                             <!-- Disque -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                 <materialDesign:PackIcon Kind="Harddisk" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Espace disque" Style="{StaticResource DossierTitle}" />
+                                <TextBlock Text="{loc:Tr Ui_Disk_Space_0CE7}" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.DiskOptimizationTips}" Style="{StaticResource BodyText}" />
 
@@ -332,13 +333,13 @@
                                         <materialDesign:PackIcon Kind="Sparkles" Width="14" Height="14" Margin="0,0,8,0"
                                                                 Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                                         <TextBlock FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center">
-                                            <Run Text="Analyse : " /><Run Text="{Binding CurrentAnalysis.Source, Mode=OneWay}" />
+                                            <Run Text="{loc:Tr Ui_Analysis}" /><Run Text="{Binding CurrentAnalysis.Source, Mode=OneWay}" />
                                         </TextBlock>
                                     </StackPanel>
-                                    <Button Grid.Column="1" Command="{Binding ReanalyzeCommand}" Style="{StaticResource GhostButton}" Padding="8,4" ToolTip="Relancer l'analyse">
+                                    <Button Grid.Column="1" Command="{Binding ReanalyzeCommand}" Style="{StaticResource GhostButton}" Padding="8,4" ToolTip="{loc:Tr Ui_Rescan}">
                                         <StackPanel Orientation="Horizontal">
                                             <materialDesign:PackIcon Kind="Refresh" Width="13" Height="13" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Relancer" FontSize="11.5" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_Rerun}" FontSize="11.5" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -366,12 +367,12 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <materialDesign:PackIcon Kind="ChatOutline" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Discussion avec l'Assistant" Style="{StaticResource SectionTitle}" FontSize="14" />
+                            <TextBlock Text="{loc:Tr Ui_Chat_with_Assistant}" Style="{StaticResource SectionTitle}" FontSize="14" />
                         </StackPanel>
-                        <Button Grid.Column="1" Command="{Binding ClearChatCommand}" Style="{StaticResource GhostButton}" ToolTip="Recommencer la conversation">
+                        <Button Grid.Column="1" Command="{Binding ClearChatCommand}" Style="{StaticResource GhostButton}" ToolTip="{loc:Tr Ui_Restart_conversation}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Réinitialiser" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Reset}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -467,7 +468,7 @@
                                                             Visibility="{Binding IsStreaming, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
                                                     <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"
                                                                Visibility="{Binding Source, Converter={StaticResource NullToVis}}" />
-                                                    <Button Style="{StaticResource GhostButton}" Padding="6,3" Margin="6,0,0,0" ToolTip="Copier la réponse"
+                                                    <Button Style="{StaticResource GhostButton}" Padding="6,3" Margin="6,0,0,0" ToolTip="{loc:Tr Ui_Copy_response}"
                                                             Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}">
                                                         <materialDesign:PackIcon Kind="ContentCopy" Width="13" Height="13" />
@@ -526,17 +527,17 @@
                                     <TextBox x:Name="QuestionBox" Style="{StaticResource ChatInputBox}" VerticalAlignment="Center"
                                              Text="{Binding CurrentQuestion, UpdateSourceTrigger=PropertyChanged}"
                                              PreviewKeyDown="OnQuestionKeyDown" />
-                                    <TextBlock Text="Posez une question sur ce logiciel…" IsHitTestVisible="False" FontSize="13.5"
+                                    <TextBlock Text="{loc:Tr Ui_Ask_a_question_about_this_software}" IsHitTestVisible="False" FontSize="13.5"
                                                Foreground="#64748B" VerticalAlignment="Center"
                                                Visibility="{Binding CurrentQuestion, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
                                 </Grid>
 
                                 <Grid Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Bottom">
-                                    <Button Style="{StaticResource AiSendButton}" Command="{Binding SendQuestionCommand}" ToolTip="Envoyer (Entrée)"
+                                    <Button Style="{StaticResource AiSendButton}" Command="{Binding SendQuestionCommand}" ToolTip="{loc:Tr Ui_Send_Enter}"
                                             Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
                                         <materialDesign:PackIcon Kind="ArrowUp" Width="18" Height="18" Foreground="White" />
                                     </Button>
-                                    <Button Style="{StaticResource AiSendButton}" Command="{Binding StopResponseCommand}" ToolTip="Arrêter la réponse"
+                                    <Button Style="{StaticResource AiSendButton}" Command="{Binding StopResponseCommand}" ToolTip="{loc:Tr Ui_Stop_Response}"
                                             Visibility="{Binding IsResponding, Converter={StaticResource CustomBoolToVis}}">
                                         <materialDesign:PackIcon Kind="Stop" Width="16" Height="16" Foreground="White" />
                                     </Button>
@@ -545,7 +546,7 @@
                         </Border>
 
                         <TextBlock Margin="4,6,0,0" FontSize="11" Foreground="{StaticResource TextMutedBrush}">
-                            <Run Text="Entrée pour envoyer, Maj+Entrée pour passer à la ligne." />
+                            <Run Text="{loc:Tr Ui_Press_Enter_to_send_Shift_Enter_for}" />
                             <Run Text="{Binding StatusText, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}" />
                         </TextBlock>
                     </StackPanel>

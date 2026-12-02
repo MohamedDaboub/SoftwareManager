@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using Application.Core;
+using Application.Core.Localization;
 using Application.Core.Models;
 using Application.Scanner;
 using Application.Storage;
@@ -44,14 +45,14 @@ public partial class MainViewModel : ObservableObject
     private bool _isBusy;
 
     [ObservableProperty]
-    private string _statusMessage = "Prêt.";
+    private string _statusMessage = Loc.Get("Vm_Ready");
 
     // Statistiques principales exigées
     [ObservableProperty]
     private int _totalDetectedCount;
 
     [ObservableProperty]
-    private string _totalDiskSpaceFormatted = "Calcul en cours…";
+    private string _totalDiskSpaceFormatted = Loc.Get("Vm_Calculating");
 
     [ObservableProperty]
     private int _availableUpdatesCount;
@@ -274,16 +275,16 @@ public partial class MainViewModel : ObservableObject
                 DevToolCount = DevToolsCount
             }, _scanCts.Token);
 
-            StatusMessage = $"Analyse terminée : {enriched.Count} logiciels détectés.";
+            StatusMessage = Loc.Format("Vm_ScanCompleted", enriched.Count);
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = "Analyse annulée par l'utilisateur.";
+            StatusMessage = Loc.Get("Vm_ScanCancelled");
         }
         catch (Exception ex)
         {
-            StatusMessage = $"Erreur lors de l'analyse : {ex.Message}";
-            _dialogService.ShowMessage("Erreur d'analyse", ex.Message, isError: true);
+            StatusMessage = Loc.Format("Vm_ScanError", ex.Message);
+            _dialogService.ShowMessage(Loc.Get("Vm_ScanErrorTitle"), ex.Message, isError: true);
         }
         finally
         {
@@ -340,19 +341,38 @@ public partial class MainViewModel : ObservableObject
                 {
                     cacheMap[s.Id] = (breakdown.MeasuredSizeBytes.Value, breakdown.CalculatedAt);
 
-                    var updated = s with
+                    int idxAll = -1;
+                    for (int idx = 0; idx < SoftwareListVm.AllSoftware.Count; idx++)
                     {
-                        InstallLocation = s.InstallLocation ?? inferredLoc,
+                        if (SoftwareListVm.AllSoftware[idx].Id == s.Id)
+                        {
+                            idxAll = idx;
+                            break;
+                        }
+                    }
+
+                    var liveSource = idxAll >= 0 ? SoftwareListVm.AllSoftware[idxAll] : s;
+                    var updated = liveSource with
+                    {
+                        InstallLocation = liveSource.InstallLocation ?? inferredLoc,
                         MeasuredSizeBytes = breakdown.MeasuredSizeBytes,
                         CacheSizeBytes = breakdown.CacheSizeBytes,
                         UserDataSizeBytes = breakdown.UserDataSizeBytes,
-                        LastMeasuredDate = breakdown.CalculatedAt
+                        LastMeasuredDate = breakdown.CalculatedAt,
+                        AvailableVersion = liveSource.AvailableVersion
                     };
 
-                    int idxAll = SoftwareListVm.AllSoftware.IndexOf(s);
                     if (idxAll >= 0) SoftwareListVm.AllSoftware[idxAll] = updated;
 
-                    int idxFiltered = SoftwareListVm.FilteredSoftware.IndexOf(s);
+                    int idxFiltered = -1;
+                    for (int idx = 0; idx < SoftwareListVm.FilteredSoftware.Count; idx++)
+                    {
+                        if (SoftwareListVm.FilteredSoftware[idx].Id == s.Id)
+                        {
+                            idxFiltered = idx;
+                            break;
+                        }
+                    }
                     if (idxFiltered >= 0) SoftwareListVm.FilteredSoftware[idxFiltered] = updated;
 
                     if (SoftwareListVm.SelectedSoftware?.Id == s.Id)

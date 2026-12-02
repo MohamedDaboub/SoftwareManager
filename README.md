@@ -1,75 +1,78 @@
-# SoftwareManager — Gestionnaire Avancé et Désinstallation Propre sur Windows
+# SoftwareManager v0.0.2
 
-SoftwareManager est une application Windows complète, moderne et sécurisée permettant de détecter, analyser, évaluer l'espace disque, gérer et désinstaller proprement les logiciels, outils et composants de développement présents sur votre PC.
+<p align="center">
+  <strong>Gestionnaire Windows avancé, désinstallateur propre, analyseur disque, auditeur de sécurité et conseiller IA local/cloud</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/MohamedDaboub/SoftwareManager/actions/workflows/ci.yml"><img src="https://github.com/MohamedDaboub/SoftwareManager/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/MohamedDaboub/SoftwareManager/releases"><img src="https://img.shields.io/github/v/release/MohamedDaboub/SoftwareManager?include_prereleases" alt="Releases" /></a>
+  <img src="https://img.shields.io/badge/.NET-10.0--windows-512BD4" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/i18n-FR%20%7C%20EN-38BDF8" alt="FR / EN" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-34D399" alt="MIT License" /></a>
+</p>
 
 ---
 
-## 1. Architecture Technique
+## Nouveautés de la v0.0.2
 
-Le projet adopte une architecture modulaire stricte garantissant une séparation nette des responsabilités, la sécurité des opérations et la testabilité automatisée :
+- **Internationalisation complète (i18n FR / EN)** : bascule instantanée entre **Français** et **Anglais** depuis *Paramètres*, reposant sur des ressources `.resx` et l'extension WPF `{loc:Tr}` sans redémarrage.
+- **Mises à jour applicatives Stable & Nightly** : vérification automatique et manuelle sur GitHub Releases avec support des canaux **Stable** et **Nightly** (pré-versions quotidiennes), vérification d'empreinte **SHA-256** et auto-déploiement en 1 clic.
+- **Détection multi-sources enrichie** :
+  - `PackageManagerScanner` : parsing aligné par colonnes `winget list` (FR/EN), résolution automatique des chemins `WinGet` / `Scoop` / `Chocolatey`.
+  - `PortableSoftwareScanner` : exploration multi-lecteurs (`PortableApps`, `Tools`, `Portable`, `Apps`, `Bin`, `%LOCALAPPDATA%\Programs`).
+  - `DevToolsScanner` : détection parallèle via CLI + résolution de chemins réels dans `PATH` (`dotnet`, `Visual Studio`, `Git`, `Node.js`, `Python`, `Rust`, `Go`, `CMake`, `Ninja`, `GCC`, `Clang`, `Java`).
+  - `AppxSoftwareScanner` & `RegistrySoftwareScanner` : extraction du manifeste/icône AppX, détection PE x86/x64/Arm64 et dédoublonnage inter-sources (`SoftwareDeduplicator`).
+- **Design Obsidienne & Azur Machined** : surfaces en couches, bordures capillaires, filigranes de recherche unifiés et contrastes haute lisibilité.
 
-```
+---
+
+## Architecture Technique
+
+```text
 SoftwareManager/
+├── .github/workflows/             # CI (.NET 10), Nightly builds & Release pipelines
 ├── src/
-│   ├── Application.Core/          # Modèles de domaine, abstractions, dédoublonnage, versioning
-│   ├── Application.Security/      # Garde-fous PathGuard & RegistryGuard (protection stricte de Windows)
-│   ├── Application.Scanner/       # Moteurs de détection (Registre 32/64b, AppX, Winget/Choco/Scoop, DevTools, Portables)
-│   ├── Application.Analysis/      # Calcul des tailles réelles, Nettoyage Intelligent & Résidus post-désinstallation
-│   ├── Application.Uninstaller/   # Planificateur et exécuteur de désinstallation (MSI, AppX, CLI, Portables, UAC)
-│   ├── Application.Storage/       # Persistance atomique JSON (historique, logs, cache, exports CSV/JSON)
-│   └── Application.UI/            # Interface graphique moderne WPF XAML avec pattern MVVM et Thème Sombre
+│   ├── Application.Core/          # Modèles de domaine, i18n (.resx), SemVer & GitHub Updater, clients LLM
+│   ├── Application.Security/      # Garde-fous PathGuard & RegistryGuard (protection Windows)
+│   ├── Application.Scanner/       # Détection Registre 32/64b, AppX/MSIX, WinGet/Choco/Scoop, DevTools, Portables
+│   ├── Application.Analysis/      # Tailles réelles, Nettoyage, Doublons SHA-256, NTFS CompactOS, Démarrage, Santé, Dépendances, Récupération
+│   ├── Application.Uninstaller/   # Planificateur et exécuteur sécurisé (MSI, Win32, AppX, WinGet, Scoop, Choco, Portable)
+│   ├── Application.Storage/       # Persistance atomique JSON, historique, cache et exports CSV/JSON/HTML
+│   └── Application.UI/            # Interface WPF (.NET 10, MVVM CommunityToolkit, WPF-UI & MaterialDesign)
 └── tests/
-    └── Application.Tests/         # 81 tests automatisés xUnit (Sécurité, Détection, Nettoyage, Tailles, Désinstallation)
+    └── Application.Tests/         # Suite automatisée xUnit (Sécurité, Scanners, i18n, Updater, BAML)
 ```
 
-### Choix technologiques :
-- **Langage & Framework** : C# 13, .NET 10 LTS (`net10.0-windows`).
-- **Interface graphique** : WPF avec le pattern MVVM (`CommunityToolkit.Mvvm`) et Injection de Dépendances (`Microsoft.Extensions.DependencyInjection`).
-- **Thème UI** : Sombre moderne, ergonomique, responsive, avec cartes d'indicateurs de performance et icônes claires.
-- **Sécurité** : `PathGuard` et `RegistryGuard` empêchent formellement toute modification des dossiers système (`C:\Windows`, `System32`, `WindowsApps`), des ruches critiques et des données personnelles.
-- **Mode hors-ligne** : Aucune donnée personnelle transmise sur Internet, fonctionnement 100% autonome et local.
-
 ---
 
-## 2. Fonctionnalités Principales
+## Prérequis & Lancement
 
-- **Détection Multi-Sources** :
-  - Applications Win32 et MSI (registre HKLM et HKCU, vues 32 et 64 bits).
-  - Applications Microsoft Store et packages AppX/MSIX.
-  - Gestionnaires de paquets : Winget, Chocolatey, Scoop.
-  - Outils de développement : .NET SDKs & Runtimes, Visual Studio, CMake, Ninja, MSBuild, GCC, Clang, Python, Node.js, Java, Git, Rust, Go.
-  - Applications portables identifiées de manière prudente dans les répertoires dédiés.
-- **Calcul Précis de la Taille** :
-  - Distinction claire entre la taille déclarée dans le registre et la taille réelle mesurée sur le disque.
-  - Évaluation des répertoires associés (Cache AppData\Local, Données utilisateur AppData\Roaming, ProgramData).
-- **Désinstallation Propre et Sécurisée** :
-  - Privilégie le désinstalleur officiel enregistré, Windows Installer (`msiexec /x`) ou `Remove-AppxPackage`.
-  - Intégration UAC native de Windows.
-  - Jamais de suppression brutale de dossiers comme méthode par défaut.
-- **Nettoyage Intelligent du PC** :
-  - Classement automatisé en 4 catégories : *Probablement inutile*, *À vérifier*, *Potentiellement nécessaire*, *Composant système protégé*.
-  - Explications claires des raisons et dépendances.
-  - Mode simulation (*Dry Run*) sans altération du système.
-- **Analyse des Résidus** :
-  - Détection post-désinstallation des dossiers orphelins, fichiers temporaires, raccourcis brisés et clés de registre résiduelles.
-- **Historique & Journalisation** :
-  - Journal complet des opérations avec codes de sortie et espace libéré.
-- **Exportations** :
-  - Exportation complète de l'inventaire en CSV et JSON.
-
----
-
-## 3. Guide de Lancement
-
-Consultez le fichier complet [LANCER_APPLICATION.md](file:///c:/Users/33665/Desktop/projet/27_app-insallar/SoftwareManager/LANCER_APPLICATION.md) ou exécutez directement :
+- **OS** : Windows 10 / 11 (x64)
+- **SDK** : [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (ou version autonome portable via [GitHub Releases](https://github.com/MohamedDaboub/SoftwareManager/releases))
 
 ```powershell
+# Cloner le dépôt
+git clone https://github.com/MohamedDaboub/SoftwareManager.git
+cd SoftwareManager
+
+# Restaurer, compiler et lancer les tests
+dotnet test SoftwareManager.slnx
+
 # Lancer l'application
-dotnet run --project src\Application.UI\Application.UI.csproj
-
-# Ou double-cliquer sur le script :
-Lancer.bat
-
-# Lancer la suite de tests
-dotnet test
+dotnet run --project src/Application.UI/Application.UI.csproj
 ```
+
+---
+
+## Canaux de Mise à Jour (Stable & Nightly)
+
+Dans **Paramètres → Langue & Mises à jour** :
+- **Stable** : ne propose que les versions officielles taguées (`v0.0.2`, `v0.0.3`, …).
+- **Nightly** : active la détection des builds pré-release générés automatiquement à chaque évolution sur `main` ou via le workflow nocturne (`v0.0.3-nightly.*`).
+
+---
+
+## Licence
+
+Distribué sous licence [MIT](LICENSE).

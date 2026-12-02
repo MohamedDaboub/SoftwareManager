@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
 using Application.Analysis.Cleanup;
+using Application.Core.Localization;
 using Application.Core.Models;
 
 namespace Application.UI.Converters;
@@ -151,9 +152,9 @@ public sealed class ConfidenceToBadgeConverter : IValueConverter
         {
             return conf switch
             {
-                DetectionConfidence.High => "Fiabilité haute",
-                DetectionConfidence.Medium => "Fiabilité moyenne",
-                DetectionConfidence.Low => "Fiabilité faible",
+                DetectionConfidence.High => Loc.Get("Conv_ConfHigh"),
+                DetectionConfidence.Medium => Loc.Get("Conv_ConfMedium"),
+                DetectionConfidence.Low => Loc.Get("Conv_ConfLow"),
                 _ => ""
             };
         }

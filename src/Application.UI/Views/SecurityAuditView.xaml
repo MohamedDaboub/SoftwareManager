@@ -1,7 +1,8 @@
 <UserControl x:Class="Application.UI.Views.SecurityAuditView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:Application.UI.Localization" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -76,8 +77,8 @@
                     </Grid.ColumnDefinitions>
                     <materialDesign:PackIcon Grid.Column="0" Kind="ShieldCheck" Width="22" Height="22" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <StackPanel Grid.Column="1">
-                        <TextBlock Text="Audit de sécurité, authenticité et réputation des exécutables" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
-                        <TextBlock Text="Règle déontologique : Un fichier non signé n'est PAS nécessairement suspect. De nombreux utilitaires open-source légitimes ne disposent pas d'un certificat commercial. Aucune suppression n'est réalisée automatiquement."
+                        <TextBlock Text="{loc:Tr Ui_Security_audit_Authenticode_signatur}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_Ethical_note_An_unsigned_binary_is_N}"
                                    Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
@@ -88,42 +89,42 @@
                 <!-- Total audités -->
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="Total audités" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_Total_Audited}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                         <TextBlock Text="{Binding TotalAudited}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Signés et valides -->
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="Signés &amp; Valides" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_Signed_Valid}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                         <TextBlock Text="{Binding ValidCount}" FontSize="18" FontWeight="Bold" Foreground="#10B981" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Non signés -->
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="Non signés (Neutres)" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_Unsigned_Neutral}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                         <TextBlock Text="{Binding UnsignedCount}" FontSize="18" FontWeight="Bold" Foreground="#94A3B8" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Signatures invalides -->
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="Signatures altérées" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_Tampered_Signatures}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                         <TextBlock Text="{Binding InvalidCount}" FontSize="18" FontWeight="Bold" Foreground="#EF4444" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Alertes PUA -->
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="Alertes PUA / Adwares" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_PUA_Adware_Alerts}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                         <TextBlock Text="{Binding PuaCount}" FontSize="18" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- VirusTotal suspects -->
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8">
                     <StackPanel>
-                        <TextBlock Text="Réputation suspecte" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_Suspicious_Reputation}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                         <TextBlock Text="{Binding ReputationFlaggedCount}" FontSize="18" FontWeight="Bold" Foreground="#F87171" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
@@ -146,7 +147,7 @@
                             Height="32" Padding="12,0" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <materialDesign:PackIcon Kind="ShieldSearch" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Lancer l'audit complet" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Run_Full_Security_Audit}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
@@ -156,26 +157,26 @@
                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <materialDesign:PackIcon Kind="StopCircleOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Annuler" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Cancel}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
 
                 <!-- Filtres et Recherche -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,12,0">
-                    <RadioButton Content="Tous" Style="{StaticResource FilterChipRadio}"
+                    <RadioButton Content="{loc:Tr Ui_All}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=all}"
                                  Command="{Binding SetFilterCommand}" CommandParameter="all" />
-                    <RadioButton Content="Signés" Style="{StaticResource FilterChipRadio}"
+                    <RadioButton Content="{loc:Tr Ui_Signed}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=valid}"
                                  Command="{Binding SetFilterCommand}" CommandParameter="valid" Margin="4,0,0,0" />
-                    <RadioButton Content="Non signés" Style="{StaticResource FilterChipRadio}"
+                    <RadioButton Content="{loc:Tr Ui_Unsigned}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=unsigned}"
                                  Command="{Binding SetFilterCommand}" CommandParameter="unsigned" Margin="4,0,0,0" />
-                    <RadioButton Content="Signatures altérées" Style="{StaticResource FilterChipRadio}"
+                    <RadioButton Content="{loc:Tr Ui_Tampered_Signatures}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=invalid}"
                                  Command="{Binding SetFilterCommand}" CommandParameter="invalid" Margin="4,0,0,0" />
-                    <RadioButton Content="Alertes PUA" Style="{StaticResource FilterChipRadio}"
+                    <RadioButton Content="{loc:Tr Ui_PUA_Alerts}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=pua}"
                                  Command="{Binding SetFilterCommand}" CommandParameter="pua" Margin="4,0,0,0" />
                     <RadioButton Content="VirusTotal" Style="{StaticResource FilterChipRadio}"
@@ -188,7 +189,7 @@
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource SearchBoxStyle}"
                          Width="220" Height="32" VerticalAlignment="Center"
-                         Tag="Rechercher un logiciel, éditeur ou SHA..." />
+                         Tag="{loc:Tr Ui_Search_software_publisher_or_SHA}" />
             </Grid>
         </Border>
 
@@ -215,7 +216,7 @@
                           Style="{StaticResource ModernDataGrid}">
                     <DataGrid.Columns>
                         <!-- Nom et Éditeur -->
-                        <DataGridTemplateColumn Header="Logiciel &amp; Éditeur" Width="2.5*">
+                        <DataGridTemplateColumn Header="{loc:Tr Ui_Software_Publisher}" Width="2.5*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
@@ -227,7 +228,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Statut global consolidé -->
-                        <DataGridTemplateColumn Header="Évaluation globale" Width="1.5*">
+                        <DataGridTemplateColumn Header="{loc:Tr Ui_Overall_Assessment}" Width="1.5*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Border CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -253,7 +254,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Signataire certifié -->
-                        <DataGridTextColumn Header="Certifié par" Binding="{Binding Signature.Publisher, TargetNullValue='—'}" Width="1.6*" />
+                        <DataGridTextColumn Header="{loc:Tr Ui_Signed_By}" Binding="{Binding Signature.Publisher, TargetNullValue='—'}" Width="1.6*" />
 
                         <!-- Réputation VirusTotal -->
                         <DataGridTemplateColumn Header="VirusTotal" Width="1.1*">
@@ -269,7 +270,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Alerte PUA -->
-                        <DataGridTemplateColumn Header="Alerte PUA" Width="1.1*">
+                        <DataGridTemplateColumn Header="{loc:Tr Ui_PUA_Alert}" Width="1.1*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Border CornerRadius="4" Padding="6,1" HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -340,7 +341,7 @@
                                     Style="{StaticResource SecondaryButton}"
                                     Width="26" Height="26" Padding="0"
                                     VerticalAlignment="Top" HorizontalAlignment="Right"
-                                    ToolTip="Fermer l'inspecteur" />
+                                    ToolTip="{loc:Tr Ui_Close_inspector}" />
                         </Grid>
 
                         <!-- Statut global consolidé -->
@@ -365,7 +366,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Exécutable principal (.exe)" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Main_Executable_exe}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
                                     <Button Grid.Column="1"
                                             Command="{Binding CopyToClipboardCommand}"
                                             CommandParameter="{Binding SelectedReport.MainExecutablePath}"
@@ -373,7 +374,7 @@
                                             Height="22" Padding="8,0" FontSize="10.5">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <materialDesign:PackIcon Kind="ContentCopy" Width="12" Height="12" Margin="0,0,3,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Copier" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_Copy}" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -388,14 +389,14 @@
                         <!-- Signature numérique Authenticode -->
                         <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="Signature Authenticode" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="{loc:Tr Ui_Authenticode_Signature}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
 
                                 <Grid Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Statut :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Status_24A2}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.StatusLabel, FallbackValue='Non vérifié'}"
                                                FontWeight="SemiBold" FontSize="11.5"
                                                Foreground="{Binding SelectedReport.Signature.StatusBadgeColor, FallbackValue='#94A3B8'}" />
@@ -406,7 +407,7 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Signataire :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Signer}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.Publisher}" FontWeight="SemiBold" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
                                 </Grid>
 
@@ -415,7 +416,7 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Autorité (CA) :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Issuer_CA}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.Issuer}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
                                 </Grid>
 
@@ -424,7 +425,7 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Expiration :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Expires}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.ValidTo, StringFormat='dd/MM/yyyy'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
                                 </Grid>
 
@@ -433,7 +434,7 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Algorithme :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Algorithm}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.SignatureAlgorithm}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
                                 </Grid>
 
@@ -444,7 +445,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Empreinte certificat (Thumbprint) :" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{loc:Tr Ui_Certificate_Thumbprint}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
                                         <Button Grid.Column="1"
                                                 Command="{Binding CopyToClipboardCommand}"
                                                 CommandParameter="{Binding SelectedReport.Signature.CertificateThumbprint}"
@@ -452,7 +453,7 @@
                                                 Height="20" Padding="6,0" FontSize="10">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <materialDesign:PackIcon Kind="ContentCopy" Width="10" Height="10" Margin="0,0,2,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Copier" VerticalAlignment="Center" />
+                                                <TextBlock Text="{loc:Tr Ui_Copy}" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
                                     </Grid>
@@ -478,7 +479,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Empreinte SHA-256" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_SHA_256_Hash}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
                                     <Button Grid.Column="1"
                                             Command="{Binding CopyToClipboardCommand}"
                                             CommandParameter="{Binding SelectedReport.Sha256}"
@@ -486,7 +487,7 @@
                                             Height="20" Padding="6,0" FontSize="10">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                             <materialDesign:PackIcon Kind="ContentCopy" Width="10" Height="10" Margin="0,0,2,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Copier" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_Copy}" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -506,7 +507,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="Détections : " FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBlock Text="{loc:Tr Ui_Detections}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" />
                                                 <TextBlock Text="{Binding SelectedReport.Reputation.DetectionRatio}"
                                                            FontWeight="Bold" FontSize="12"
                                                            Foreground="{Binding SelectedReport.Reputation.VerdictBadgeColor}" />
@@ -519,7 +520,7 @@
                                                     Height="22" Padding="8,0" FontSize="10">
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                     <materialDesign:PackIcon Kind="OpenInNew" Width="11" Height="11" Margin="0,0,3,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="Rapport" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{loc:Tr Ui_Report}" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
                                         </Grid>
@@ -549,7 +550,7 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="Composant indésirable potentiel (PUA)" FontSize="12.5" FontWeight="Bold" Foreground="#F59E0B" />
+                                    <TextBlock Text="{loc:Tr Ui_Potentially_Unwanted_Application_PUA}" FontSize="12.5" FontWeight="Bold" Foreground="#F59E0B" />
                                     <Border Grid.Column="1" Padding="6,2" CornerRadius="4" Background="#261A05" BorderBrush="#F59E0B" BorderThickness="1">
                                         <TextBlock Text="{Binding SelectedReport.PuaAlert.CategoryLabel}" FontSize="10" FontWeight="SemiBold" Foreground="#F59E0B" />
                                     </Border>

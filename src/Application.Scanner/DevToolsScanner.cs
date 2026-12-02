@@ -153,157 +153,110 @@ public sealed class DevToolsScanner : ISoftwareScanner
 
     private static async Task ScanCliToolsAsync(List<InstalledSoftware> list, CancellationToken ct)
     {
-        // Git
-        var gitOut = await ExecuteCliAsync("git", "--version", ct);
-        if (!string.IsNullOrWhiteSpace(gitOut) && gitOut.StartsWith("git version", StringComparison.OrdinalIgnoreCase))
+        var specs = new (string Cmd, string Args, string Id, string Name, string Publisher, DevToolKind Kind, Func<string, bool> Validator, Func<string, string?> VersionExtractor)[]
         {
-            var v = VersionParser.Extract(gitOut)?.ToString() ?? gitOut.Replace("git version", "").Trim();
-            list.Add(new InstalledSoftware
-            {
-                Id = "CLI:git",
-                Name = "Git",
-                Publisher = "Git for Windows / Software Freedom Conservancy",
-                DisplayVersion = v,
-                Architecture = CpuArchitecture.X64,
-                InstallationKind = InstallationKind.DevTool,
-                Source = "CLI (PATH)",
-                Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.Git
-            });
-        }
+            ("git", "--version", "CLI:git", "Git", "Git for Windows / Software Freedom Conservancy", DevToolKind.Git,
+                o => o.StartsWith("git version", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString() ?? o.Replace("git version", "").Trim()),
+            ("node", "--version", "CLI:nodejs", "Node.js", "OpenJS Foundation", DevToolKind.NodeJs,
+                o => o.StartsWith("v", StringComparison.OrdinalIgnoreCase),
+                o => o.Trim().TrimStart('v')),
+            ("python", "--version", "CLI:python", "Python", "Python Software Foundation", DevToolKind.Python,
+                o => o.Contains("Python", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString() ?? o.Trim()),
+            ("rustc", "--version", "CLI:rust", "Rust Toolchain (rustc)", "Rust Foundation", DevToolKind.Rust,
+                o => o.StartsWith("rustc", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString() ?? o.Trim()),
+            ("go", "version", "CLI:go", "Go Programming Language", "Google LLC / Go Authors", DevToolKind.Go,
+                o => o.StartsWith("go version", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString() ?? o.Trim()),
+            ("cmake", "--version", "CLI:cmake", "CMake", "Kitware, Inc.", DevToolKind.CMake,
+                o => o.Contains("cmake version", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString()),
+            ("ninja", "--version", "CLI:ninja", "Ninja Build Tool", "Ninja Authors", DevToolKind.Ninja,
+                o => !string.IsNullOrWhiteSpace(o) && char.IsDigit(o.Trim()[0]),
+                o => o.Trim()),
+            ("gcc", "--version", "CLI:gcc", "GCC Compiler", "GNU Project", DevToolKind.Gcc,
+                o => o.Contains("gcc", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString()),
+            ("clang", "--version", "CLI:clang", "LLVM Clang", "LLVM Project", DevToolKind.Clang,
+                o => o.Contains("clang version", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString()),
+            ("java", "-version", "CLI:java", "Java Development Kit / Runtime", "Oracle / Eclipse Adoptium", DevToolKind.Java,
+                o => o.Contains("version", StringComparison.OrdinalIgnoreCase) || o.Contains("openjdk", StringComparison.OrdinalIgnoreCase),
+                o => VersionParser.Extract(o)?.ToString())
+        };
 
-        // Node.js
-        var nodeOut = await ExecuteCliAsync("node", "--version", ct);
-        if (!string.IsNullOrWhiteSpace(nodeOut) && nodeOut.StartsWith("v", StringComparison.OrdinalIgnoreCase))
+        var tasks = specs.Select(async spec =>
         {
-            var v = nodeOut.Trim().TrimStart('v');
-            list.Add(new InstalledSoftware
-            {
-                Id = "CLI:nodejs",
-                Name = "Node.js",
-                Publisher = "OpenJS Foundation",
-                DisplayVersion = v,
-                Architecture = CpuArchitecture.X64,
-                InstallationKind = InstallationKind.DevTool,
-                Source = "CLI (PATH)",
-                Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.NodeJs
-            });
-        }
+            var output = await ExecuteCliAsync(spec.Cmd, spec.Args, ct);
+            if (string.IsNullOrWhiteSpace(output) || !spec.Validator(output))
+                return null;
 
-        // Python
-        var pyOut = await ExecuteCliAsync("python", "--version", ct);
-        if (!string.IsNullOrWhiteSpace(pyOut) && pyOut.Contains("Python", StringComparison.OrdinalIgnoreCase))
-        {
-            var v = VersionParser.Extract(pyOut)?.ToString() ?? pyOut.Trim();
-            list.Add(new InstalledSoftware
-            {
-                Id = "CLI:python",
-                Name = "Python",
-                Publisher = "Python Software Foundation",
-                DisplayVersion = v,
-                Architecture = CpuArchitecture.X64,
-                InstallationKind = InstallationKind.DevTool,
-                Source = "CLI (PATH)",
-                Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.Python
-            });
-        }
+            string? exePath = ResolveExecutableFromPath(spec.Cmd);
+            string? installLoc = ResolveToolRootDirectory(exePath);
 
-        // Rust
-        var rustOut = await ExecuteCliAsync("rustc", "--version", ct);
-        if (!string.IsNullOrWhiteSpace(rustOut) && rustOut.StartsWith("rustc", StringComparison.OrdinalIgnoreCase))
-        {
-            var v = VersionParser.Extract(rustOut)?.ToString() ?? rustOut.Trim();
-            list.Add(new InstalledSoftware
+            return new InstalledSoftware
             {
-                Id = "CLI:rust",
-                Name = "Rust Toolchain (rustc)",
-                Publisher = "Rust Foundation",
-                DisplayVersion = v,
+                Id = spec.Id,
+                Name = spec.Name,
+                Publisher = spec.Publisher,
+                DisplayVersion = spec.VersionExtractor(output),
                 Architecture = CpuArchitecture.X64,
                 InstallationKind = InstallationKind.DevTool,
+                InstallLocation = installLoc,
+                DisplayIcon = exePath,
                 Source = "CLI (PATH)",
                 Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.Rust
-            });
-        }
+                DevTool = spec.Kind
+            };
+        });
 
-        // Go
-        var goOut = await ExecuteCliAsync("go", "version", ct);
-        if (!string.IsNullOrWhiteSpace(goOut) && goOut.StartsWith("go version", StringComparison.OrdinalIgnoreCase))
+        var detected = await Task.WhenAll(tasks);
+        foreach (var item in detected)
         {
-            var v = VersionParser.Extract(goOut)?.ToString() ?? goOut.Trim();
-            list.Add(new InstalledSoftware
-            {
-                Id = "CLI:go",
-                Name = "Go Programming Language",
-                Publisher = "Google LLC / Go Authors",
-                DisplayVersion = v,
-                Architecture = CpuArchitecture.X64,
-                InstallationKind = InstallationKind.DevTool,
-                Source = "CLI (PATH)",
-                Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.Go
-            });
+            if (item != null) list.Add(item);
         }
+    }
 
-        // CMake
-        var cmakeOut = await ExecuteCliAsync("cmake", "--version", ct);
-        if (!string.IsNullOrWhiteSpace(cmakeOut) && cmakeOut.Contains("cmake version", StringComparison.OrdinalIgnoreCase))
+    private static string? ResolveExecutableFromPath(string commandName)
+    {
+        try
         {
-            var v = VersionParser.Extract(cmakeOut)?.ToString();
-            list.Add(new InstalledSoftware
-            {
-                Id = "CLI:cmake",
-                Name = "CMake",
-                Publisher = "Kitware, Inc.",
-                DisplayVersion = v,
-                Architecture = CpuArchitecture.X64,
-                InstallationKind = InstallationKind.DevTool,
-                Source = "CLI (PATH)",
-                Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.CMake
-            });
-        }
+            string? pathEnv = Environment.GetEnvironmentVariable("PATH");
+            if (string.IsNullOrWhiteSpace(pathEnv)) return null;
 
-        // Ninja
-        var ninjaOut = await ExecuteCliAsync("ninja", "--version", ct);
-        if (!string.IsNullOrWhiteSpace(ninjaOut))
-        {
-            var v = ninjaOut.Trim();
-            list.Add(new InstalledSoftware
+            foreach (var dir in pathEnv.Split(';', StringSplitOptions.RemoveEmptyEntries))
             {
-                Id = "CLI:ninja",
-                Name = "Ninja Build Tool",
-                Publisher = "Ninja Authors",
-                DisplayVersion = v,
-                Architecture = CpuArchitecture.X64,
-                InstallationKind = InstallationKind.DevTool,
-                Source = "CLI (PATH)",
-                Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.Ninja
-            });
-        }
+                string trimmedDir = dir.Trim().Trim('"');
+                if (string.IsNullOrWhiteSpace(trimmedDir)) continue;
 
-        // Java
-        var javaOut = await ExecuteCliAsync("java", "-version", ct);
-        if (!string.IsNullOrWhiteSpace(javaOut) && (javaOut.Contains("version", StringComparison.OrdinalIgnoreCase) || javaOut.Contains("openjdk", StringComparison.OrdinalIgnoreCase)))
-        {
-            var v = VersionParser.Extract(javaOut)?.ToString();
-            list.Add(new InstalledSoftware
-            {
-                Id = "CLI:java",
-                Name = "Java Development Kit / Runtime",
-                Publisher = "Oracle / Eclipse Adoptium",
-                DisplayVersion = v,
-                Architecture = CpuArchitecture.X64,
-                InstallationKind = InstallationKind.DevTool,
-                Source = "CLI (PATH)",
-                Confidence = DetectionConfidence.High,
-                DevTool = DevToolKind.Java
-            });
+                foreach (var ext in new[] { ".exe", ".cmd", ".bat" })
+                {
+                    string candidate = Path.Combine(trimmedDir, commandName + ext);
+                    if (File.Exists(candidate)) return candidate;
+                }
+            }
         }
+        catch { }
+        return null;
+    }
+
+    private static string? ResolveToolRootDirectory(string? exePath)
+    {
+        if (string.IsNullOrWhiteSpace(exePath)) return null;
+        string? dir = Path.GetDirectoryName(exePath);
+        if (string.IsNullOrWhiteSpace(dir)) return null;
+
+        // Si le binaire est dans un sous-dossier "bin" ou "cmd", remonter au dossier parent du tool
+        string folderName = Path.GetFileName(dir);
+        if (folderName.Equals("bin", StringComparison.OrdinalIgnoreCase) ||
+            folderName.Equals("cmd", StringComparison.OrdinalIgnoreCase))
+        {
+            string? parent = Path.GetDirectoryName(dir);
+            if (!string.IsNullOrWhiteSpace(parent)) return parent;
+        }
+        return dir;
     }
 
     private static async Task<string?> ExecuteCliAsync(string fileName, string args, CancellationToken ct)

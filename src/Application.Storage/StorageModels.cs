@@ -25,6 +25,9 @@ public sealed record UninstallLogRecord
 
 public sealed class AppSettings
 {
+    public string Language { get; set; } = "fr";
+    public string UpdateChannel { get; set; } = "Stable";
+    public bool AutoCheckAppUpdates { get; set; } = true;
     public bool DarkMode { get; set; } = true;
     public bool AutoCalculateSizeOnSelection { get; set; } = false;
     public bool CheckUpdatesOnStartup { get; set; } = true;

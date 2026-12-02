@@ -18,6 +18,9 @@
 [Dd]ebug/
 [Rr]elease/
 publish/
+out/
+*.zip
+*.sha256
 x64/
 x86/
 build/

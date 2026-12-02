@@ -10,6 +10,7 @@ using Application.Analysis.Size;
 using Application.Analysis.Snapshots;
 using Application.Core;
 using Application.Core.Services;
+using Application.Core.Updates;
 using Application.Scanner;
 using Application.Security;
 using Application.Storage;
@@ -186,10 +187,14 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<ISoftwareStorage>(),
             sp.GetRequiredService<IRecoveryService>(),
             sp.GetRequiredService<IDialogService>()));
+        // Mises à jour applicatives GitHub (Stable / Nightly)
+        services.AddSingleton<IAppUpdateService>(_ => new GitHubAppUpdateService());
+
         services.AddSingleton<SettingsViewModel>(sp => new SettingsViewModel(
             sp.GetRequiredService<ISoftwareStorage>(),
             sp.GetRequiredService<IDialogService>(),
-            sp.GetRequiredService<IAiSoftwareAssistant>()));
+            sp.GetRequiredService<IAiSoftwareAssistant>(),
+            sp.GetRequiredService<IAppUpdateService>()));
 
         services.AddSingleton<MainViewModel>();
 

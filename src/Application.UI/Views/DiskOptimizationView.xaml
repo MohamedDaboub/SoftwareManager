@@ -1,7 +1,8 @@
 <UserControl x:Class="Application.UI.Views.DiskOptimizationView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:Application.UI.Localization" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -76,8 +77,8 @@
                         <materialDesign:PackIcon Kind="Harddisk" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Disque &amp; Optimisation Avancée" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
-                        <TextBlock Text="Détection rigoureuse de doublons par empreinte SHA-256 et compression transparente NTFS / CompactOS sans perte."
+                        <TextBlock Text="{loc:Tr Ui_Disk_Advanced_Optimization}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                        <TextBlock Text="{loc:Tr Ui_Strict_SHA_256_duplicate_detection_a}"
                                    Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
                     </StackPanel>
                 </StackPanel>
@@ -89,7 +90,7 @@
                                  Command="{Binding SwitchSectionCommand}" CommandParameter="duplicates" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FileMultipleOutline" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Détection de doublons (SHA-256)" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Duplicate_Finder_SHA_256}" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
 
@@ -98,7 +99,7 @@
                                  Command="{Binding SwitchSectionCommand}" CommandParameter="compression">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderZipOutline" Width="16" Height="16" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Compression NTFS / CompactOS" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_NTFS_CompactOS_Compression}" VerticalAlignment="Center" />
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
@@ -129,7 +130,7 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <materialDesign:PackIcon Kind="FileSearchOutline" Width="14" Height="14" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Fichiers scannés" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Files_Scanned}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="{Binding ScannedFilesCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
@@ -138,7 +139,7 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <materialDesign:PackIcon Kind="ContentCopy" Width="14" Height="14" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Groupes de doublons" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Duplicate_Groups}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="{Binding DuplicateGroupsCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource AccentTextBrush}" Margin="0,2,0,0" />
                         </StackPanel>
@@ -147,7 +148,7 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <materialDesign:PackIcon Kind="FileMultipleOutline" Width="14" Height="14" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Fichiers en double" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Duplicate_Files}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="{Binding TotalDuplicateFilesCount}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
@@ -156,7 +157,7 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Foreground="#F59E0B" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Espace gaspillé" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Wasted_Space}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="{Binding TotalWastedSpaceFormatted}" FontSize="18" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,0" />
                         </StackPanel>
@@ -165,7 +166,7 @@
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                 <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="14" Height="14" Foreground="#38BDF8" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                <TextBlock Text="Homonymes distincts" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" ToolTip="Fichiers portant le même nom mais ayant un contenu SHA-256 différent. Faux-positifs évités avec succès." />
+                                <TextBlock Text="{loc:Tr Ui_Distinct_Homonyms}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" ToolTip="{loc:Tr Ui_Files_sharing_the_same_name_with_dif}" />
                             </StackPanel>
                             <TextBlock Text="{Binding DifferentFilesWithSameNameCount}" FontSize="18" FontWeight="Bold" Foreground="#38BDF8" Margin="0,2,0,0" />
                         </StackPanel>
@@ -188,7 +189,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Column="0" Text="Dossiers cibles :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <TextBlock Grid.Column="0" Text="{loc:Tr Ui_Target_folders}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0" />
 
                             <!-- Puces des dossiers configurés -->
                             <ItemsControl Grid.Column="1" ItemsSource="{Binding TargetScanFolders}">
@@ -207,7 +208,7 @@
                                                         CommandParameter="{Binding}"
                                                         Style="{StaticResource GhostButton}"
                                                         Width="18" Height="18" Padding="0" Margin="6,0,0,0"
-                                                        ToolTip="Retirer ce dossier">
+                                                        ToolTip="{loc:Tr Ui_Remove_Folder}">
                                                     <materialDesign:PackIcon Kind="Close" Width="10" Height="10" Foreground="{StaticResource TextMutedBrush}" />
                                                 </Button>
                                             </StackPanel>
@@ -220,11 +221,11 @@
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <TextBox Text="{Binding CustomFolderInput, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource SearchBoxStyle}"
-                                         Width="240" Height="30" Tag="Ajouter un dossier (ex: D:\Data)..." Margin="0,0,6,0" />
+                                         Width="240" Height="30" Tag="{loc:Tr Ui_Add_a_folder_e_g_D_Data}" Margin="0,0,6,0" />
                                 <Button Command="{Binding AddCustomFolderCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="12,0" FontSize="11.5">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Plus" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Ajouter" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Add}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -244,7 +245,7 @@
                                         IsEnabled="{Binding IsScanningDuplicates, Converter={StaticResource InvertBool}}">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Lancer l'analyse des doublons" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Start_Duplicate_Scan}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
 
@@ -254,7 +255,7 @@
                                         Visibility="{Binding IsScanningDuplicates, Converter={StaticResource BoolToVis}}">
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon Kind="StopCircleOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Interrompre" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Abort}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -278,20 +279,20 @@
 
                         <!-- Outils de sélection en masse -->
                         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="Sélection automatique :" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0" />
-                            <Button Command="{Binding KeepNewestAllCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="Coche tous les doublons antérieurs pour suppression en conservant le plus récent.">
+                            <TextBlock Text="{loc:Tr Ui_Auto_select}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <Button Command="{Binding KeepNewestAllCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="{loc:Tr Ui_Marks_all_older_duplicates_for_delet}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="ClockFast" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Garder le plus récent" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Keep_Newest}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                            <Button Command="{Binding KeepOldestAllCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="Coche tous les doublons postérieurs pour suppression en conservant le fichier original historique.">
+                            <Button Command="{Binding KeepOldestAllCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" Margin="0,0,6,0" ToolTip="{loc:Tr Ui_Marks_all_newer_duplicates_for_delet}">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="History" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Garder le plus ancien" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Keep_Oldest}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                            <Button Content="Tout désélectionner" Command="{Binding ClearSelectionsAllCommand}" Style="{StaticResource GhostButton}" Height="28" Padding="8,0" FontSize="11" />
+                            <Button Content="{loc:Tr Ui_Deselect_All}" Command="{Binding ClearSelectionsAllCommand}" Style="{StaticResource GhostButton}" Height="28" Padding="8,0" FontSize="11" />
                         </StackPanel>
 
                         <!-- Action de destruction avec protection -->
@@ -299,10 +300,10 @@
                                 Command="{Binding DeleteSelectedDuplicatesCommand}"
                                 Style="{StaticResource DangerButton}"
                                 Height="30" Padding="14,0" FontSize="12"
-                                ToolTip="Supprime définitivement les fichiers sélectionnés. Aucune DLL, pilote ou exécutable système ne sera touché.">
+                                ToolTip="{loc:Tr Ui_Permanently_deletes_selected_duplica}">
                             <StackPanel Orientation="Horizontal">
                                 <materialDesign:PackIcon Kind="TrashCanOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                <TextBlock Text="Supprimer les doublons cochés" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Delete_Checked_Duplicates}" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -355,7 +356,7 @@
                                                             Style="{StaticResource SecondaryButton}" Height="26" Padding="8,0" FontSize="11">
                                                         <StackPanel Orientation="Horizontal">
                                                             <materialDesign:PackIcon Kind="EyeOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                            <TextBlock Text="Inspecter" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{loc:Tr Ui_Inspect}" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Button>
                                                 </Grid>
@@ -437,7 +438,7 @@
                                                                     </Border>
 
                                                                     <!-- Bouton inspecter fichier -->
-                                                                    <Button Grid.Column="5" Content="Détail"
+                                                                    <Button Grid.Column="5" Content="{loc:Tr Ui_Detail}"
                                                                             Command="{Binding DataContext.SelectFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                             CommandParameter="{Binding}"
                                                                             Style="{StaticResource GhostButton}" Height="22" Padding="6,0" FontSize="10.5" />
@@ -475,7 +476,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Inspecteur de doublon" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{loc:Tr Ui_Duplicate_Inspector}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
                                         <TextBlock Text="{Binding SelectedFile.FileName, FallbackValue='Détails du fichier'}"
                                                    Foreground="{StaticResource AccentTextBrush}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
@@ -485,7 +486,7 @@
                                             Style="{StaticResource SecondaryButton}"
                                             Width="28" Height="28" Padding="0"
                                             VerticalAlignment="Top" HorizontalAlignment="Right"
-                                            ToolTip="Fermer l'inspecteur">
+                                            ToolTip="{loc:Tr Ui_Close_inspector}">
                                         <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
                                     </Button>
                                 </Grid>
@@ -503,7 +504,7 @@
                                         </Style>
                                     </Border.Style>
                                     <StackPanel>
-                                        <TextBlock Text="Évaluation de sécurité &amp; Déontologie" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="{loc:Tr Ui_Security_Assessment_Ethics}" FontWeight="Bold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
                                         <TextBlock Text="{Binding SelectedFile.SafetyReason, FallbackValue='Sélectionnez un fichier pour visualiser les règles de suppression.'}"
                                                    Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" LineHeight="16" />
                                     </StackPanel>
@@ -517,14 +518,14 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Chemin complet" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_Full_Path}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
                                             <Button Grid.Column="1"
                                                     Command="{Binding CopyToClipboardCommand}"
                                                     CommandParameter="{Binding SelectedFile.FilePath}"
                                                     Style="{StaticResource SecondaryButton}" Height="22" Padding="6,0" FontSize="10">
                                                 <StackPanel Orientation="Horizontal">
                                                     <materialDesign:PackIcon Kind="ContentCopy" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="Copier" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{loc:Tr Ui_Copy}" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
                                         </Grid>
@@ -543,14 +544,14 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Empreinte cryptographique SHA-256" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_SHA_256_Cryptographic_Digest}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
                                             <Button Grid.Column="1"
                                                     Command="{Binding CopyToClipboardCommand}"
                                                     CommandParameter="{Binding SelectedFile.Sha256}"
                                                     Style="{StaticResource SecondaryButton}" Height="22" Padding="6,0" FontSize="10">
                                                 <StackPanel Orientation="Horizontal">
                                                     <materialDesign:PackIcon Kind="ContentCopy" Width="11" Height="11" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="Copier" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{loc:Tr Ui_Copy}" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Button>
                                         </Grid>
@@ -564,14 +565,14 @@
                                 <!-- Propriétés du fichier -->
                                 <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="Propriétés physiques" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                        <TextBlock Text="{loc:Tr Ui_Physical_Properties}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
 
                                         <Grid Margin="0,0,0,4">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="120" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Taille réelle :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_Real_disk_size}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                             <TextBlock Grid.Column="1" Text="{Binding SelectedFile.SizeFormatted}" FontWeight="SemiBold" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" />
                                         </Grid>
 
@@ -580,7 +581,7 @@
                                                 <ColumnDefinition Width="120" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Dernière modif. :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_Last_modified}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                             <TextBlock Grid.Column="1" Text="{Binding SelectedFile.LastModified, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
                                         </Grid>
 
@@ -589,7 +590,7 @@
                                                 <ColumnDefinition Width="120" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Logiciel parent :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_Parent_Software}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                             <TextBlock Grid.Column="1" Text="{Binding SelectedFile.AssociatedSoftwareName}" FontSize="11" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                         </Grid>
                                     </StackPanel>
@@ -602,7 +603,7 @@
                                         Height="34" Padding="12,0" FontSize="12" HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Révéler dans l'Explorateur Windows" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Reveal_in_Windows_Explorer}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>
@@ -637,8 +638,8 @@
                         </Border>
 
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock Text="Compression transparente NTFS &amp; CompactOS (Windows Overlay Filter - WOF)" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" />
-                            <TextBlock Text="Garantie de compatibilité : Les fichiers compressés restent 100% exécutables et immédiatement lisibles par Windows sans décompression manuelle préalable. L'opération est totalement réversible à tout moment."
+                            <TextBlock Text="{loc:Tr Ui_Lossless_Transparent_NTFS_CompactOS}" FontWeight="Bold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" />
+                            <TextBlock Text="{loc:Tr Ui_Compatibility_guarantee_Compressed_f}"
                                        Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" Margin="0,2,0,0" TextWrapping="Wrap" />
                         </StackPanel>
                     </Grid>
@@ -659,7 +660,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Column="0" Text="Algorithme de compression :" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Grid.Column="0" Text="{loc:Tr Ui_Compression_algorithm}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
 
                             <ComboBox Grid.Column="1"
                                       ItemsSource="{Binding SupportedAlgorithms}"
@@ -679,22 +680,22 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBlock Text="Vitesse de décompression" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Decompression_Speed}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Text="{Binding SelectedAlgorithm.SpeedRating}" FontWeight="SemiBold" FontSize="12" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0" />
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                                    <TextBlock Text="Taux moyen estimé" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Estimated_Ratio}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Text="{Binding SelectedAlgorithm.CompressionRatioRating}" FontWeight="SemiBold" FontSize="12" Foreground="#10B981" Margin="0,2,0,0" />
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2" Margin="0,0,10,0">
-                                    <TextBlock Text="Recommandé pour" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Recommended_for}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Text="{Binding SelectedAlgorithm.RecommendedFor}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="3">
-                                    <TextBlock Text="Compromis &amp; Charge CPU" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Trade_off_CPU_Load}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
                                     <TextBlock Text="{Binding SelectedAlgorithm.TradeoffNotice}" FontSize="11" Foreground="#F59E0B" Margin="0,2,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Grid>
@@ -726,7 +727,7 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="Répertoires d'applications analysables :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,8,0" />
+                                    <TextBlock Text="{loc:Tr Ui_Compressible_application_folders}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,8,0" />
                                     <TextBlock Text="{Binding CompressibleFolders.Count, StringFormat='({0} dossiers détectés)'}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" />
                                 </StackPanel>
 
@@ -740,7 +741,7 @@
                                       Style="{StaticResource ModernDataGrid}">
                                 <DataGrid.Columns>
                                     <!-- Dossier / Logiciel -->
-                                    <DataGridTemplateColumn Header="Application / Dossier" Width="2*">
+                                    <DataGridTemplateColumn Header="{loc:Tr Ui_Application_Folder}" Width="2*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel VerticalAlignment="Center">
@@ -752,16 +753,16 @@
                                     </DataGridTemplateColumn>
 
                                     <!-- Chemin -->
-                                    <DataGridTextColumn Header="Emplacement" Binding="{Binding FolderPath}" Width="3*" />
+                                    <DataGridTextColumn Header="{loc:Tr Ui_Location}" Binding="{Binding FolderPath}" Width="3*" />
 
                                     <!-- Taille d'origine -->
-                                    <DataGridTextColumn Header="Taille brute" Binding="{Binding OriginalSizeFormatted}" Width="1.1*" />
+                                    <DataGridTextColumn Header="{loc:Tr Ui_Raw_Size}" Binding="{Binding OriginalSizeFormatted}" Width="1.1*" />
 
                                     <!-- Taille mesurée sur disque (NTFS / WOF) -->
-                                    <DataGridTextColumn Header="Sur disque" Binding="{Binding CompressedSizeFormatted}" Width="1.1*" />
+                                    <DataGridTextColumn Header="{loc:Tr Ui_On_Disk}" Binding="{Binding CompressedSizeFormatted}" Width="1.1*" />
 
                                     <!-- Espace économisé -->
-                                    <DataGridTemplateColumn Header="Gain d'espace" Width="1.3*">
+                                    <DataGridTemplateColumn Header="{loc:Tr Ui_Space_Saved}" Width="1.3*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Border Background="#1A3826" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left" VerticalAlignment="Center"
@@ -779,10 +780,10 @@
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Button Command="{Binding DataContext.AnalyzeSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
-                                                            Style="{StaticResource SecondaryButton}" Height="26" Padding="8,0" FontSize="11" Margin="0,0,4,0" ToolTip="Mesure la taille physique réelle sur clusters NTFS.">
+                                                            Style="{StaticResource SecondaryButton}" Height="26" Padding="8,0" FontSize="11" Margin="0,0,4,0" ToolTip="{loc:Tr Ui_Measures_physical_size_allocated_on}">
                                                         <StackPanel Orientation="Horizontal">
                                                             <materialDesign:PackIcon Kind="Ruler" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                            <TextBlock Text="Mesurer" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{loc:Tr Ui_Measure}" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Button>
 
@@ -792,13 +793,13 @@
                                                             IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InvertBool}}">
                                                         <StackPanel Orientation="Horizontal">
                                                             <materialDesign:PackIcon Kind="FolderZipOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                            <TextBlock Text="Compresser" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{loc:Tr Ui_Compress}" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Button>
 
                                                     <Button Command="{Binding DataContext.DecompressSelectedFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                             CommandParameter="{Binding}"
-                                                            Style="{StaticResource GhostButton}" Height="26" Padding="6,0" FontSize="10.5" ToolTip="Restaure l'état non compressé standard."
+                                                            Style="{StaticResource GhostButton}" Height="26" Padding="6,0" FontSize="10.5" ToolTip="{loc:Tr Ui_Restores_standard_uncompressed_NTFS}"
                                                             IsEnabled="{Binding DataContext.IsCompressing, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InvertBool}}">
                                                         <materialDesign:PackIcon Kind="FolderSyncOutline" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
                                                     </Button>
@@ -832,7 +833,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="Inspecteur de compression" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{loc:Tr Ui_Compression_Inspector}" FontSize="14" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
                                         <TextBlock Text="{Binding SelectedCompressibleFolder.FolderName, FallbackValue='Détails du dossier'}"
                                                    Foreground="{StaticResource AccentTextBrush}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
@@ -842,7 +843,7 @@
                                             Style="{StaticResource SecondaryButton}"
                                             Width="28" Height="28" Padding="0"
                                             VerticalAlignment="Top" HorizontalAlignment="Right"
-                                            ToolTip="Fermer l'inspecteur">
+                                            ToolTip="{loc:Tr Ui_Close_inspector}">
                                         <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
                                     </Button>
                                 </Grid>
@@ -850,14 +851,14 @@
                                 <!-- Comparaison avant / après -->
                                 <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
                                     <StackPanel>
-                                        <TextBlock Text="Mesure physique de l'espace disque" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                        <TextBlock Text="{loc:Tr Ui_Physical_Disk_Measurement}" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
 
                                         <Grid Margin="0,0,0,6">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="130" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Taille non compressée :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_Uncompressed_size}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                             <TextBlock Grid.Column="1" Text="{Binding SelectedCompressibleFolder.OriginalSizeFormatted}" FontWeight="SemiBold" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" />
                                         </Grid>
 
@@ -866,7 +867,7 @@
                                                 <ColumnDefinition Width="130" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Taille sur clusters NTFS :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_Size_on_NTFS_clusters}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                             <TextBlock Grid.Column="1" Text="{Binding SelectedCompressibleFolder.CompressedSizeFormatted}" FontWeight="SemiBold" FontSize="11.5" Foreground="#10B981" />
                                         </Grid>
 
@@ -875,7 +876,7 @@
                                                 <ColumnDefinition Width="130" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock Text="Économie réalisée :" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                            <TextBlock Text="{loc:Tr Ui_Space_saved_2}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
                                             <TextBlock Grid.Column="1" Text="{Binding SelectedCompressibleFolder.SavedBytesFormatted}" FontWeight="Bold" FontSize="11.5" Foreground="#34D399" />
                                         </Grid>
                                     </StackPanel>
@@ -884,7 +885,7 @@
                                 <!-- Emplacement -->
                                 <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                                     <StackPanel>
-                                        <TextBlock Text="Chemin du dossier" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
+                                        <TextBlock Text="{loc:Tr Ui_Folder_Path}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" Margin="0,0,0,4" />
                                         <TextBox Text="{Binding SelectedCompressibleFolder.FolderPath, Mode=OneWay, FallbackValue=''}"
                                                  Style="{StaticResource SelectableTextBox}"
                                                  Foreground="{StaticResource TextPrimaryBrush}"
@@ -900,7 +901,7 @@
                                         IsEnabled="{Binding IsCompressing, Converter={StaticResource InvertBool}}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FolderZipOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Lancer la compression" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Compress_Selected}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
 
@@ -911,7 +912,7 @@
                                         IsEnabled="{Binding IsCompressing, Converter={StaticResource InvertBool}}">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FolderSyncOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Restaurer l'état non compressé" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Restore_Uncompressed_State}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
 
@@ -921,7 +922,7 @@
                                         Height="32" Padding="10,0" FontSize="11.5" HorizontalAlignment="Stretch">
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                         <materialDesign:PackIcon Kind="FolderOpenOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                        <TextBlock Text="Révéler dans l'Explorateur Windows" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Reveal_in_Windows_Explorer}" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                             </StackPanel>

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:Application.UI.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
@@ -38,8 +39,8 @@
                     <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="Résidus et traces post-désinstallation" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
-                    <TextBlock Text="Localise les répertoires d'installation restants, les caches AppData/ProgramData, les raccourcis invalides et les clés de registre orphelines. Protégé par PathGuard et RegistryGuard."
+                    <TextBlock Text="{loc:Tr Ui_Post_Uninstall_Residuals_Leftovers}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="{loc:Tr Ui_Finds_leftover_install_directories_A}"
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                 </StackPanel>
             </Grid>
@@ -58,7 +59,7 @@
                     <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FileDocumentMultipleOutline" Width="14" Height="14" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="Résidus détectés : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Residuals_detected}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding Residuals.Count}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
@@ -66,7 +67,7 @@
                     <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="Espace sélectionné : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Selected_space}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
                             <TextBlock Text="{Binding TotalFreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
@@ -76,19 +77,19 @@
                     <Button Command="{Binding SelectAllCommand}" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="CheckboxMarkedOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Tout sélectionner" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Select_All}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding DeselectAllCommand}" Style="{StaticResource SecondaryButton}" Height="32" Padding="12,0" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="CheckboxBlankOutline" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Tout désélectionner" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Deselect_All}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding CleanSelectedResidualsCommand}" Style="{StaticResource DangerButton}" Height="32" Padding="14,0">
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Supprimer les résidus sélectionnés" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Delete_Selected_Residuals}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -104,8 +105,8 @@
                     <Border Background="#1A2D20" CornerRadius="12" Width="54" Height="54" Margin="0,0,0,12" HorizontalAlignment="Center">
                         <materialDesign:PackIcon Kind="Sparkles" Width="28" Height="28" Foreground="#34D399" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="Aucun élément résiduel détecté" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                    <TextBlock Text="Lorsqu'un logiciel est désinstallé, l'application recherche automatiquement les dossiers orphelins et traces restantes."
+                    <TextBlock Text="{loc:Tr Ui_No_residual_items_detected}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Ui_After_uninstalling_software_orphan_f}"
                                Foreground="{StaticResource TextMutedBrush}" FontSize="13" TextAlignment="Center" Margin="0,4,0,0" />
                 </StackPanel>
 
@@ -125,7 +126,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Logiciel d'origine -->
-                        <DataGridTextColumn Header="Logiciel associé" Binding="{Binding SoftwareName}" Width="1.5*" />
+                        <DataGridTextColumn Header="{loc:Tr Ui_Linked_Software}" Binding="{Binding SoftwareName}" Width="1.5*" />
 
                         <!-- Type de résidu -->
                         <DataGridTemplateColumn Header="Type" Width="1.2*">
@@ -139,7 +140,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Chemin / Clé (sélectionnable avec la souris/clavier) -->
-                        <DataGridTemplateColumn Header="Emplacement exact" Width="4*">
+                        <DataGridTemplateColumn Header="{loc:Tr Ui_Exact_Path}" Width="4*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center" Margin="0,2">
@@ -151,7 +152,7 @@
                         </DataGridTemplateColumn>
 
                         <!-- Taille -->
-                        <DataGridTemplateColumn Header="Taille" Width="1*">
+                        <DataGridTemplateColumn Header="{loc:Tr Ui_Size}" Width="1*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" 

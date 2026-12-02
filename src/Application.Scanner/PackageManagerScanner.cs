@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text;
 using System.Text.RegularExpressions;
 using Application.Core;
 using Application.Core.Models;
@@ -32,93 +33,191 @@ public sealed class PackageManagerScanner : ISoftwareScanner
         return list;
     }
 
+    private static string ResolveWingetPath()
+    {
+        var localApp = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Microsoft", "WindowsApps", "winget.exe");
+        return File.Exists(localApp) ? localApp : "winget.exe";
+    }
+
+    private static string ResolveChocoPath()
+    {
+        var choco = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "chocolatey", "bin", "choco.exe");
+        return File.Exists(choco) ? choco : "choco.exe";
+    }
+
+    private static string ResolveScoopPath()
+    {
+        var userScoop = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            "scoop", "shims", "scoop.cmd");
+        return File.Exists(userScoop) ? userScoop : "scoop.cmd";
+    }
+
     private static async Task ScanWingetAsync(List<InstalledSoftware> list, CancellationToken ct)
     {
         try
         {
-            var output = await RunCliAsync("winget.exe", "list --accept-source-agreements", ct);
+            var output = await RunCliAsync(ResolveWingetPath(), "list --accept-source-agreements", ct);
             if (string.IsNullOrWhiteSpace(output)) return;
 
-            var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-            int headerIdx = -1;
-
-            for (int i = 0; i < lines.Length; i++)
-            {
-                if (lines[i].StartsWith("---") || lines[i].Contains("------"))
-                {
-                    headerIdx = i;
-                    break;
-                }
-            }
-
-            if (headerIdx < 0 || headerIdx + 1 >= lines.Length) return;
-
-            for (int i = headerIdx + 1; i < lines.Length; i++)
-            {
-                var line = lines[i];
-                if (string.IsNullOrWhiteSpace(line)) continue;
-                if (line.StartsWith("<entrées", StringComparison.OrdinalIgnoreCase)) continue;
-
-                // Format typique winget list:
-                // Nom                                 ID                             Version     Disponible Source
-                // Audacity 3.1.2                      Audacity.Audacity              3.1.2       4.0.1      winget
-                // On extrait par colonnes ou découpage intelligent
-                var tokens = Regex.Split(line.Trim(), @"\s{2,}");
-                if (tokens.Length >= 2)
-                {
-                    var name = tokens[0].Trim();
-                    var id = tokens[1].Trim();
-                    string? version = tokens.Length >= 3 ? tokens[2].Trim() : null;
-                    string? available = null;
-
-                    if (tokens.Length >= 4)
-                    {
-                        var col3 = tokens[3].Trim();
-                        if (col3 != "winget" && col3 != "msstore")
-                        {
-                            available = col3;
-                        }
-                    }
-
-                    // Ignorer les identifiants internes Windows ARP s'ils ne sont pas de vrais paquets winget
-                    if (id.StartsWith("ARP\\", StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    string? wingetLoc = FindStandardLocation(name);
-
-                    list.Add(new InstalledSoftware
-                    {
-                        Id = $"Winget:{id}",
-                        Name = name,
-                        DisplayVersion = version,
-                        AvailableVersion = available,
-                        PackageId = id,
-                        InstallLocation = wingetLoc,
-                        InstallationKind = InstallationKind.Winget,
-                        Source = "Winget",
-                        Confidence = DetectionConfidence.High,
-                        DevTool = DevToolClassifier.Classify(name, null)
-                    });
-                }
-            }
+            list.AddRange(ParseWingetListOutput(output));
         }
         catch { }
     }
 
-    private static string? FindStandardLocation(string name)
+    public static IReadOnlyList<InstalledSoftware> ParseWingetListOutput(string output)
     {
+        var list = new List<InstalledSoftware>();
+        if (string.IsNullOrWhiteSpace(output)) return list;
+
+        var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        int dashIdx = -1;
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            var trimmed = lines[i].Trim();
+            if (trimmed.StartsWith("---", StringComparison.Ordinal) && trimmed.Contains("------", StringComparison.Ordinal))
+            {
+                dashIdx = i;
+                break;
+            }
+        }
+
+        if (dashIdx < 0 || dashIdx + 1 >= lines.Length) return list;
+
+        // Déterminer les offsets de colonnes depuis la ligne d'en-tête juste avant "---"
+        var colStarts = dashIdx > 0 ? DetectHeaderColumns(lines[dashIdx - 1]) : null;
+
+        for (int i = dashIdx + 1; i < lines.Length; i++)
+        {
+            var line = lines[i];
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            var trimmed = line.Trim();
+            if (trimmed.StartsWith("<", StringComparison.Ordinal) || trimmed.EndsWith("...", StringComparison.Ordinal))
+                continue;
+
+            string name = "";
+            string id = "";
+            string? version = null;
+            string? available = null;
+
+            if (colStarts is { Count: >= 3 })
+            {
+                name = SliceColumn(line, colStarts[0], colStarts[1]);
+                id = SliceColumn(line, colStarts[1], colStarts[2]);
+                version = colStarts.Count >= 4
+                    ? SliceColumn(line, colStarts[2], colStarts[3])
+                    : SliceColumn(line, colStarts[2], line.Length);
+
+                if (colStarts.Count >= 5)
+                {
+                    string availCand = SliceColumn(line, colStarts[3], colStarts[4]);
+                    if (!IsSourceToken(availCand)) available = NullIfDash(availCand);
+                }
+                else if (colStarts.Count == 4)
+                {
+                    string tail = SliceColumn(line, colStarts[3], line.Length);
+                    if (!IsSourceToken(tail)) available = NullIfDash(tail);
+                }
+            }
+            else
+            {
+                var tokens = Regex.Split(trimmed, @"\s{2,}");
+                if (tokens.Length >= 2)
+                {
+                    name = tokens[0].Trim();
+                    id = tokens[1].Trim();
+                    version = tokens.Length >= 3 ? tokens[2].Trim() : null;
+                    if (tokens.Length >= 4 && !IsSourceToken(tokens[3].Trim()))
+                        available = NullIfDash(tokens[3].Trim());
+                }
+            }
+
+            if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(id)) continue;
+            if (id.StartsWith("ARP\\", StringComparison.OrdinalIgnoreCase)) continue;
+
+            name = name.TrimEnd('…').Trim();
+            id = id.TrimEnd('…').Trim();
+            version = NullIfDash(version?.TrimEnd('…').Trim());
+
+            string? wingetLoc = FindStandardLocation(name, id);
+
+            list.Add(new InstalledSoftware
+            {
+                Id = $"Winget:{id}",
+                Name = name,
+                DisplayVersion = version,
+                AvailableVersion = available,
+                PackageId = id,
+                InstallLocation = wingetLoc,
+                InstallationKind = InstallationKind.Winget,
+                Source = "Winget",
+                Confidence = DetectionConfidence.High,
+                DevTool = DevToolClassifier.Classify(name, null)
+            });
+        }
+
+        return list;
+    }
+
+    private static List<int>? DetectHeaderColumns(string headerLine)
+    {
+        if (string.IsNullOrWhiteSpace(headerLine)) return null;
+        var matches = Regex.Matches(headerLine, @"\S+");
+        if (matches.Count < 3) return null;
+        return matches.Select(m => m.Index).ToList();
+    }
+
+    private static string SliceColumn(string line, int start, int end)
+    {
+        if (start >= line.Length) return string.Empty;
+        int safeEnd = Math.Min(line.Length, end);
+        if (safeEnd <= start) return string.Empty;
+        return line[start..safeEnd].Trim();
+    }
+
+    private static bool IsSourceToken(string token) =>
+        string.Equals(token, "winget", StringComparison.OrdinalIgnoreCase) ||
+        string.Equals(token, "msstore", StringComparison.OrdinalIgnoreCase);
+
+    private static string? NullIfDash(string? value) =>
+        string.IsNullOrWhiteSpace(value) || value is "-" or "—" or "N/A" ? null : value;
+
+    private static string? FindStandardLocation(string name, string packageId)
+    {
+        var candidates = new List<string> { name };
+        if (packageId.Contains('.'))
+        {
+            var parts = packageId.Split('.', 2);
+            candidates.Add(Path.Combine(parts[0], parts[1]));
+            candidates.Add(parts[1]);
+            candidates.Add($"{parts[0]} {parts[1]}");
+        }
+
         var roots = new[]
         {
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
             Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs")
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs"),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)
         };
 
         foreach (var r in roots)
         {
             if (string.IsNullOrWhiteSpace(r) || !Directory.Exists(r)) continue;
-            var path = Path.Combine(r, name);
-            if (Directory.Exists(path)) return path;
+            foreach (var cand in candidates)
+            {
+                try
+                {
+                    var path = Path.Combine(r, cand);
+                    if (Directory.Exists(path)) return path;
+                }
+                catch { }
+            }
         }
 
         return null;
@@ -128,13 +227,15 @@ public sealed class PackageManagerScanner : ISoftwareScanner
     {
         try
         {
-            var output = await RunCliAsync("choco.exe", "list --local-only --limit-output", ct);
+            var output = await RunCliAsync(ResolveChocoPath(), "list --limit-output", ct);
+            if (string.IsNullOrWhiteSpace(output))
+                output = await RunCliAsync(ResolveChocoPath(), "list --local-only --limit-output", ct);
+
             if (string.IsNullOrWhiteSpace(output)) return;
 
             var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             foreach (var line in lines)
             {
-                // Format: id|version
                 var parts = line.Split('|');
                 if (parts.Length >= 2)
                 {
@@ -168,14 +269,14 @@ public sealed class PackageManagerScanner : ISoftwareScanner
     {
         try
         {
-            var output = await RunCliAsync("scoop.cmd", "list", ct);
+            var output = await RunCliAsync(ResolveScoopPath(), "list", ct);
             if (string.IsNullOrWhiteSpace(output)) return;
 
             var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             int startIdx = -1;
             for (int i = 0; i < lines.Length; i++)
             {
-                if (lines[i].StartsWith("---") || lines[i].Contains("------"))
+                if (lines[i].StartsWith("---", StringComparison.Ordinal) || lines[i].Contains("------", StringComparison.Ordinal))
                 {
                     startIdx = i + 1;
                     break;
@@ -195,9 +296,12 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                     var name = parts[0];
                     var ver = parts[1];
 
-                    string userScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scoop", "apps", name);
-                    string globalScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "scoop", "apps", name);
-                    string? scoopLoc = Directory.Exists(userScoop) ? userScoop : (Directory.Exists(globalScoop) ? globalScoop : null);
+                    string userScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scoop", "apps", name, "current");
+                    string userScoopRoot = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scoop", "apps", name);
+                    string globalScoop = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "scoop", "apps", name, "current");
+                    string? scoopLoc = Directory.Exists(userScoop) ? userScoop
+                        : Directory.Exists(userScoopRoot) ? userScoopRoot
+                        : Directory.Exists(globalScoop) ? globalScoop : null;
 
                     list.Add(new InstalledSoftware
                     {
@@ -230,8 +334,8 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                 Arguments = args,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
-                StandardOutputEncoding = System.Text.Encoding.UTF8,
-                StandardErrorEncoding = System.Text.Encoding.UTF8,
+                StandardOutputEncoding = Encoding.UTF8,
+                StandardErrorEncoding = Encoding.UTF8,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };

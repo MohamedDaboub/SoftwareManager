@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:Application.UI.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
@@ -37,15 +38,15 @@
                         <materialDesign:PackIcon Kind="History" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Historique, Journaux &amp; Centre de Récupération" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
-                        <TextBlock Text="Consultez les sauvegardes de registre automatiques, les instructions de réinstallation adaptées et le journal des désinstallations passées." 
+                        <TextBlock Text="{loc:Tr Ui_History_Logs_Recovery_Center}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                        <TextBlock Text="{loc:Tr Ui_Review_automatic_registry_backups_re}" 
                                    Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                     </StackPanel>
                 </StackPanel>
                 <Button Grid.Column="1" Command="{Binding RefreshLogsCommand}" Style="{StaticResource SecondaryButton}" Height="34" Padding="12,0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
-                        <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Ui_Refresh}" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </Grid>
@@ -59,7 +60,7 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="ShieldSyncOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                        <TextBlock Text="Récupération &amp; Sauvegardes" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Ui_Recovery_Backups}" VerticalAlignment="Center" />
                     </StackPanel>
                 </TabItem.Header>
                 <Grid Margin="0,10,0,0">
@@ -77,8 +78,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Sauvegardes de Sécurité &amp; Rétablissement Pas-à-Pas" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
-                                <TextBlock Text="Chaque opération sensible crée une sauvegarde de registre (.reg) ou prépare une commande officielle de réinstallation (WinGet / Scoop)." 
+                                <TextBlock Text="{loc:Tr Ui_Safety_Backups_Step_by_Step_Recovery}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{loc:Tr Ui_Every_sensitive_operation_creates_a}" 
                                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" VerticalAlignment="Center" />
@@ -101,8 +102,8 @@
                                     <Border Background="#1A2333" CornerRadius="12" Width="54" Height="54" Margin="0,0,0,12" HorizontalAlignment="Center">
                                         <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="28" Height="28" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
-                                    <TextBlock Text="Aucun historique de modification pour l'instant" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
-                                    <TextBlock Text="Lors de désinstallations, nettoyages de registre ou mises à jour, vos sauvegardes s'afficheront ici." Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                    <TextBlock Text="{loc:Tr Ui_No_modification_history_yet}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Registry_backups_and_operation_recor}" Foreground="{StaticResource TextMutedBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,4,0,0" />
                                 </StackPanel>
 
                                 <DataGrid ItemsSource="{Binding RecoveryOperations}"
@@ -111,10 +112,10 @@
                                           Visibility="{Binding RecoveryOperations.Count, Converter={StaticResource BoolToVis}}">
                                     <DataGrid.Columns>
                                         <!-- Horodatage -->
-                                        <DataGridTextColumn Header="Date &amp; Heure" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="1.4*" />
+                                        <DataGridTextColumn Header="{loc:Tr Ui_Date_Time}" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="1.4*" />
 
                                         <!-- Nature de l'opération -->
-                                        <DataGridTemplateColumn Header="Opération" Width="1.6*">
+                                        <DataGridTemplateColumn Header="{loc:Tr Ui_Operation}" Width="1.6*">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <Border Background="#141B29" BorderBrush="{Binding OperationColor}" BorderThickness="1" CornerRadius="5" Padding="7,2" HorizontalAlignment="Left" VerticalAlignment="Center">
@@ -125,10 +126,10 @@
                                         </DataGridTemplateColumn>
 
                                         <!-- Cible -->
-                                        <DataGridTextColumn Header="Élément ciblé" Binding="{Binding TargetName}" Width="2.2*" />
+                                        <DataGridTextColumn Header="{loc:Tr Ui_Target_Item}" Binding="{Binding TargetName}" Width="2.2*" />
 
                                         <!-- Réversibilité -->
-                                        <DataGridTemplateColumn Header="Réversibilité" Width="1.8*">
+                                        <DataGridTemplateColumn Header="{loc:Tr Ui_Reversibility}" Width="1.8*">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <TextBlock Text="{Binding ReversibilityBadge}" Foreground="{Binding ReversibilityColor}" FontSize="11" FontWeight="SemiBold" VerticalAlignment="Center" />
@@ -137,7 +138,7 @@
                                         </DataGridTemplateColumn>
 
                                         <!-- Action rapide -->
-                                        <DataGridTemplateColumn Header="Action Rapide" Width="140">
+                                        <DataGridTemplateColumn Header="{loc:Tr Ui_Quick_Action}" Width="140">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
                                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -148,7 +149,7 @@
                                                                 Visibility="{Binding HasBackupFile, Converter={StaticResource BoolToVis}}">
                                                             <StackPanel Orientation="Horizontal">
                                                                 <materialDesign:PackIcon Kind="BackupRestore" Width="11" Height="11" Margin="0,0,3,0" VerticalAlignment="Center" />
-                                                                <TextBlock Text="Restaurer" VerticalAlignment="Center" />
+                                                                <TextBlock Text="{loc:Tr Ui_Restore}" VerticalAlignment="Center" />
                                                             </StackPanel>
                                                         </Button>
                                                         <Button Command="{Binding DataContext.CopyReinstallCommandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -200,7 +201,7 @@
                                                     Style="{StaticResource SecondaryButton}" 
                                                     Width="28" Height="28" Padding="0" 
                                                     VerticalAlignment="Top" HorizontalAlignment="Right"
-                                                    ToolTip="Fermer les détails">
+                                                    ToolTip="{loc:Tr Ui_Close_details}">
                                                 <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
                                             </Button>
                                         </Grid>
@@ -216,14 +217,14 @@
                                         </WrapPanel>
 
                                         <!-- Détails de l'élément -->
-                                        <TextBlock Text="ÉLÉMENT CIBLÉ / CLÉ / CHEMIN" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                                        <TextBlock Text="{loc:Tr Ui_TARGET_REGISTRY_KEY_PATH}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                                         <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,0,0,12">
                                             <TextBox Text="{Binding SelectedRecoveryRecord.TargetDetails, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
                                         </Border>
 
                                         <!-- Sauvegarde de Registre disponible -->
                                         <StackPanel Visibility="{Binding SelectedRecoveryRecord.HasBackupFile, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
-                                            <TextBlock Text="FICHIER DE SAUVEGARDE (.REG)" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                                            <TextBlock Text="{loc:Tr Ui_BACKUP_FILE_REG}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                                             <Border Background="#0B132B" BorderBrush="#1C3879" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,8">
                                                 <StackPanel>
                                                     <TextBox Text="{Binding SelectedRecoveryRecord.BackupFilePath, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="#38BDF8" FontSize="11" FontFamily="Consolas" />
@@ -231,13 +232,13 @@
                                                         <Button Command="{Binding RestoreRegistryBackupCommand}" Style="{StaticResource PrimaryButton}" Height="30" Padding="10,0" FontSize="11" Margin="0,0,8,0">
                                                             <StackPanel Orientation="Horizontal">
                                                                 <materialDesign:PackIcon Kind="BackupRestore" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                                <TextBlock Text="Restaurer dans le Registre" VerticalAlignment="Center" />
+                                                                <TextBlock Text="{loc:Tr Ui_Restore_to_Registry}" VerticalAlignment="Center" />
                                                             </StackPanel>
                                                         </Button>
                                                         <Button Command="{Binding OpenBackupFolderCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" FontSize="11">
                                                             <StackPanel Orientation="Horizontal">
                                                                 <materialDesign:PackIcon Kind="FolderOpenOutline" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                                <TextBlock Text="Dossier" VerticalAlignment="Center" />
+                                                                <TextBlock Text="{loc:Tr Ui_Folder}" VerticalAlignment="Center" />
                                                             </StackPanel>
                                                         </Button>
                                                     </StackPanel>
@@ -247,14 +248,14 @@
 
                                         <!-- Commande officielle de réinstallation -->
                                         <StackPanel Visibility="{Binding SelectedRecoveryRecord.HasReinstallCommand, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
-                                            <TextBlock Text="COMMANDE OFFICIELLE DE RÉINSTALLATION" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                                            <TextBlock Text="{loc:Tr Ui_OFFICIAL_REINSTALL_COMMAND}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                                             <Border Background="#0F131C" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10">
                                                 <StackPanel>
                                                     <TextBox Text="{Binding SelectedRecoveryRecord.ReinstallCommand, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="#34D399" FontSize="11.5" FontFamily="Consolas" Margin="0,0,0,6" />
                                                     <Button Command="{Binding CopyReinstallCommandCommand}" Style="{StaticResource SecondaryButton}" Height="28" Padding="10,0" FontSize="11" HorizontalAlignment="Left">
                                                         <StackPanel Orientation="Horizontal">
                                                             <materialDesign:PackIcon Kind="ContentCopy" Width="12" Height="12" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                            <TextBlock Text="Copier la commande" VerticalAlignment="Center" />
+                                                            <TextBlock Text="{loc:Tr Ui_Copy_command}" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Button>
                                                 </StackPanel>
@@ -262,7 +263,7 @@
                                         </StackPanel>
 
                                         <!-- Instructions détaillées de rétablissement -->
-                                        <TextBlock Text="INSTRUCTIONS DE RÉCUPÉRATION" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                                        <TextBlock Text="{loc:Tr Ui_RECOVERY_INSTRUCTIONS}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                                         <Border Background="#141925" CornerRadius="6" Padding="10" Margin="0,0,0,14">
                                             <TextBox Text="{Binding SelectedRecoveryRecord.RecoveryInstructions, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11.5" />
                                         </Border>
@@ -272,7 +273,7 @@
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                                                     <materialDesign:PackIcon Kind="InformationOutline" Width="14" Height="14" Foreground="#F59E0B" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                    <TextBlock Text="TRANSPARENCE ET LIMITES" Foreground="#F59E0B" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{loc:Tr Ui_TRANSPARENCY_LIMITS}" Foreground="#F59E0B" FontWeight="Bold" FontSize="11" VerticalAlignment="Center" />
                                                 </StackPanel>
                                                 <TextBlock Text="{Binding SelectedRecoveryRecord.SafetyNotice}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" />
                                             </StackPanel>
@@ -290,20 +291,20 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                        <TextBlock Text="Désinstallations Effectuées" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Ui_Completed_Uninstalls}" VerticalAlignment="Center" />
                     </StackPanel>
                 </TabItem.Header>
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4" Margin="0,10,0,0">
                     <DataGrid ItemsSource="{Binding UninstallLogs}"
                               Style="{StaticResource ModernDataGrid}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Date &amp; Heure" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="1.4*" />
-                            <DataGridTextColumn Header="Logiciel" Binding="{Binding SoftwareName}" Width="2*" />
-                            <DataGridTextColumn Header="Éditeur" Binding="{Binding Publisher}" Width="1.5*" />
-                            <DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="1.2*" />
-                            <DataGridTextColumn Header="Code sortie" Binding="{Binding ExitCode}" Width="0.9*" />
+                            <DataGridTextColumn Header="{loc:Tr Ui_Date_Time}" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="1.4*" />
+                            <DataGridTextColumn Header="{loc:Tr Ui_Software}" Binding="{Binding SoftwareName}" Width="2*" />
+                            <DataGridTextColumn Header="{loc:Tr Ui_Publisher}" Binding="{Binding Publisher}" Width="1.5*" />
+                            <DataGridTextColumn Header="{loc:Tr Ui_Status}" Binding="{Binding Status}" Width="1.2*" />
+                            <DataGridTextColumn Header="{loc:Tr Ui_Exit_Code}" Binding="{Binding ExitCode}" Width="0.9*" />
                             <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="3*" />
-                            <DataGridTemplateColumn Header="Espace libéré" Width="1.1*">
+                            <DataGridTemplateColumn Header="{loc:Tr Ui_Freed_Space}" Width="1.1*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding FreedBytes, Converter={StaticResource FileSizeConverter}}" 
@@ -323,16 +324,16 @@
                 <TabItem.Header>
                     <StackPanel Orientation="Horizontal">
                         <materialDesign:PackIcon Kind="ChartTimelineVariant" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                        <TextBlock Text="Analyses effectuées" VerticalAlignment="Center" />
+                        <TextBlock Text="{loc:Tr Ui_Scans_performed}" VerticalAlignment="Center" />
                     </StackPanel>
                 </TabItem.Header>
                 <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4" Margin="0,10,0,0">
                     <DataGrid ItemsSource="{Binding ScanHistory}"
                               Style="{StaticResource ModernDataGrid}">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Date &amp; Heure" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="2*" />
-                            <DataGridTextColumn Header="Logiciels détectés" Binding="{Binding SoftwareCount}" Width="1.5*" />
-                            <DataGridTemplateColumn Header="Espace disque total estimé" Width="2*">
+                            <DataGridTextColumn Header="{loc:Tr Ui_Date_Time}" Binding="{Binding Timestamp, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="2*" />
+                            <DataGridTextColumn Header="{loc:Tr Ui_Detected_Software}" Binding="{Binding SoftwareCount}" Width="1.5*" />
+                            <DataGridTemplateColumn Header="{loc:Tr Ui_Total_Estimated_Disk_Space}" Width="2*">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock Text="{Binding TotalEstimatedBytes, Converter={StaticResource FileSizeConverter}}" 
@@ -342,7 +343,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Outils de développement" Binding="{Binding DevToolCount}" Width="2*" />
+                            <DataGridTextColumn Header="{loc:Tr Ui_Developer_Tools}" Binding="{Binding DevToolCount}" Width="2*" />
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>

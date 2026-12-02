@@ -152,8 +152,18 @@ public static class SoftwareDeduplicator
             }
         }
 
+        // 6. Outils CLI / DevTools singletons (ex: "CLI:git" + "Git version 2.45" du registre ou winget)
+        if (IsSingletonDevTool(a.DevTool) && a.DevTool == b.DevTool && AreVersionsCompatible(verA, verB))
+        {
+            return true;
+        }
+
         return false;
     }
+
+    private static bool IsSingletonDevTool(DevToolKind kind) => kind is
+        DevToolKind.Git or DevToolKind.NodeJs or DevToolKind.CMake or DevToolKind.Ninja or
+        DevToolKind.Rust or DevToolKind.Go or DevToolKind.Gcc or DevToolKind.Clang;
 
     private static bool IsGenericRoot(string path)
     {

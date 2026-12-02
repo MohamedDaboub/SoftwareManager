@@ -89,7 +89,8 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
             location = null;
 
         // Amélioration de la détection du dossier d'installation si manquant dans la clé de registre
-        location = ExtractDirectory(location, icon, uninstall);
+        string? innoPath = (key.GetValue("Inno Setup: App Path") as string)?.Trim().Trim('"');
+        location = ExtractDirectory(location ?? innoPath, icon, uninstall);
 
         // Amélioration de la détection de version si manquante via métadonnées exécutable ou nom
         version = ExtractVersion(version, name, location, icon);
@@ -102,6 +103,10 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
 
         long? sizeKb = ToLong(key.GetValue("EstimatedSize"));
         var arch = ArchitectureDetector.FromText(name);
+        if (arch == CpuArchitecture.Unknown)
+        {
+            arch = DetectPeArchitectureFromIconOrLocation(icon, location);
+        }
         if (arch == CpuArchitecture.Unknown && os64)
         {
             if (view == RegistryView.Registry32) arch = CpuArchitecture.X86;
@@ -224,6 +229,50 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
         }
 
         return null;
+    }
+
+    private static CpuArchitecture DetectPeArchitectureFromIconOrLocation(string? icon, string? location)
+    {
+        try
+        {
+            string? exe = null;
+            if (!string.IsNullOrWhiteSpace(icon))
+            {
+                string clean = icon.Trim().Trim('"');
+                int comma = clean.IndexOf(',');
+                if (comma > 0) clean = clean[..comma].Trim().Trim('"');
+                if (clean.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(clean))
+                    exe = clean;
+            }
+
+            if (exe == null && !string.IsNullOrWhiteSpace(location) && Directory.Exists(location))
+            {
+                exe = Directory.EnumerateFiles(location, "*.exe", SearchOption.TopDirectoryOnly).FirstOrDefault();
+            }
+
+            if (exe == null || !File.Exists(exe)) return CpuArchitecture.Unknown;
+
+            using var fs = new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var br = new BinaryReader(fs);
+            if (fs.Length < 64 || br.ReadUInt16() != 0x5A4D) return CpuArchitecture.Unknown; // MZ
+            fs.Position = 0x3C;
+            int peOffset = br.ReadInt32();
+            if (peOffset <= 0 || peOffset + 6 >= fs.Length) return CpuArchitecture.Unknown;
+            fs.Position = peOffset;
+            if (br.ReadUInt32() != 0x00004550) return CpuArchitecture.Unknown; // PE\0\0
+            ushort machine = br.ReadUInt16();
+            return machine switch
+            {
+                0x8664 => CpuArchitecture.X64,
+                0x014C => CpuArchitecture.X86,
+                0xAA64 => CpuArchitecture.Arm64,
+                _ => CpuArchitecture.Unknown
+            };
+        }
+        catch
+        {
+            return CpuArchitecture.Unknown;
+        }
     }
 
     private static long? ToLong(object? v) => v switch

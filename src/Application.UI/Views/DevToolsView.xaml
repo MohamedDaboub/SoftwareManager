@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:loc="clr-namespace:Application.UI.Localization"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
              xmlns:converters="clr-namespace:Application.UI.Converters"
@@ -32,8 +33,8 @@
                     <materialDesign:PackIcon Kind="CodeBraces" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Environnements et outils de développement" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
-                    <TextBlock Text="Détection approfondie des SDKs, compilateurs, runtimes, caches volumineux et applications configurées au démarrage." 
+                    <TextBlock Text="{loc:Tr Ui_Developer_Tools_Environments}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="{loc:Tr Ui_Deep_detection_of_SDKs_compilers_run}" 
                                Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                 </StackPanel>
             </StackPanel>
@@ -65,7 +66,7 @@
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="SDK" Binding="{Binding Software.Name}" Width="2*" />
                                 <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.2*" />
-                                <DataGridTextColumn Header="Emplacement" Binding="{Binding Software.InstallLocation}" Width="3*" />
+                                <DataGridTextColumn Header="{loc:Tr Ui_Location}" Binding="{Binding Software.InstallLocation}" Width="3*" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -87,7 +88,7 @@
                                 <DataGridTextColumn Header="Runtime" Binding="{Binding Software.Name}" Width="2*" />
                                 <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.2*" />
                                 <DataGridTextColumn Header="Source" Binding="{Binding Software.Source}" Width="1.5*" />
-                                <DataGridTextColumn Header="Emplacement" Binding="{Binding Software.InstallLocation}" Width="2.5*" />
+                                <DataGridTextColumn Header="{loc:Tr Ui_Location}" Binding="{Binding Software.InstallLocation}" Width="2.5*" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -106,9 +107,9 @@
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Produit" Binding="{Binding Software.Name}" Width="2.5*" />
+                                <DataGridTextColumn Header="{loc:Tr Ui_Product}" Binding="{Binding Software.Name}" Width="2.5*" />
                                 <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.5*" />
-                                <DataGridTextColumn Header="Emplacement" Binding="{Binding Software.InstallLocation}" Width="3*" />
+                                <DataGridTextColumn Header="{loc:Tr Ui_Location}" Binding="{Binding Software.InstallLocation}" Width="3*" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
@@ -119,7 +120,7 @@
                     <TabItem.Header>
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="ConsoleLine" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Compilateurs &amp; CLI" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Compilers_CLI}" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
                     <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
@@ -127,9 +128,9 @@
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Outil" Binding="{Binding Software.Name}" Width="2*" />
+                                <DataGridTextColumn Header="{loc:Tr Ui_Tool}" Binding="{Binding Software.Name}" Width="2*" />
                                 <DataGridTextColumn Header="Version" Binding="{Binding Software.DisplayVersion}" Width="1.2*" />
-                                <DataGridTextColumn Header="Éditeur / Projet" Binding="{Binding Software.Publisher}" Width="2*" />
+                                <DataGridTextColumn Header="{loc:Tr Ui_Publisher_Project}" Binding="{Binding Software.Publisher}" Width="2*" />
                                 <DataGridTextColumn Header="Source" Binding="{Binding Software.Source}" Width="1.5*" />
                             </DataGrid.Columns>
                         </DataGrid>
@@ -141,7 +142,7 @@
                     <TabItem.Header>
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="FolderClockOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Caches (Dev &amp; Jeux)" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Caches_Dev_Games}" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
                     <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
@@ -159,26 +160,26 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <materialDesign:PackIcon Kind="DatabaseOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Text="Espace total des caches récupérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Total_recoverable_cache_space}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding TotalCacheSizeFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                                         <Button Command="{Binding ExplainAllCachesCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" Margin="0,0,6,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="RobotOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Impact du nettoyage" VerticalAlignment="Center" />
+                                                <TextBlock Text="{loc:Tr Ui_Cleanup_Impact}" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
                                         <Button Command="{Binding ScanDevCachesCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" Margin="0,0,6,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+                                                <TextBlock Text="{loc:Tr Ui_Refresh}" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
                                         <Button Command="{Binding CleanAllCachesCommand}" Style="{StaticResource DangerButton}" Height="30" Padding="12,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="Vider tous les caches" VerticalAlignment="Center" />
+                                                <TextBlock Text="{loc:Tr Ui_Clear_All_Caches}" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
@@ -190,7 +191,7 @@
                                       Style="{StaticResource ModernDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Cache" Binding="{Binding Name}" Width="1.8*" />
-                                    <DataGridTemplateColumn Header="Catégorie" Width="1.2*">
+                                    <DataGridTemplateColumn Header="{loc:Tr Ui_Category}" Width="1.2*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Border Background="#232B3D" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
@@ -199,8 +200,8 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Environnement" Binding="{Binding ToolName}" Width="1.2*" />
-                                    <DataGridTemplateColumn Header="Taille" Width="1*">
+                                    <DataGridTextColumn Header="{loc:Tr Ui_Environment}" Binding="{Binding ToolName}" Width="1.2*" />
+                                    <DataGridTemplateColumn Header="{loc:Tr Ui_Size}" Width="1*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" 
@@ -210,7 +211,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Emplacement" Binding="{Binding Path}" Width="2.2*" />
+                                    <DataGridTextColumn Header="{loc:Tr Ui_Location}" Binding="{Binding Path}" Width="2.2*" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>
@@ -222,7 +223,7 @@
                     <TabItem.Header>
                         <StackPanel Orientation="Horizontal">
                             <materialDesign:PackIcon Kind="PowerSettings" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                            <TextBlock Text="Démarrage Windows" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Windows_Startup}" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
                     <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
@@ -240,12 +241,12 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Text="Applications configurées dans le registre Windows Run (Démarrage automatique) :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_Applications_configured_in_Windows_R}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <Button Grid.Column="1" Command="{Binding ScanStartupProgramsCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0">
                                         <StackPanel Orientation="Horizontal">
                                             <materialDesign:PackIcon Kind="Refresh" Width="14" Height="14" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Actualiser" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_Refresh}" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </Grid>
@@ -255,8 +256,8 @@
                                       Style="{StaticResource ModernDataGrid}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Application" Binding="{Binding Name}" Width="1.8*" />
-                                    <DataGridTextColumn Header="Portée" Binding="{Binding Location}" Width="1.2*" />
-                                    <DataGridTextColumn Header="Ligne de commande exécutée" Binding="{Binding Command}" Width="3.5*" />
+                                    <DataGridTextColumn Header="{loc:Tr Ui_Scope}" Binding="{Binding Location}" Width="1.2*" />
+                                    <DataGridTextColumn Header="{loc:Tr Ui_Command_Executed}" Binding="{Binding Command}" Width="3.5*" />
                                 </DataGrid.Columns>
                             </DataGrid>
                         </Grid>
@@ -294,22 +295,22 @@
                                         Style="{StaticResource SecondaryButton}" 
                                         Width="28" Height="28" Padding="0" 
                                         VerticalAlignment="Top" HorizontalAlignment="Right"
-                                        ToolTip="Fermer les détails">
+                                        ToolTip="{loc:Tr Ui_Close_details}">
                                     <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
                                 </Button>
                             </Grid>
 
-                            <TextBlock Text="DÉPENDANCES ET USAGE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{loc:Tr Ui_DEPENDENCIES_USAGE}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                             <TextBox Text="{Binding SelectedDevTool.KnownDependencies, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,12" />
 
-                            <TextBlock Text="MÉTHODE DE DÉSINSTALLATION CONSEILLÉE" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{loc:Tr Ui_RECOMMENDED_UNINSTALL_METHOD}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                             <TextBox Text="{Binding SelectedDevTool.RecommendedUninstallMethod, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource WarningBrush}" FontSize="12" Margin="0,0,0,14" />
 
                             <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,14" />
 
                             <!-- Vérification en direct par CLI -->
-                            <TextBlock Text="VÉRIFICATION EN DIRECT" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
-                            <TextBlock Text="Commande de test :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                            <TextBlock Text="{loc:Tr Ui_LIVE_CHECK}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_Test_command_2}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
                             <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,4,0,8">
                                 <TextBox Text="{Binding SelectedDevTool.VerificationCommand, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="#38BDF8" FontFamily="Consolas" FontSize="12" />
                             </Border>
@@ -317,12 +318,12 @@
                             <Button Command="{Binding TestCliCommandCommand}" Style="{StaticResource PrimaryButton}" Height="34" Margin="0,0,0,12">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <materialDesign:PackIcon Kind="Play" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Tester la commande" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Test_Command}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
 
                             <!-- Sortie console -->
-                            <TextBlock Text="Sortie console retournée :" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4" />
+                            <TextBlock Text="{loc:Tr Ui_Console_output}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4" />
                             <Border Background="#0B0E14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" MinHeight="100">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <TextBox Text="{Binding CliTestOutput, Mode=OneWay, TargetNullValue='Cliquez sur Tester pour exécuter la commande.'}" 
@@ -352,7 +353,7 @@
                                         Style="{StaticResource SecondaryButton}" 
                                         Width="28" Height="28" Padding="0" 
                                         VerticalAlignment="Top" HorizontalAlignment="Right"
-                                        ToolTip="Fermer les détails">
+                                        ToolTip="{loc:Tr Ui_Close_details}">
                                     <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
                                 </Button>
                             </Grid>
@@ -361,13 +362,13 @@
                             <Border Background="#1F1B12" BorderBrush="#854D0E" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="TrashCanOutline" Width="16" Height="16" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                    <TextBlock Text="Espace récupérable : " Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Recoverable_space}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
                                     <TextBlock Text="{Binding SelectedCache.SizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource WarningBrush}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
 
                             <!-- Emplacement avec sélection du texte -->
-                            <TextBlock Text="EMPLACEMENT DU DOSSIER" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBlock Text="{loc:Tr Ui_FOLDER_LOCATION}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
                             <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,0,0,12">
                                 <TextBox Text="{Binding SelectedCache.Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
                             </Border>
@@ -379,7 +380,7 @@
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                         <materialDesign:PackIcon Kind="RobotOutline" Width="16" Height="16" Foreground="#A5BEFF" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                        <TextBlock Text="CONSEILLER IA — RISQUES &amp; IMPACT" Foreground="#A5BEFF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <TextBlock Text="{loc:Tr Ui_AI_ADVISOR_RISKS_IMPACT}" Foreground="#A5BEFF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
                                     </StackPanel>
 
                                     <!-- Réponse de l'IA (texte sélectionnable) -->
@@ -395,7 +396,7 @@
                                             Height="28" Padding="10,0" FontSize="11" HorizontalAlignment="Left">
                                         <StackPanel Orientation="Horizontal">
                                             <materialDesign:PackIcon Kind="Refresh" Width="13" Height="13" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="Actualiser l'analyse IA" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_Refresh_AI_Analysis}" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                 </StackPanel>
@@ -407,7 +408,7 @@
                                     Height="32" Margin="0,0,0,8">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <materialDesign:PackIcon Kind="FolderOpenOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Ouvrir le dossier du cache" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Open_Cache_Folder}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
 
@@ -416,7 +417,7 @@
                                     Height="32">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                     <materialDesign:PackIcon Kind="DeleteSweepOutline" Width="15" Height="15" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <TextBlock Text="Vider ce cache maintenant" VerticalAlignment="Center" />
+                                    <TextBlock Text="{loc:Tr Ui_Clear_This_Cache_Now}" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
                         </StackPanel>

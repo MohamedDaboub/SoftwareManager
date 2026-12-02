@@ -1,0 +1,80 @@
+name: Nightly Build & Pre-release
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/**'
+      - 'Directory.Build.props'
+
+permissions:
+  contents: write
+
+jobs:
+  nightly:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compute next Nightly SemVer version
+        id: meta
+        shell: pwsh
+        run: |
+          [xml]$props = Get-Content Directory.Build.props
+          $baseVer = $props.Project.PropertyGroup.Version | Select-Object -First 1
+          if ([string]::IsNullOrWhiteSpace($baseVer)) { $baseVer = "0.0.2" }
+          $cleanBase = ($baseVer -split '-')[0]
+          $parts = $cleanBase.Split('.')
+          $nextPatch = [int]$parts[2] + 1
+          $nextBase = "$($parts[0]).$($parts[1]).$nextPatch"
+          $stamp = (Get-Date).ToUniversalTime().ToString("yyyyMMddHHmm")
+          $ver = "$nextBase-nightly.$stamp"
+          $tag = "v$ver"
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+          echo "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Restore & Test
+        run: |
+          dotnet restore SoftwareManager.slnx
+          dotnet test SoftwareManager.slnx -c Release --no-restore
+
+      - name: Publish Nightly (win-x64)
+        run: |
+          dotnet publish src/Application.UI/Application.UI.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:Version=${{ steps.meta.outputs.version }} `
+            -p:PublishSingleFile=false `
+            -o out/publish
+
+      - name: Package Nightly ZIP & SHA-256
+        shell: pwsh
+        run: |
+          $zipName = "SoftwareManager-${{ steps.meta.outputs.tag }}-win-x64.zip"
+          Compress-Archive -Path "out/publish/*" -DestinationPath $zipName -Force
+          $hash = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zipName" | Out-File -FilePath "$zipName.sha256" -Encoding ascii
+
+      - name: Publish Nightly GitHub Pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: SoftwareManager Nightly (${{ steps.meta.outputs.tag }})
+          prerelease: true
+          generate_release_notes: true
+          body: |
+            Automated Nightly pre-release build from `main` commit `${{ github.sha }}`.
+            Select **Nightly** in SoftwareManager Settings to receive automatic Nightly updates.
+          files: |
+            SoftwareManager-*.zip
+            SoftwareManager-*.zip.sha256

@@ -587,10 +587,29 @@ public partial class SoftwareListViewModel : ObservableObject
     {
         if (SelectedSoftware == null) return;
         var pkgId = SelectedSoftware.PackageId ?? SelectedSoftware.Name;
+        bool hasExactId = !string.IsNullOrWhiteSpace(SelectedSoftware.PackageId);
+
+        var (mgrLabel, exePath, args) = SelectedSoftware.InstallationKind switch
+        {
+            InstallationKind.Chocolatey => (
+                "Chocolatey",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "chocolatey", "bin", "choco.exe") is var c && File.Exists(c) ? c : "choco.exe",
+                $"upgrade {pkgId} -y"),
+            InstallationKind.Scoop => (
+                "Scoop",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "scoop", "shims", "scoop.cmd") is var sc && File.Exists(sc) ? sc : "scoop.cmd",
+                $"update {pkgId}"),
+            _ => (
+                "WinGet",
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "WindowsApps", "winget.exe") is var w && File.Exists(w) ? w : "winget.exe",
+                hasExactId
+                    ? $"upgrade --id \"{pkgId}\" --exact --accept-source-agreements --accept-package-agreements"
+                    : $"upgrade --name \"{pkgId}\" --accept-source-agreements --accept-package-agreements")
+        };
 
         if (!_dialogService.ShowConfirmation(
             "Mise à jour 1-clic",
-            $"Voulez-vous mettre à jour « {SelectedSoftware.Name} » vers la version {SelectedSoftware.AvailableVersion ?? "la plus récente"} via Winget ?"))
+            $"Voulez-vous mettre à jour « {SelectedSoftware.Name} » vers la version {SelectedSoftware.AvailableVersion ?? "la plus récente"} via {mgrLabel} ?"))
         {
             return;
         }
@@ -602,8 +621,8 @@ public partial class SoftwareListViewModel : ObservableObject
         {
             var psi = new ProcessStartInfo
             {
-                FileName = "winget.exe",
-                Arguments = $"upgrade --id \"{pkgId}\" --accept-source-agreements --accept-package-agreements",
+                FileName = exePath,
+                Arguments = args,
                 UseShellExecute = true
             };
 
@@ -613,6 +632,22 @@ public partial class SoftwareListViewModel : ObservableObject
                 await p.WaitForExitAsync();
                 if (p.ExitCode == 0)
                 {
+                    if (_recoveryService != null)
+                    {
+                        await _recoveryService.RecordOperationAsync(new RecoveryOperationRecord(
+                            Id: Guid.NewGuid().ToString("N"),
+                            Timestamp: DateTime.Now,
+                            OperationKind: RecoveryOperationKind.PackageUpgrade,
+                            TargetName: SelectedSoftware.Name,
+                            TargetDetails: $"{SelectedSoftware.DisplayVersion ?? "?"} ➔ {SelectedSoftware.AvailableVersion ?? "Dernière"} ({mgrLabel})",
+                            BackupFilePath: null,
+                            IsReversible: false,
+                            ReinstallCommand: hasExactId ? $"{mgrLabel.ToLowerInvariant()} upgrade {pkgId}" : null,
+                            OfficialWebsiteUrl: null,
+                            RecoveryInstructions: $"Mise à jour effectuée via {mgrLabel}.",
+                            SafetyNotice: "Mise à jour logicielle officielle."));
+                    }
+
                     _dialogService.ShowMessage("Mise à jour réussie", $"« {SelectedSoftware.Name} » a été mis à jour.");
                     await _refreshParentCallback();
                 }
