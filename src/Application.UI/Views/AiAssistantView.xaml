@@ -12,8 +12,8 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=viewmodels:AiAssistantViewModel}"
              d:DesignHeight="760" d:DesignWidth="1100"
-             Background="{StaticResource BgDarkBrush}"
-             Foreground="{StaticResource TextPrimaryBrush}">
+             Background="{DynamicResource BgDarkBrush}"
+             Foreground="{DynamicResource TextPrimaryBrush}">
 
     <UserControl.Resources>
         <converters:BoolToVisibilityConverter x:Key="CustomBoolToVis" />
@@ -27,9 +27,9 @@
         <!-- Champ de saisie du chat : sans cadre, le cadre est porté par le conteneur -->
         <Style x:Key="ChatInputBox" TargetType="TextBox">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-            <Setter Property="CaretBrush" Value="{StaticResource PrimaryAccentBrush}" />
-            <Setter Property="SelectionBrush" Value="{StaticResource PrimaryAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource PrimaryAccentBrush}" />
             <Setter Property="FontSize" Value="13.5" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="TextWrapping" Value="Wrap" />
@@ -51,7 +51,7 @@
             <Setter Property="Width" Value="6" />
             <Setter Property="Height" Value="6" />
             <Setter Property="Margin" Value="0,0,5,0" />
-            <Setter Property="Fill" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Fill" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="Opacity" Value="0.25" />
         </Style>
 
@@ -77,8 +77,8 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
-                    <materialDesign:PackIcon Kind="RobotOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                    <materialDesign:PackIcon Kind="RobotOutline" Width="22" Height="22" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{loc:Tr Ui_AI_Assistant_Ethical_Advisor}" Style="{StaticResource PageTitle}" FontSize="18" />
@@ -94,7 +94,7 @@
                              Fill="{Binding ProviderState, Converter={StaticResource AiStateBrush}}" />
                     <TextBlock Text="{Binding ProviderLabel}" FontSize="12.5" VerticalAlignment="Center" MaxWidth="260" TextTrimming="CharacterEllipsis" />
                     <materialDesign:PackIcon Kind="Tune" Width="15" Height="15" Margin="10,0,0,0"
-                                            Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                            Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                 </StackPanel>
             </Button>
         </Grid>
@@ -119,25 +119,25 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource InputBgBrush}" Margin="0,0,12,0"
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource InputBgBrush}" Margin="0,0,12,0"
                             Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}">
                         <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" Width="20" Height="20"
                                RenderOptions.BitmapScalingMode="HighQuality" />
                     </Border>
-                    <Border Width="30" Height="30" CornerRadius="8" Background="{StaticResource InputBgBrush}" Margin="0,0,12,0"
+                    <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource InputBgBrush}" Margin="0,0,12,0"
                             Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
-                        <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <materialDesign:PackIcon Kind="Magnify" Width="16" Height="16" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left">
                         <TextBlock Text="{loc:Tr Ui_Choose_an_application}"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
                                    FontWeight="Medium" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="330"
                                    Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}" />
                         <TextBlock Text="{Binding SelectedSoftware.Name}"
                                    FontWeight="SemiBold" FontSize="13.5" TextTrimming="CharacterEllipsis" MaxWidth="330"
                                    Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}" />
-                        <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="330"
+                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" MaxWidth="330"
                                    Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}}">
                             <Run Text="{Binding SelectedSoftware.Publisher, Mode=OneWay, TargetNullValue='Éditeur inconnu'}" />
                             <Run Text=" — " />
@@ -146,15 +146,15 @@
                     </StackPanel>
 
                     <materialDesign:PackIcon Grid.Column="2" Kind="ChevronDown" Width="16" Height="16"
-                                            Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                            Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
                 </Grid>
             </Button>
 
             <Popup x:Name="PickerPopup" IsOpen="{Binding IsPickerOpen, Mode=TwoWay}" PlacementTarget="{Binding ElementName=PickerButton}"
                    Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
-                <Border Width="470" Margin="0,0,30,30" Padding="10" Background="{StaticResource CardRaisedBrush}"
-                        BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12"
-                        Effect="{StaticResource PopupShadow}">
+                <Border Width="470" Margin="0,0,30,30" Padding="10" Background="{DynamicResource CardRaisedBrush}"
+                        BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12"
+                        Effect="{DynamicResource PopupShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -185,7 +185,7 @@
                                                Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                            <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                                        TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </Grid>
@@ -198,8 +198,8 @@
         </Grid>
 
         <!-- ═════════ Bandeau d'avertissement ═════════ -->
-        <Border Grid.Row="2" Margin="0,0,0,14" Padding="14,10" CornerRadius="10" Background="{StaticResource WarningSoftBrush}"
-                BorderBrush="{StaticResource WarningBrush}" BorderThickness="1"
+        <Border Grid.Row="2" Margin="0,0,0,14" Padding="14,10" CornerRadius="10" Background="{DynamicResource WarningSoftBrush}"
+                BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1"
                 Visibility="{Binding HasWarning, Converter={StaticResource CustomBoolToVis}}">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -207,18 +207,18 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <materialDesign:PackIcon Grid.Column="0" Kind="AlertCircleOutline" Foreground="{StaticResource WarningBrush}" Margin="0,1,12,0" VerticalAlignment="Top" Width="18" Height="18" />
+                <materialDesign:PackIcon Grid.Column="0" Kind="AlertCircleOutline" Foreground="{DynamicResource WarningBrush}" Margin="0,1,12,0" VerticalAlignment="Top" Width="18" Height="18" />
                 <TextBlock Grid.Column="1" Text="{Binding WarningText}" Style="{StaticResource BodyText}" FontSize="12.5" LineHeight="18"
                            VerticalAlignment="Center" />
                 <Button Grid.Column="2" Content="{loc:Tr Ui_Open_Settings}" Command="{Binding OpenSettingsCommand}"
-                        Style="{StaticResource GhostButton}" Margin="12,0,0,0" Foreground="{StaticResource WarningBrush}" />
+                        Style="{StaticResource GhostButton}" Margin="12,0,0,0" Foreground="{DynamicResource WarningBrush}" />
             </Grid>
         </Border>
 
         <!-- ═════════ État vide ═════════ -->
         <StackPanel Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="420" Margin="0,0,0,40"
                     Visibility="{Binding HasSoftware, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
-            <Border Width="72" Height="72" CornerRadius="36" Background="{StaticResource AiGradientBrush}" HorizontalAlignment="Center" Margin="0,0,0,20">
+            <Border Width="72" Height="72" CornerRadius="36" Background="{DynamicResource AiGradientBrush}" HorizontalAlignment="Center" Margin="0,0,0,20">
                 <materialDesign:PackIcon Kind="Sparkles" Width="32" Height="32" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <TextBlock Text="{loc:Tr Ui_Choose_an_application}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" />
@@ -252,7 +252,7 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
-                                <Border Width="48" Height="48" CornerRadius="12" Background="{StaticResource InputBgBrush}" Margin="0,0,14,0">
+                                <Border Width="48" Height="48" CornerRadius="12" Background="{DynamicResource InputBgBrush}" Margin="0,0,14,0">
                                     <Image Source="{Binding SelectedSoftware, Converter={StaticResource SoftwareToIconConverter}}" Width="30" Height="30"
                                            RenderOptions.BitmapScalingMode="HighQuality" />
                                 </Border>
@@ -278,12 +278,12 @@
 
                             <!-- Rôle -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <materialDesign:PackIcon Kind="LightbulbOutline" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                <materialDesign:PackIcon Kind="LightbulbOutline" Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{loc:Tr Ui_What_it_does}" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.Summary}" Style="{StaticResource BodyText}" />
-                            <TextBlock Style="{StaticResource MutedText}" Foreground="#CBD5E1" Margin="0,8,0,0">
-                                <Run Text="{loc:Tr Ui_Audience}" FontWeight="SemiBold" Foreground="{StaticResource PrimaryAccentBrush}" /><Run Text="{Binding CurrentAnalysis.TargetAudience, Mode=OneWay}" />
+                            <TextBlock Style="{StaticResource MutedText}" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,8,0,0">
+                                <Run Text="{loc:Tr Ui_Audience}" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryAccentBrush}" /><Run Text="{Binding CurrentAnalysis.TargetAudience, Mode=OneWay}" />
                             </TextBlock>
 
                             <Separator Margin="0,16,0,16" />
@@ -300,7 +300,7 @@
 
                             <!-- Impact -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <materialDesign:PackIcon Kind="LightningBoltOutline" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                <materialDesign:PackIcon Kind="LightningBoltOutline" Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{loc:Tr Ui_System_Impact}" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.SystemImpact}" Style="{StaticResource BodyText}" />
@@ -309,7 +309,7 @@
 
                             <!-- Disque -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                <materialDesign:PackIcon Kind="Harddisk" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                <materialDesign:PackIcon Kind="Harddisk" Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{loc:Tr Ui_Disk_Space_0CE7}" Style="{StaticResource DossierTitle}" />
                             </StackPanel>
                             <TextBlock Text="{Binding CurrentAnalysis.DiskOptimizationTips}" Style="{StaticResource BodyText}" />
@@ -318,14 +318,14 @@
                             <StackPanel Visibility="{Binding CurrentAnalysis.Alternatives, Converter={StaticResource NullToVis}}">
                                 <Separator Margin="0,16,0,16" />
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <materialDesign:PackIcon Kind="SwapHorizontal" Width="16" Height="16" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
+                                    <materialDesign:PackIcon Kind="SwapHorizontal" Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,9,0" VerticalAlignment="Center" />
                                     <TextBlock Text="Alternatives" Style="{StaticResource DossierTitle}" />
                                 </StackPanel>
                                 <TextBlock Text="{Binding CurrentAnalysis.Alternatives}" Style="{StaticResource BodyText}" />
                             </StackPanel>
 
                             <!-- Origine de l'analyse -->
-                            <Border Margin="0,22,0,0" Padding="0,14,0,0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+                            <Border Margin="0,22,0,0" Padding="0,14,0,0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -333,8 +333,8 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <materialDesign:PackIcon Kind="Sparkles" Width="14" Height="14" Margin="0,0,8,0"
-                                                                Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center" />
-                                        <TextBlock FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center">
+                                                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center">
                                             <Run Text="{loc:Tr Ui_Analysis}" /><Run Text="{Binding CurrentAnalysis.Source, Mode=OneWay}" />
                                         </TextBlock>
                                     </StackPanel>
@@ -368,7 +368,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <materialDesign:PackIcon Kind="ChatOutline" Width="17" Height="17" Foreground="{StaticResource AccentTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                            <materialDesign:PackIcon Kind="ChatOutline" Width="17" Height="17" Foreground="{DynamicResource AccentTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                             <TextBlock Text="{loc:Tr Ui_Chat_with_Assistant}" Style="{StaticResource SectionTitle}" FontSize="14" />
                         </StackPanel>
                         <Button Grid.Column="1" Command="{Binding ClearChatCommand}" Style="{StaticResource GhostButton}" ToolTip="{loc:Tr Ui_Restart_conversation}">
@@ -379,7 +379,7 @@
                         </Button>
                     </Grid>
 
-                    <Border Grid.Row="0" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" VerticalAlignment="Bottom" />
+                    <Border Grid.Row="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" VerticalAlignment="Bottom" />
 
                     <!-- Messages -->
                     <ScrollViewer x:Name="MessagesScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="0">
@@ -388,8 +388,8 @@
                                 <DataTemplate>
                                     <Grid Margin="0,0,0,14">
                                         <!-- Message de l'utilisateur -->
-                                        <Border HorizontalAlignment="Right" MaxWidth="460" Padding="14,10" Background="{StaticResource AccentSoftBrush}"
-                                                BorderBrush="#665B8CFF" BorderThickness="1" CornerRadius="14,14,4,14"
+                                        <Border HorizontalAlignment="Right" MaxWidth="460" Padding="14,10" Background="{DynamicResource AccentSoftBrush}"
+                                                BorderBrush="{DynamicResource TabActiveBorderBrush}" BorderThickness="1" CornerRadius="14,14,4,14"
                                                 Visibility="{Binding IsAssistant, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
                                             <TextBox Text="{Binding Text, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" FontSize="13.5" />
                                         </Border>
@@ -401,27 +401,27 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
 
-                                            <Border Width="30" Height="30" CornerRadius="15" Background="{StaticResource AiGradientBrush}"
+                                            <Border Width="30" Height="30" CornerRadius="15" Background="{DynamicResource AiGradientBrush}"
                                                     VerticalAlignment="Top" Margin="0,2,12,0">
                                                 <materialDesign:PackIcon Kind="Sparkles" Width="16" Height="16" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
 
                                             <StackPanel Grid.Column="1" HorizontalAlignment="Left" MaxWidth="640">
-                                                <Border Padding="16,14" CornerRadius="4,12,12,12" BorderThickness="1" BorderBrush="#2D3A54" Background="#162032">
+                                                <Border Padding="16,14" CornerRadius="4,12,12,12" BorderThickness="1" BorderBrush="{DynamicResource BorderStrongBrush}" Background="{DynamicResource InfoSoftBrush}">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsError}" Value="True">
-                                                                    <Setter Property="Background" Value="{StaticResource DangerSoftBrush}" />
-                                                                    <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
+                                                                    <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                                                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
                                                     <Grid>
                                                         <RichTextBox controls:MarkdownText.Source="{Binding Text}" Background="Transparent" BorderThickness="0"
-                                                                     Padding="0" FontSize="13.5" Foreground="#F8FAFC"
-                                                                     SelectionBrush="{StaticResource PrimaryAccentBrush}" IsReadOnly="True"
+                                                                     Padding="0" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                     SelectionBrush="{DynamicResource PrimaryAccentBrush}" IsReadOnly="True"
                                                                      VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled"
                                                                      FocusVisualStyle="{x:Null}" />
 
@@ -468,7 +468,7 @@
                                                 <!-- Pied de message : origine + copier -->
                                                 <StackPanel Orientation="Horizontal" Margin="4,4,0,0"
                                                             Visibility="{Binding IsStreaming, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
-                                                    <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Center"
+                                                    <TextBlock Text="{Binding Source}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                                                                Visibility="{Binding Source, Converter={StaticResource NullToVis}}" />
                                                     <Button Style="{StaticResource GhostButton}" Padding="6,3" Margin="6,0,0,0" ToolTip="{loc:Tr Ui_Copy_response}"
                                                             Command="{Binding DataContext.CopyMessageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -499,7 +499,7 @@
                                         CommandParameter="{Binding}">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                         <materialDesign:PackIcon Kind="HelpCircleOutline" Width="13" Height="13" Margin="0,0,6,0"
-                                                                Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" />
+                                                                Foreground="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" />
                                         <TextBlock Text="{Binding}" VerticalAlignment="Center" FontSize="12" />
                                     </StackPanel>
                                 </Button>
@@ -509,12 +509,12 @@
 
                     <!-- Saisie -->
                     <StackPanel Grid.Row="3" Margin="16,4,16,14">
-                        <Border Background="#101724" BorderBrush="#24334B" BorderThickness="1" CornerRadius="12" Padding="14,6,6,6">
+                        <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="12" Padding="14,6,6,6">
                             <Border.Style>
                                 <Style TargetType="Border">
                                     <Style.Triggers>
                                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                            <Setter Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
+                                            <Setter Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
                                         </Trigger>
                                     </Style.Triggers>
                                 </Style>
@@ -530,7 +530,7 @@
                                              Text="{Binding CurrentQuestion, UpdateSourceTrigger=PropertyChanged}"
                                              PreviewKeyDown="OnQuestionKeyDown" />
                                     <TextBlock Text="{loc:Tr Ui_Ask_a_question_about_this_software}" IsHitTestVisible="False" FontSize="13.5"
-                                               Foreground="#64748B" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"
                                                Visibility="{Binding CurrentQuestion, Converter={StaticResource NullToVis}, ConverterParameter=invert}" />
                                 </Grid>
 
@@ -547,9 +547,9 @@
                             </Grid>
                         </Border>
 
-                        <TextBlock Margin="4,6,0,0" FontSize="11" Foreground="{StaticResource TextMutedBrush}">
+                        <TextBlock Margin="4,6,0,0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}">
                             <Run Text="{loc:Tr Ui_Press_Enter_to_send_Shift_Enter_for}" />
-                            <Run Text="{Binding StatusText, Mode=OneWay}" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <Run Text="{Binding StatusText, Mode=OneWay}" Foreground="{DynamicResource TextSecondaryBrush}" />
                         </TextBlock>
                     </StackPanel>
                 </Grid>

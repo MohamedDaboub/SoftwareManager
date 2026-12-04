@@ -536,14 +536,18 @@ public sealed class SnapshotEngine
     }
     public SnapshotDiff ComputeDiff(SystemSnapshot before, SystemSnapshot after, string diffName)
     {
-        var beforeFiles = before.Files.ToDictionary(f => f.FullPath, StringComparer.OrdinalIgnoreCase);
-        var afterFiles = after.Files.ToDictionary(f => f.FullPath, StringComparer.OrdinalIgnoreCase);
+        var beforeFiles = before.Files
+            .GroupBy(f => f.FullPath, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+        var afterFiles = after.Files
+            .GroupBy(f => f.FullPath, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 
         var addedFiles = new List<SnapshotFileEntry>();
         var modifiedFiles = new List<SnapshotFileEntry>();
         var deletedFiles = new List<string>();
 
-        foreach (var af in after.Files)
+        foreach (var af in afterFiles.Values)
         {
             if (beforeFiles.TryGetValue(af.FullPath, out var bf))
             {
@@ -558,7 +562,7 @@ public sealed class SnapshotEngine
             }
         }
 
-        foreach (var bf in before.Files)
+        foreach (var bf in beforeFiles.Values)
         {
             if (!afterFiles.ContainsKey(bf.FullPath))
             {
@@ -566,7 +570,9 @@ public sealed class SnapshotEngine
             }
         }
 
-        var beforeReg = before.RegistryKeys.ToDictionary(r => r.KeyPath, StringComparer.OrdinalIgnoreCase);
+        var beforeReg = before.RegistryKeys
+            .GroupBy(r => r.KeyPath, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var addedReg = new List<SnapshotRegistryEntry>();
 
         foreach (var ar in after.RegistryKeys)
@@ -732,6 +738,12 @@ public sealed class SnapshotEngine
             return false;
         }
 
+        var guardPath = view == RegistryView.Registry32 && !restPart.Contains("Wow6432Node", StringComparison.OrdinalIgnoreCase)
+            ? restPart.Replace("Software\\", @"Software\Wow6432Node\", StringComparison.OrdinalIgnoreCase)
+            : restPart;
+        if (RegistryGuard.IsProtectedKey(guardPath))
+            return false;
+
         // Le sous-dossier à supprimer est la dernière partie
         var lastSlash = restPart.LastIndexOf('\\');
         if (lastSlash < 0) return false;
@@ -750,10 +762,17 @@ public sealed class SnapshotEngine
         return false;
     }
 
+    private static string SafeStorageFilePath(string folder, string id)
+    {
+        if (string.IsNullOrWhiteSpace(id) || id.Contains("..") || id.Contains('/') || id.Contains('\\'))
+            throw new ArgumentException("Identifiant de stockage invalide.", nameof(id));
+        return Path.Combine(folder, $"{Path.GetFileName(id)}.json");
+    }
+
     // Gestion de la persistance des instantanés
     public async Task SaveSnapshotAsync(SystemSnapshot snapshot)
     {
-        var filePath = Path.Combine(_snapshotsDir, $"{snapshot.Id}.json");
+        var filePath = SafeStorageFilePath(_snapshotsDir, snapshot.Id);
         await using var stream = File.Create(filePath);
         await JsonSerializer.SerializeAsync(stream, snapshot, _jsonOptions);
     }
@@ -787,7 +806,7 @@ public sealed class SnapshotEngine
     {
         await Task.Run(() =>
         {
-            var filePath = Path.Combine(_snapshotsDir, $"{snapshotId}.json");
+            var filePath = SafeStorageFilePath(_snapshotsDir, snapshotId);
             if (File.Exists(filePath)) File.Delete(filePath);
         });
     }
@@ -795,7 +814,7 @@ public sealed class SnapshotEngine
     // Gestion de la persistance des diffs (traces d'installation)
     public async Task SaveDiffAsync(SnapshotDiff diff)
     {
-        var filePath = Path.Combine(_diffsDir, $"{diff.DiffId}.json");
+        var filePath = SafeStorageFilePath(_diffsDir, diff.DiffId);
         await using var stream = File.Create(filePath);
         await JsonSerializer.SerializeAsync(stream, diff, _jsonOptions);
     }
@@ -829,7 +848,7 @@ public sealed class SnapshotEngine
     {
         await Task.Run(() =>
         {
-            var filePath = Path.Combine(_diffsDir, $"{diffId}.json");
+            var filePath = SafeStorageFilePath(_diffsDir, diffId);
             if (File.Exists(filePath)) File.Delete(filePath);
         });
     }

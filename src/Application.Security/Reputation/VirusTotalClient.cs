@@ -5,13 +5,16 @@ using System.Text.Json;
 
 namespace Application.Security.Reputation;
 
-public sealed class VirusTotalClient : IVirusTotalClient
+public sealed class VirusTotalClient : IVirusTotalClient, IDisposable
 {
     private readonly HttpClient _httpClient;
+    private readonly bool _ownsHttpClient;
     private readonly ConcurrentDictionary<string, ReputationReport> _cache = new(StringComparer.OrdinalIgnoreCase);
+    private DateTimeOffset _cooldownUntilUtc = DateTimeOffset.MinValue;
 
     public VirusTotalClient(HttpClient? httpClient = null)
     {
+        _ownsHttpClient = httpClient == null;
         _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(12) };
     }
 
@@ -21,18 +24,19 @@ public sealed class VirusTotalClient : IVirusTotalClient
         bool hasConsent,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(sha256))
+        var normalizedHash = sha256?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(normalizedHash))
         {
             return new ReputationReport
             {
-                Sha256 = sha256 ?? "",
+                Sha256 = normalizedHash,
                 Verdict = ReputationVerdict.Error,
                 ErrorMessage = "Empreinte SHA-256 manquante."
             };
         }
 
         // Cache en mémoire pour éviter d'épuiser le quota gratuit (4 requêtes/minute)
-        if (_cache.TryGetValue(sha256, out var cached))
+        if (_cache.TryGetValue(normalizedHash, out var cached))
         {
             return cached;
         }
@@ -41,7 +45,7 @@ public sealed class VirusTotalClient : IVirusTotalClient
         {
             return new ReputationReport
             {
-                Sha256 = sha256,
+                Sha256 = normalizedHash,
                 Verdict = ReputationVerdict.ConsentRequired,
                 ErrorMessage = "L'envoi réseau de l'empreinte nécessite votre accord dans les Paramètres."
             };
@@ -51,17 +55,27 @@ public sealed class VirusTotalClient : IVirusTotalClient
         {
             return new ReputationReport
             {
-                Sha256 = sha256,
+                Sha256 = normalizedHash,
                 Verdict = ReputationVerdict.NotConfigured,
                 ErrorMessage = "Aucune clé API renseignée. Ajoutez votre clé dans l'onglet Paramètres."
             };
         }
 
+        if (DateTimeOffset.UtcNow < _cooldownUntilUtc)
+        {
+            return new ReputationReport
+            {
+                Sha256 = normalizedHash,
+                Verdict = ReputationVerdict.Error,
+                ErrorMessage = "Quota de requêtes VirusTotal temporairement limité (429). Patientez quelques secondes."
+            };
+        }
+
         try
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, $"https://www.virustotal.com/api/v3/files/{sha256.Trim()}");
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"https://www.virustotal.com/api/v3/files/{normalizedHash}");
             request.Headers.Add("x-apikey", apiKey.Trim());
-            request.Headers.Add("User-Agent", "SoftwareManager/1.8 (Windows Desktop)");
+            request.Headers.Add("User-Agent", "SoftwareManager/0.0.3 (Windows Desktop)");
 
             using var response = await _httpClient.SendAsync(request, ct).ConfigureAwait(false);
 
@@ -69,11 +83,11 @@ public sealed class VirusTotalClient : IVirusTotalClient
             {
                 var unknownReport = new ReputationReport
                 {
-                    Sha256 = sha256,
+                    Sha256 = normalizedHash,
                     Verdict = ReputationVerdict.Unknown,
-                    Permalink = $"https://www.virustotal.com/gui/file/{sha256}"
+                    Permalink = $"https://www.virustotal.com/gui/file/{normalizedHash}"
                 };
-                _cache[sha256] = unknownReport;
+                _cache[normalizedHash] = unknownReport;
                 return unknownReport;
             }
 
@@ -81,7 +95,7 @@ public sealed class VirusTotalClient : IVirusTotalClient
             {
                 return new ReputationReport
                 {
-                    Sha256 = sha256,
+                    Sha256 = normalizedHash,
                     Verdict = ReputationVerdict.Error,
                     ErrorMessage = "Clé API VirusTotal non reconnue ou désactivée par le fournisseur."
                 };
@@ -89,9 +103,10 @@ public sealed class VirusTotalClient : IVirusTotalClient
 
             if (response.StatusCode == (HttpStatusCode)429)
             {
+                _cooldownUntilUtc = DateTimeOffset.UtcNow.AddSeconds(15);
                 return new ReputationReport
                 {
-                    Sha256 = sha256,
+                    Sha256 = normalizedHash,
                     Verdict = ReputationVerdict.Error,
                     ErrorMessage = "Quota de requêtes VirusTotal atteint. Veuillez patienter avant de renouveler."
                 };
@@ -101,7 +116,7 @@ public sealed class VirusTotalClient : IVirusTotalClient
             {
                 return new ReputationReport
                 {
-                    Sha256 = sha256,
+                    Sha256 = normalizedHash,
                     Verdict = ReputationVerdict.Error,
                     ErrorMessage = $"Erreur HTTP VirusTotal : {(int)response.StatusCode} {response.ReasonPhrase}"
                 };
@@ -115,30 +130,29 @@ public sealed class VirusTotalClient : IVirusTotalClient
             {
                 return new ReputationReport
                 {
-                    Sha256 = sha256,
+                    Sha256 = normalizedHash,
                     Verdict = ReputationVerdict.Error,
                     ErrorMessage = "Format de réponse inattendu du service VirusTotal."
                 };
             }
+
+            static int TryReadInt(JsonElement obj, string propName) =>
+                obj.TryGetProperty(propName, out var el) && el.ValueKind == JsonValueKind.Number && el.TryGetInt32(out var val) ? val : 0;
 
             int malicious = 0;
             int suspicious = 0;
             int undetected = 0;
             int harmless = 0;
 
-            if (attributes.TryGetProperty("last_analysis_stats", out var stats))
+            if (attributes.TryGetProperty("last_analysis_stats", out var stats) && stats.ValueKind == JsonValueKind.Object)
             {
-                malicious = stats.TryGetProperty("malicious", out var m) ? m.GetInt32() : 0;
-                suspicious = stats.TryGetProperty("suspicious", out var s) ? s.GetInt32() : 0;
-                undetected = stats.TryGetProperty("undetected", out var u) ? u.GetInt32() : 0;
-                harmless = stats.TryGetProperty("harmless", out var h) ? h.GetInt32() : 0;
+                malicious = TryReadInt(stats, "malicious");
+                suspicious = TryReadInt(stats, "suspicious");
+                undetected = TryReadInt(stats, "undetected");
+                harmless = TryReadInt(stats, "harmless");
             }
 
-            int repScore = 0;
-            if (attributes.TryGetProperty("reputation", out var rep))
-            {
-                repScore = rep.GetInt32();
-            }
+            int repScore = attributes.ValueKind == JsonValueKind.Object ? TryReadInt(attributes, "reputation") : 0;
 
             DateTime? scanDate = null;
             if (attributes.TryGetProperty("last_analysis_date", out var lad) && lad.TryGetInt64(out var epochSec))
@@ -174,7 +188,7 @@ public sealed class VirusTotalClient : IVirusTotalClient
 
             var report = new ReputationReport
             {
-                Sha256 = sha256,
+                Sha256 = normalizedHash,
                 Verdict = verdict,
                 MaliciousCount = malicious,
                 SuspiciousCount = suspicious,
@@ -183,10 +197,10 @@ public sealed class VirusTotalClient : IVirusTotalClient
                 ReputationScore = repScore,
                 LastAnalysisDate = scanDate,
                 TopThreatNames = threats,
-                Permalink = $"https://www.virustotal.com/gui/file/{sha256}"
+                Permalink = $"https://www.virustotal.com/gui/file/{normalizedHash}"
             };
 
-            _cache[sha256] = report;
+            _cache[normalizedHash] = report;
             return report;
         }
         catch (OperationCanceledException)
@@ -197,10 +211,16 @@ public sealed class VirusTotalClient : IVirusTotalClient
         {
             return new ReputationReport
             {
-                Sha256 = sha256,
+                Sha256 = normalizedHash,
                 Verdict = ReputationVerdict.Error,
                 ErrorMessage = $"Échec de connexion au service : {ex.Message}"
             };
         }
+    }
+
+    public void Dispose()
+    {
+        if (_ownsHttpClient)
+            _httpClient.Dispose();
     }
 }

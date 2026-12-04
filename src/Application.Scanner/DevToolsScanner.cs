@@ -195,14 +195,19 @@ public sealed class DevToolsScanner : ISoftwareScanner
 
             string? exePath = ResolveExecutableFromPath(spec.Cmd);
             string? installLoc = ResolveToolRootDirectory(exePath);
+            var arch = exePath != null && exePath.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+                ? VersionParser.DetectPeArchitecture(exePath, installLoc, spec.Name)
+                : CpuArchitecture.Unknown;
+            if (arch == CpuArchitecture.Unknown)
+                arch = Environment.Is64BitOperatingSystem ? CpuArchitecture.X64 : CpuArchitecture.X86;
 
             return new InstalledSoftware
             {
                 Id = spec.Id,
                 Name = spec.Name,
                 Publisher = spec.Publisher,
-                DisplayVersion = spec.VersionExtractor(output),
-                Architecture = CpuArchitecture.X64,
+                DisplayVersion = VersionParser.Normalize(spec.VersionExtractor(output)) ?? spec.VersionExtractor(output),
+                Architecture = arch,
                 InstallationKind = InstallationKind.DevTool,
                 InstallLocation = installLoc,
                 DisplayIcon = exePath,
@@ -279,16 +284,28 @@ public sealed class DevToolsScanner : ISoftwareScanner
             using var process = Process.Start(psi);
             if (process == null) return null;
 
+            using var reg = cts.Token.Register(() =>
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
+            });
+
             var outTask = process.StandardOutput.ReadToEndAsync(cts.Token);
             var errTask = process.StandardError.ReadToEndAsync(cts.Token);
 
-            await process.WaitForExitAsync(cts.Token);
+            await Task.WhenAll(outTask, errTask, process.WaitForExitAsync(cts.Token)).ConfigureAwait(false);
+
+            if (process.ExitCode != 0)
+                return null;
 
             var stdout = await outTask;
             var stderr = await errTask;
 
             var res = string.IsNullOrWhiteSpace(stdout) ? stderr : stdout;
             return res.Trim();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {

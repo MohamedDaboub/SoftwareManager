@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.IO;
-using System.Runtime.InteropServices;
 using Application.Core.Models;
+using Application.Core.Services;
 using Application.Security;
 
 namespace Application.Analysis.Compression;
@@ -9,9 +9,6 @@ namespace Application.Analysis.Compression;
 public sealed class FolderCompressionService : IFolderCompressionService
 {
     private readonly PathGuard _pathGuard;
-
-    [DllImport("kernel32.dll", EntryPoint = "GetCompressedFileSizeW", ExactSpelling = true, SetLastError = true, CharSet = CharSet.Unicode)]
-    private static extern uint GetCompressedFileSize(string lpFileName, out uint lpFileSizeHigh);
 
     public FolderCompressionService(PathGuard pathGuard)
     {
@@ -150,16 +147,19 @@ public sealed class FolderCompressionService : IFolderCompressionService
         long freed = Math.Max(0L, beforePhysical - afterPhysical);
         double pct = beforePhysical > 0 ? (double)freed / beforePhysical * 100.0 : 0.0;
 
+        bool success = exitCode == 0 || (exitCode == 1 && freed > 0);
         return new CompressionExecutionResult
         {
-            Success = exitCode == 0 || exitCode == 1, // 0 = succès, 1 = certains fichiers verrouillés ignorés mais reste compressé
+            Success = success,
             TargetPath = folderPath,
             BeforeSizeBytes = beforePhysical,
             AfterSizeBytes = afterPhysical,
             AlgorithmUsed = algorithm,
             Message = freed > 0
                 ? $"Compression réussie : {CompressibleFolderTarget.FormatBytes(freed)} libérés ({pct:F1} % d'économie réelle)."
-                : "Compression terminée : les fichiers étaient déjà compressés ou peu compressibles."
+                : (success
+                    ? "Compression terminée : les fichiers étaient déjà compressés ou peu compressibles."
+                    : $"Échec de la compression (code compact.exe : {exitCode}). Vérifiez les permissions ou le système de fichiers NTFS.")
         };
     }
 
@@ -196,18 +196,21 @@ public sealed class FolderCompressionService : IFolderCompressionService
         if (!File.Exists(compactExe)) compactExe = "compact.exe";
 
         // Décompression à la fois CompactOS et NTFS classique
-        await RunProcessAsync(compactExe, $"/u /exe /s:\"{folderPath}\" /i /q", ct).ConfigureAwait(false);
-        await RunProcessAsync(compactExe, $"/u /s:\"{folderPath}\" /i /q", ct).ConfigureAwait(false);
+        int exitExe = await RunProcessAsync(compactExe, $"/u /exe /s:\"{folderPath}\" /i /q", ct).ConfigureAwait(false);
+        int exitNtfs = await RunProcessAsync(compactExe, $"/u /s:\"{folderPath}\" /i /q", ct).ConfigureAwait(false);
 
         var (afterLogical, afterPhysical) = await MeasureFolderSizesAsync(folderPath, ct).ConfigureAwait(false);
 
+        bool decompSuccess = exitExe == 0 && exitNtfs == 0;
         return new CompressionExecutionResult
         {
-            Success = true,
+            Success = decompSuccess,
             TargetPath = folderPath,
             BeforeSizeBytes = beforePhysical,
             AfterSizeBytes = afterPhysical,
-            Message = "Décompression terminée : les fichiers ont retrouvé leur état standard d'origine."
+            Message = decompSuccess
+                ? "Décompression terminée : les fichiers ont retrouvé leur état standard d'origine."
+                : $"Décompression partielle ou refusée (codes : {exitExe}/{exitNtfs})."
         };
     }
 
@@ -224,62 +227,8 @@ public sealed class FolderCompressionService : IFolderCompressionService
     {
         return Task.Run(() =>
         {
-            long logical = 0;
-            long physical = 0;
-
-            try
-            {
-                var dir = new DirectoryInfo(folderPath);
-                var stack = new Stack<DirectoryInfo>();
-                stack.Push(dir);
-
-                while (stack.Count > 0)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    var cur = stack.Pop();
-
-                    FileInfo[] files;
-                    try { files = cur.GetFiles(); } catch { continue; }
-
-                    foreach (var f in files)
-                    {
-                        logical += f.Length;
-
-                        // Taille physique réelle allouée sur disque
-                        if (OperatingSystem.IsWindows())
-                        {
-                            uint high;
-                            uint low = GetCompressedFileSize(f.FullName, out high);
-                            if (low != 0xFFFFFFFF || Marshal.GetLastWin32Error() == 0)
-                            {
-                                physical += ((long)high << 32) | low;
-                            }
-                            else
-                            {
-                                physical += f.Length;
-                            }
-                        }
-                        else
-                        {
-                            physical += f.Length;
-                        }
-                    }
-
-                    DirectoryInfo[] subs;
-                    try { subs = cur.GetDirectories(); } catch { continue; }
-                    foreach (var s in subs)
-                    {
-                        if ((s.Attributes & FileAttributes.ReparsePoint) == 0)
-                            stack.Push(s);
-                    }
-                }
-            }
-            catch
-            {
-                // Ignorer les erreurs d'accès partiel
-            }
-
-            return (logical, physical == 0 ? logical : physical);
+            var metrics = NtfsDiskMetrics.MeasureDirectory(folderPath, ct);
+            return (metrics.LogicalBytes, metrics.PhysicalBytes == 0 && metrics.LogicalBytes > 0 ? metrics.LogicalBytes : metrics.PhysicalBytes);
         }, ct);
     }
 
@@ -298,8 +247,20 @@ public sealed class FolderCompressionService : IFolderCompressionService
             using var process = Process.Start(psi);
             if (process == null) return -1;
 
-            await process.WaitForExitAsync(ct).ConfigureAwait(false);
+            using var reg = ct.Register(() =>
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
+            });
+
+            // Drainer stdout et stderr en parallèle pour éviter tout deadlock sur le buffer OS (4 Ko)
+            var outTask = process.StandardOutput.ReadToEndAsync(ct);
+            var errTask = process.StandardError.ReadToEndAsync(ct);
+            await Task.WhenAll(outTask, errTask, process.WaitForExitAsync(ct)).ConfigureAwait(false);
             return process.ExitCode;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch
         {
@@ -310,9 +271,11 @@ public sealed class FolderCompressionService : IFolderCompressionService
     private static bool IsSystemFolder(string path)
     {
         var norm = PathGuard.Normalize(path);
-        var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
-        return norm.StartsWith(win, StringComparison.OrdinalIgnoreCase) ||
-               norm.StartsWith(sys, StringComparison.OrdinalIgnoreCase);
+        var win = PathGuard.Normalize(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
+        var sys = PathGuard.Normalize(Environment.GetFolderPath(Environment.SpecialFolder.System));
+        return norm.Equals(win, StringComparison.OrdinalIgnoreCase) ||
+               norm.StartsWith(win + "\\", StringComparison.OrdinalIgnoreCase) ||
+               norm.Equals(sys, StringComparison.OrdinalIgnoreCase) ||
+               norm.StartsWith(sys + "\\", StringComparison.OrdinalIgnoreCase);
     }
 }

@@ -144,7 +144,8 @@ public class PackageManagerService : IPackageManagerService
             return Array.Empty<PackageSearchResult>();
 
         var results = new List<PackageSearchResult>();
-        var cleanQuery = query.Trim();
+        var cleanQuery = SanitizeCliArgument(query);
+        if (string.IsNullOrWhiteSpace(cleanQuery)) return results;
 
         // 1. WinGet Search
         if (manager == null || manager == PackageManagerKind.WinGet)
@@ -191,21 +192,38 @@ public class PackageManagerService : IPackageManagerService
         PackageManagerKind manager = PackageManagerKind.WinGet,
         CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(packageId)) return null;
+        var safeId = SanitizeCliArgument(packageId);
+        if (string.IsNullOrWhiteSpace(safeId)) return null;
 
         if (manager == PackageManagerKind.WinGet)
         {
             var wingetPath = ResolveWingetPath();
-            var output = await _runCliFunc(wingetPath, $"show --id \"{packageId}\" --exact --accept-source-agreements", ct);
+            var output = await _runCliFunc(wingetPath, $"show --id \"{safeId}\" --exact --accept-source-agreements", ct);
             if (string.IsNullOrWhiteSpace(output))
             {
                 // Essai sans --exact si identifiant contient des spécificités
-                output = await _runCliFunc(wingetPath, $"show \"{packageId}\" --accept-source-agreements", ct);
+                output = await _runCliFunc(wingetPath, $"show \"{safeId}\" --accept-source-agreements", ct);
             }
 
             if (!string.IsNullOrWhiteSpace(output))
             {
-                return ParseWingetDetails(packageId, output);
+                return ParseWingetDetails(safeId, output);
+            }
+        }
+        else if (manager == PackageManagerKind.Scoop)
+        {
+            var scoopOut = await _runCliFunc(ResolveScoopPath(), $"info \"{safeId}\"", ct);
+            if (!string.IsNullOrWhiteSpace(scoopOut))
+            {
+                return ParseScoopOrChocoInfo(safeId, "Scoop", scoopOut);
+            }
+        }
+        else if (manager == PackageManagerKind.Chocolatey)
+        {
+            var chocoOut = await _runCliFunc(ResolveChocoPath(), $"info \"{safeId}\"", ct);
+            if (!string.IsNullOrWhiteSpace(chocoOut))
+            {
+                return ParseScoopOrChocoInfo(safeId, "Chocolatey", chocoOut);
             }
         }
 
@@ -234,21 +252,22 @@ public class PackageManagerService : IPackageManagerService
             safetyNotes.Insert(0, "⚠️ Avertissement de conflit : Une version classique non gérée a été détectée. Vérifiez que l'ancienne version est désinstallée pour éviter les doublons de chemins.");
         }
 
+        var safeId = SanitizeCliArgument(packageId);
         var (fileName, args, elev) = manager switch
         {
-            PackageManagerKind.WinGet => (ResolveWingetPath(), $"install --id \"{packageId}\" --exact --accept-package-agreements --accept-source-agreements", true),
-            PackageManagerKind.Scoop => (ResolveScoopPath(), $"install \"{packageId}\"", false),
-            PackageManagerKind.Chocolatey => (ResolveChocoPath(), $"install \"{packageId}\" -y", true),
-            _ => (ResolveWingetPath(), $"install --id \"{packageId}\"", true)
+            PackageManagerKind.WinGet => (ResolveWingetPath(), $"install --id \"{safeId}\" --exact --accept-package-agreements --accept-source-agreements", true),
+            PackageManagerKind.Scoop => (ResolveScoopPath(), $"install \"{safeId}\"", false),
+            PackageManagerKind.Chocolatey => (ResolveChocoPath(), $"install \"{safeId}\" -y", true),
+            _ => (ResolveWingetPath(), $"install --id \"{safeId}\"", true)
         };
 
         return new PackageOperationPlan(
-            Title: $"Installation de « {packageId} » via {manager}",
+            Title: $"Installation de « {safeId} » via {manager}",
             ManagerKind: manager,
             Type: PackageOperationType.Install,
             FileName: fileName,
             Arguments: args,
-            PackageId: packageId,
+            PackageId: safeId,
             RequiresElevation: elev,
             PlannedSteps: steps,
             SafetyNotes: safetyNotes);
@@ -275,12 +294,13 @@ public class PackageManagerService : IPackageManagerService
             safetyNotes.Insert(0, $"⚠️ Risque de conflit détecté : {update.ConflictWarning}");
         }
 
+        var safeId = SanitizeCliArgument(update.PackageId);
         var (fileName, args, elev) = update.ManagerKind switch
         {
-            PackageManagerKind.WinGet => (ResolveWingetPath(), $"upgrade --id \"{update.PackageId}\" --exact --accept-package-agreements --accept-source-agreements", true),
-            PackageManagerKind.Scoop => (ResolveScoopPath(), $"update \"{update.PackageId}\"", false),
-            PackageManagerKind.Chocolatey => (ResolveChocoPath(), $"upgrade \"{update.PackageId}\" -y", true),
-            _ => (ResolveWingetPath(), $"upgrade --id \"{update.PackageId}\"", true)
+            PackageManagerKind.WinGet => (ResolveWingetPath(), $"upgrade --id \"{safeId}\" --exact --accept-package-agreements --accept-source-agreements", true),
+            PackageManagerKind.Scoop => (ResolveScoopPath(), $"update \"{safeId}\"", false),
+            PackageManagerKind.Chocolatey => (ResolveChocoPath(), $"upgrade \"{safeId}\" -y", true),
+            _ => (ResolveWingetPath(), $"upgrade --id \"{safeId}\"", true)
         };
 
         return new PackageOperationPlan(
@@ -298,21 +318,22 @@ public class PackageManagerService : IPackageManagerService
     /// <inheritdoc />
     public PackageOperationPlan PlanUninstall(string packageId, PackageManagerKind manager)
     {
+        var safeId = SanitizeCliArgument(packageId);
         var (fileName, args, elev) = manager switch
         {
-            PackageManagerKind.WinGet => (ResolveWingetPath(), $"uninstall --id \"{packageId}\" --exact --accept-source-agreements", true),
-            PackageManagerKind.Scoop => (ResolveScoopPath(), $"uninstall \"{packageId}\"", false),
-            PackageManagerKind.Chocolatey => (ResolveChocoPath(), $"uninstall \"{packageId}\" -y", true),
-            _ => (ResolveWingetPath(), $"uninstall --id \"{packageId}\"", true)
+            PackageManagerKind.WinGet => (ResolveWingetPath(), $"uninstall --id \"{safeId}\" --exact --accept-source-agreements", true),
+            PackageManagerKind.Scoop => (ResolveScoopPath(), $"uninstall \"{safeId}\"", false),
+            PackageManagerKind.Chocolatey => (ResolveChocoPath(), $"uninstall \"{safeId}\" -y", true),
+            _ => (ResolveWingetPath(), $"uninstall --id \"{safeId}\"", true)
         };
 
         return new PackageOperationPlan(
-            Title: $"Désinstallation de « {packageId} » via {manager}",
+            Title: $"Désinstallation de « {safeId} » via {manager}",
             ManagerKind: manager,
             Type: PackageOperationType.Uninstall,
             FileName: fileName,
             Arguments: args,
-            PackageId: packageId,
+            PackageId: safeId,
             RequiresElevation: elev,
             PlannedSteps: new[]
             {
@@ -333,14 +354,46 @@ public class PackageManagerService : IPackageManagerService
         CancellationToken ct = default)
     {
         var sbOutput = new StringBuilder();
+        var sbLock = new object();
         logProgress?.Report($"[Commande] {plan.FullCommandLine}");
 
         try
         {
+            var (exeFile, exeArgs) = PrepareProcessTarget(plan.FileName, plan.Arguments);
+            bool needUacShell = plan.RequiresElevation &&
+                                plan.ManagerKind == PackageManagerKind.Chocolatey &&
+                                !IsRunningAsAdministrator();
+
+            if (needUacShell)
+            {
+                var uacPsi = new ProcessStartInfo
+                {
+                    FileName = exeFile,
+                    Arguments = exeArgs,
+                    UseShellExecute = true,
+                    Verb = "runas",
+                    CreateNoWindow = true,
+                    WindowStyle = ProcessWindowStyle.Hidden
+                };
+                using var uacProc = Process.Start(uacPsi);
+                if (uacProc == null)
+                    return new PackageExecutionResult(false, null, "", "Impossible de lancer l'outil avec élévation.");
+
+                await uacProc.WaitForExitAsync(ct).ConfigureAwait(false);
+                int uacCode = uacProc.ExitCode;
+                bool uacOk = uacCode == 0 || uacCode == 3010;
+                return new PackageExecutionResult(
+                    Success: uacOk,
+                    ExitCode: uacCode,
+                    Output: sbOutput.ToString(),
+                    ErrorMessage: uacOk ? null : $"La commande élevée s'est terminée avec le code {uacCode}.",
+                    RebootRequired: uacCode == 3010);
+            }
+
             var psi = new ProcessStartInfo
             {
-                FileName = plan.FileName,
-                Arguments = plan.Arguments,
+                FileName = exeFile,
+                Arguments = exeArgs,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8,
@@ -350,12 +403,16 @@ public class PackageManagerService : IPackageManagerService
             };
 
             using var process = new Process { StartInfo = psi, EnableRaisingEvents = true };
+            using var reg = ct.Register(() =>
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
+            });
 
             process.OutputDataReceived += (_, e) =>
             {
                 if (e.Data != null)
                 {
-                    sbOutput.AppendLine(e.Data);
+                    lock (sbLock) { sbOutput.AppendLine(e.Data); }
                     logProgress?.Report(e.Data);
                 }
             };
@@ -364,7 +421,7 @@ public class PackageManagerService : IPackageManagerService
             {
                 if (e.Data != null)
                 {
-                    sbOutput.AppendLine($"[ERR] {e.Data}");
+                    lock (sbLock) { sbOutput.AppendLine($"[ERR] {e.Data}"); }
                     logProgress?.Report($"[ERR] {e.Data}");
                 }
             };
@@ -373,10 +430,12 @@ public class PackageManagerService : IPackageManagerService
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
 
-            await process.WaitForExitAsync(ct);
+            await process.WaitForExitAsync(ct).ConfigureAwait(false);
+            process.WaitForExit(); // Vide les callbacks asynchrones stdout/stderr
 
             int exitCode = process.ExitCode;
-            string fullOut = sbOutput.ToString();
+            string fullOut;
+            lock (sbLock) { fullOut = sbOutput.ToString(); }
 
             bool rebootRequired = exitCode == 3010 || fullOut.Contains("3010") ||
                                   fullOut.Contains("reboot", StringComparison.OrdinalIgnoreCase) ||
@@ -551,18 +610,24 @@ public class PackageManagerService : IPackageManagerService
         if (sepIdx < 0) return list;
 
         string headerLine = sepIdx > 0 ? lines[sepIdx - 1] : string.Empty;
-        int idCol = headerLine.IndexOf("ID", StringComparison.OrdinalIgnoreCase);
-        int verCol = headerLine.IndexOf("Version", StringComparison.OrdinalIgnoreCase);
-        int dispCol = headerLine.IndexOf("Disponible", StringComparison.OrdinalIgnoreCase);
-        if (dispCol < 0) dispCol = headerLine.IndexOf("Available", StringComparison.OrdinalIgnoreCase);
-        int srcCol = headerLine.IndexOf("Source", StringComparison.OrdinalIgnoreCase);
+        var headerMatches = Regex.Matches(headerLine, @"\S+");
+        if (headerMatches.Count > 5)
+        {
+            var gapMatches = Regex.Matches(headerLine, @"(?:^|(?<=\s{2,}))\S");
+            if (gapMatches.Count >= 4) headerMatches = gapMatches;
+        }
+        int idCol = headerMatches.Count >= 2 ? headerMatches[1].Index : -1;
+        int verCol = headerMatches.Count >= 3 ? headerMatches[2].Index : -1;
+        int dispCol = headerMatches.Count >= 4 ? headerMatches[3].Index : -1;
+        int srcCol = headerMatches.Count >= 5 ? headerMatches[4].Index : -1;
 
         for (int i = sepIdx + 1; i < lines.Length; i++)
         {
             var line = lines[i];
             if (string.IsNullOrWhiteSpace(line)) continue;
             if (line.Contains("mise", StringComparison.OrdinalIgnoreCase) && line.Contains("disponible", StringComparison.OrdinalIgnoreCase)) continue;
-            if (line.Contains("package(s) a(ont)", StringComparison.OrdinalIgnoreCase)) continue;
+            if (line.Contains("upgrades available", StringComparison.OrdinalIgnoreCase)) continue;
+            if (line.Contains("package(s)", StringComparison.OrdinalIgnoreCase)) continue;
 
             string name, id, installed, available, src = "winget";
 
@@ -603,14 +668,23 @@ public class PackageManagerService : IPackageManagerService
             string? conflict = null;
             if (installedSoftware != null)
             {
-                var existingUnmanaged = installedSoftware.FirstOrDefault(s =>
-                    s.InstallationKind != InstallationKind.Winget &&
-                    (s.Name.Equals(name, StringComparison.OrdinalIgnoreCase) ||
-                     (name.Length > 5 && s.Name.Contains(name, StringComparison.OrdinalIgnoreCase))));
+                bool alreadyLinked = installedSoftware.Any(s =>
+                    string.Equals(s.PackageId, id, StringComparison.OrdinalIgnoreCase) ||
+                    (s.InstallationKind == InstallationKind.Winget &&
+                     s.Name.Equals(name, StringComparison.OrdinalIgnoreCase)));
 
-                if (existingUnmanaged != null)
+                if (!alreadyLinked)
                 {
-                    conflict = $"Une installation classique de « {existingUnmanaged.Name} » a été détectée sur la machine. Mettre à jour via WinGet peut créer une double entrée si les emplacements diffèrent.";
+                    var existingUnmanaged = installedSoftware.FirstOrDefault(s =>
+                        s.InstallationKind != InstallationKind.Winget &&
+                        string.IsNullOrWhiteSpace(s.PackageId) &&
+                        (s.Name.Equals(name, StringComparison.OrdinalIgnoreCase) ||
+                         (name.Length > 5 && s.Name.Contains(name, StringComparison.OrdinalIgnoreCase))));
+
+                    if (existingUnmanaged != null)
+                    {
+                        conflict = $"Une installation classique de « {existingUnmanaged.Name} » a été détectée sur la machine. Mettre à jour via WinGet peut créer une double entrée si les emplacements diffèrent.";
+                    }
                 }
             }
 
@@ -724,6 +798,12 @@ public class PackageManagerService : IPackageManagerService
         {
             var line = lines[i].TrimEnd();
             if (string.IsNullOrWhiteSpace(line)) continue;
+            var trimmed = line.Trim();
+            if (trimmed.StartsWith("<", StringComparison.Ordinal) ||
+                trimmed.StartsWith("---", StringComparison.Ordinal) ||
+                trimmed.StartsWith("Remarque", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.StartsWith("Note", StringComparison.OrdinalIgnoreCase))
+                continue;
 
             string name, id, ver, src = "winget";
             string? match = null;
@@ -805,13 +885,33 @@ public class PackageManagerService : IPackageManagerService
         var list = new List<PackageSearchResult>();
         var lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
 
-        foreach (var line in lines)
+        int startIdx = 0;
+        for (int i = 0; i < lines.Length; i++)
         {
-            var parts = Regex.Split(line.Trim(), @"\s+");
-            if (parts.Length >= 2 && !line.StartsWith("---") && !line.StartsWith("Name"))
+            if (lines[i].TrimStart().StartsWith("---", StringComparison.Ordinal) || lines[i].Contains("------", StringComparison.Ordinal))
+            {
+                startIdx = i + 1;
+                break;
+            }
+        }
+
+        for (int i = startIdx; i < lines.Length; i++)
+        {
+            var trimmed = lines[i].Trim();
+            if (string.IsNullOrWhiteSpace(trimmed) ||
+                trimmed.StartsWith("---", StringComparison.Ordinal) ||
+                trimmed.StartsWith("Name", StringComparison.OrdinalIgnoreCase) ||
+                trimmed.StartsWith("Results from", StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            var parts = Regex.Split(trimmed, @"\s+");
+            if (parts.Length >= 2)
             {
                 var name = parts[0];
-                var ver = parts[1];
+                var ver = parts[1].Trim('(', ')');
+                var matchSw = installedSoftware?.FirstOrDefault(s =>
+                    (s.PackageId != null && s.PackageId.Equals(name, StringComparison.OrdinalIgnoreCase)) ||
+                    s.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
 
                 list.Add(new PackageSearchResult(
                     Name: name,
@@ -820,8 +920,8 @@ public class PackageManagerService : IPackageManagerService
                     ManagerKind: PackageManagerKind.Scoop,
                     Source: "scoop",
                     MatchReason: null,
-                    IsInstalled: false,
-                    InstalledVersion: null));
+                    IsInstalled: matchSw != null,
+                    InstalledVersion: matchSw?.DisplayVersion));
             }
         }
 
@@ -842,6 +942,9 @@ public class PackageManagerService : IPackageManagerService
             {
                 var id = parts[0].Trim();
                 var ver = parts[1].Trim();
+                var matchSw = installedSoftware?.FirstOrDefault(s =>
+                    (s.PackageId != null && s.PackageId.Equals(id, StringComparison.OrdinalIgnoreCase)) ||
+                    s.Name.Equals(id, StringComparison.OrdinalIgnoreCase));
 
                 list.Add(new PackageSearchResult(
                     Name: id,
@@ -850,8 +953,8 @@ public class PackageManagerService : IPackageManagerService
                     ManagerKind: PackageManagerKind.Chocolatey,
                     Source: "chocolatey",
                     MatchReason: null,
-                    IsInstalled: false,
-                    InstalledVersion: null));
+                    IsInstalled: matchSw != null,
+                    InstalledVersion: matchSw?.DisplayVersion));
             }
         }
 
@@ -897,8 +1000,11 @@ public class PackageManagerService : IPackageManagerService
                 publisher = ExtractValue(trimmed);
                 inDesc = false;
             }
-            else if ((trimmed.StartsWith("Description", StringComparison.OrdinalIgnoreCase)) && trimmed.EndsWith(':'))
+            else if (trimmed.StartsWith("Description", StringComparison.OrdinalIgnoreCase) && trimmed.Contains(':'))
             {
+                string inline = ExtractValue(trimmed);
+                if (!string.IsNullOrWhiteSpace(inline))
+                    descSb.AppendLine(inline);
                 inDesc = true;
             }
             else if ((trimmed.StartsWith("Page d’accueil", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("Page d'accueil", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("Homepage", StringComparison.OrdinalIgnoreCase)) && trimmed.Contains(':'))
@@ -946,15 +1052,18 @@ public class PackageManagerService : IPackageManagerService
 
         description = descSb.Length > 0 ? descSb.ToString().Trim() : null;
 
-        var isOfficial = !string.IsNullOrWhiteSpace(installerSha256);
-        var trust = isOfficial
+        var isOfficial = !string.IsNullOrWhiteSpace(installerSha256) ||
+                         string.Equals(installerType, "msstore", StringComparison.OrdinalIgnoreCase);
+        var trust = !string.IsNullOrWhiteSpace(installerSha256)
             ? "Empreinte SHA-256 certifiée par le catalogue officiel Microsoft WinGet."
-            : "Empreinte non signée explicitement dans le manifeste public.";
+            : (isOfficial
+                ? "Application officielle distribuée via le Microsoft Store."
+                : "Empreinte non signée explicitement dans le manifeste public.");
 
         return new PackageDetails(
             PackageId: packageId,
             Name: name,
-            Version: version,
+            Version: version ?? "Inconnue",
             Publisher: publisher,
             Description: description,
             HomepageUrl: homepage,
@@ -966,6 +1075,47 @@ public class PackageManagerService : IPackageManagerService
             InstallerType: installerType,
             IsOfficialSource: isOfficial,
             TrustDescription: trust);
+    }
+
+    public static PackageDetails ParseScoopOrChocoInfo(string packageId, string managerName, string output)
+    {
+        string name = packageId;
+        string? version = null, publisher = null, description = null, homepage = null, license = null;
+
+        foreach (var rawLine in output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var trimmed = rawLine.Trim();
+            if (!trimmed.Contains(':')) continue;
+
+            if (trimmed.StartsWith("Name", StringComparison.OrdinalIgnoreCase))
+                name = ExtractValue(trimmed);
+            else if (trimmed.StartsWith("Version", StringComparison.OrdinalIgnoreCase) && version == null)
+                version = ExtractValue(trimmed);
+            else if ((trimmed.StartsWith("Author", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("Published by", StringComparison.OrdinalIgnoreCase)) && publisher == null)
+                publisher = ExtractValue(trimmed);
+            else if (trimmed.StartsWith("Description", StringComparison.OrdinalIgnoreCase) && description == null)
+                description = ExtractValue(trimmed);
+            else if ((trimmed.StartsWith("Website", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("Homepage", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("Software Site", StringComparison.OrdinalIgnoreCase)) && homepage == null)
+                homepage = ExtractValue(trimmed);
+            else if ((trimmed.StartsWith("License", StringComparison.OrdinalIgnoreCase) || trimmed.StartsWith("Software License", StringComparison.OrdinalIgnoreCase)) && license == null)
+                license = ExtractValue(trimmed);
+        }
+
+        return new PackageDetails(
+            PackageId: packageId,
+            Name: name,
+            Version: version ?? "Inconnue",
+            Publisher: publisher,
+            Description: description ?? $"Package géré par {managerName}.",
+            HomepageUrl: homepage,
+            License: license,
+            LicenseUrl: null,
+            Tags: Array.Empty<string>(),
+            InstallerUrl: null,
+            InstallerSha256: null,
+            InstallerType: managerName,
+            IsOfficialSource: true,
+            TrustDescription: $"Dépôt {managerName} configuré localement.");
     }
 
     private static string ExtractValue(string line)
@@ -1025,6 +1175,40 @@ public class PackageManagerService : IPackageManagerService
         return match.Success ? match.Groups[1].Value : raw.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
     }
 
+    private static string SanitizeCliArgument(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input)) return string.Empty;
+        var sb = new StringBuilder(input.Length);
+        foreach (char c in input.Trim())
+        {
+            if (c is '"' or '&' or '|' or ';' or '<' or '>' or '^' or '%' or '$' or '`' or '\r' or '\n')
+                continue;
+            sb.Append(c);
+        }
+        return sb.ToString().Trim();
+    }
+
+    private static (string FileName, string Arguments) PrepareProcessTarget(string fileName, string args)
+    {
+        if (fileName.EndsWith(".ps1", StringComparison.OrdinalIgnoreCase))
+        {
+            return ("powershell.exe", $"-NoProfile -ExecutionPolicy Bypass -File \"{fileName}\" {args}");
+        }
+        return (fileName, args);
+    }
+
+    private static bool IsRunningAsAdministrator()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var id = System.Security.Principal.WindowsIdentity.GetCurrent();
+            return new System.Security.Principal.WindowsPrincipal(id)
+                .IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+        }
+        catch { return false; }
+    }
+
     private static async Task<string?> RunProcessAndGetOutputAsync(string fileName, string args, CancellationToken ct)
     {
         try
@@ -1032,10 +1216,11 @@ public class PackageManagerService : IPackageManagerService
             using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             cts.CancelAfter(DefaultCliTimeout);
 
+            var (exeFile, exeArgs) = PrepareProcessTarget(fileName, args);
             var psi = new ProcessStartInfo
             {
-                FileName = fileName,
-                Arguments = args,
+                FileName = exeFile,
+                Arguments = exeArgs,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8,
@@ -1047,9 +1232,19 @@ public class PackageManagerService : IPackageManagerService
             using var process = Process.Start(psi);
             if (process == null) return null;
 
-            var stdout = await process.StandardOutput.ReadToEndAsync(cts.Token);
-            await process.WaitForExitAsync(cts.Token);
-            return stdout;
+            using var reg = cts.Token.Register(() =>
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
+            });
+
+            var outTask = process.StandardOutput.ReadToEndAsync(cts.Token);
+            var errTask = process.StandardError.ReadToEndAsync(cts.Token);
+            await Task.WhenAll(outTask, errTask, process.WaitForExitAsync(cts.Token)).ConfigureAwait(false);
+            return await outTask;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {

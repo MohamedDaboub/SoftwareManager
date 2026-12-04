@@ -16,6 +16,7 @@ public sealed class LocalizationManager : INotifyPropertyChanged
         new("Application.Core.Localization.Strings", typeof(LocalizationManager).Assembly);
 
     private CultureInfo _currentCulture = CultureInfo.GetCultureInfo("fr");
+    private bool _cultureApplied;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public event Action<string>? LanguageChanged;
@@ -36,11 +37,17 @@ public sealed class LocalizationManager : INotifyPropertyChanged
     {
         string normalized = NormalizeLanguageCode(languageCode);
         var target = CultureInfo.GetCultureInfo(normalized);
-        if (_currentCulture.TwoLetterISOLanguageName.Equals(target.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase))
+        bool sameLanguage = _currentCulture.TwoLetterISOLanguageName.Equals(target.TwoLetterISOLanguageName, StringComparison.OrdinalIgnoreCase);
+
+        if (_cultureApplied && sameLanguage && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals(normalized, StringComparison.OrdinalIgnoreCase))
             return;
 
+        _cultureApplied = true;
         _currentCulture = target;
         CultureInfo.CurrentUICulture = target;
+
+        if (sameLanguage)
+            return;
 
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentCulture)));
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(CurrentLanguage)));

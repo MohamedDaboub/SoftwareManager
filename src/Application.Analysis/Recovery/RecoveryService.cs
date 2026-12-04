@@ -54,7 +54,7 @@ public sealed class RecoveryService : IRecoveryService
                 sanitized = sanitized[..60];
             }
 
-            string fileName = $"Backup_{sanitized}_{DateTime.Now:yyyyMMdd_HHmmss}.reg";
+            string fileName = $"Backup_{sanitized}_{DateTime.Now:yyyyMMdd_HHmmss_fff}_{Guid.NewGuid().ToString("N")[..4]}.reg";
             string filePath = Path.Combine(_backupsDirectory, fileName);
 
             var psi = new ProcessStartInfo
@@ -73,14 +73,16 @@ public sealed class RecoveryService : IRecoveryService
                 return new RegistryBackupResult(false, null, keyPath, "Impossible de démarrer reg.exe.");
             }
 
-            await process.WaitForExitAsync();
+            var outTask = process.StandardOutput.ReadToEndAsync();
+            var errTask = process.StandardError.ReadToEndAsync();
+            await Task.WhenAll(outTask, errTask, process.WaitForExitAsync()).ConfigureAwait(false);
 
             if (process.ExitCode == 0 && File.Exists(filePath))
             {
                 return new RegistryBackupResult(true, filePath, keyPath, null);
             }
 
-            string err = await process.StandardError.ReadToEndAsync();
+            string err = await errTask;
             return new RegistryBackupResult(false, null, keyPath, string.IsNullOrWhiteSpace(err) ? "Échec de l'exportation." : err.Trim());
         }
         catch (Exception ex)
@@ -118,35 +120,39 @@ public sealed class RecoveryService : IRecoveryService
         }
     }
 
-    public async Task RecordOperationAsync(RecoveryOperationRecord record)
+    public Task RecordOperationAsync(RecoveryOperationRecord record)
     {
-        var records = (await GetRecoveryHistoryAsync()).ToList();
-        records.Insert(0, record);
-
-        // Limiter à 500 enregistrements récents
-        if (records.Count > 500)
+        lock (_syncLock)
         {
-            records = records.Take(500).ToList();
-        }
+            var records = ReadHistoryUnlocked().ToList();
+            records.Insert(0, record);
+            if (records.Count > 500)
+            {
+                records = records.Take(500).ToList();
+            }
 
-        await SaveRecordsAsync(records);
+            var options = new JsonSerializerOptions { WriteIndented = true };
+            File.WriteAllText(_historyFilePath, JsonSerializer.Serialize(records, options));
+        }
+        return Task.CompletedTask;
     }
 
-    public async Task<IReadOnlyList<RecoveryOperationRecord>> GetRecoveryHistoryAsync()
+    public Task<IReadOnlyList<RecoveryOperationRecord>> GetRecoveryHistoryAsync()
+    {
+        lock (_syncLock)
+        {
+            return Task.FromResult(ReadHistoryUnlocked());
+        }
+    }
+
+    private IReadOnlyList<RecoveryOperationRecord> ReadHistoryUnlocked()
     {
         if (!File.Exists(_historyFilePath))
-        {
             return Array.Empty<RecoveryOperationRecord>();
-        }
 
         try
         {
-            string json;
-            lock (_syncLock)
-            {
-                json = File.ReadAllText(_historyFilePath);
-            }
-
+            string json = File.ReadAllText(_historyFilePath);
             var records = JsonSerializer.Deserialize<List<RecoveryOperationRecord>>(json);
             return records ?? (IReadOnlyList<RecoveryOperationRecord>)Array.Empty<RecoveryOperationRecord>();
         }
@@ -166,19 +172,5 @@ public sealed class RecoveryService : IRecoveryService
             }
         }
         return Task.CompletedTask;
-    }
-
-    private async Task SaveRecordsAsync(List<RecoveryOperationRecord> records)
-    {
-        var options = new JsonSerializerOptions { WriteIndented = true };
-        string json = JsonSerializer.Serialize(records, options);
-
-        await Task.Run(() =>
-        {
-            lock (_syncLock)
-            {
-                File.WriteAllText(_historyFilePath, json);
-            }
-        });
     }
 }

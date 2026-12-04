@@ -15,6 +15,11 @@ public sealed class RegistryGuard
         @"SOFTWARE\MICROSOFT\.NETFRAMEWORK",
         @"SOFTWARE\MICROSOFT\CRYPTOGRAPHY",
         @"SOFTWARE\CLASSES",
+        @"SOFTWARE\WOW6432NODE\MICROSOFT\WINDOWS",
+        @"SOFTWARE\WOW6432NODE\MICROSOFT\WINDOWS NT",
+        @"SOFTWARE\WOW6432NODE\MICROSOFT\.NETFRAMEWORK",
+        @"SOFTWARE\WOW6432NODE\MICROSOFT\CRYPTOGRAPHY",
+        @"SOFTWARE\WOW6432NODE\CLASSES",
         @"SYSTEM",
         @"SECURITY",
         @"SAM",
@@ -51,13 +56,14 @@ public sealed class RegistryGuard
             }
         }
 
-        // Si la clé est directement sous Software sans sous-dossier produit (ex: HKCU\Software\Google)
+        // Si la clé est directement sous Software (ou Software\Wow6432Node) sans sous-dossier produit
         // on ne doit pas supprimer l'éditeur entier s'il peut contenir d'autres produits.
         var parts = normalized.Split('\\', StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length <= 2)
-        {
             return true;
-        }
+
+        if (parts.Length <= 3 && parts[0] == "SOFTWARE" && parts[1] == "WOW6432NODE")
+            return true;
 
         return false;
     }
@@ -81,10 +87,12 @@ public sealed class RegistryGuard
                 return false;
         }
 
-        // La clé doit se terminer par le nom ou contenir explicitement le nom du produit
+        // La clé doit correspondre au produit (en évitant les collisions sur segments courts < 5 caractères)
         var segments = normalized.Split('\\', StringSplitOptions.RemoveEmptyEntries);
         var lastSegment = segments[^1];
 
-        return lastSegment.Contains(normApp) || normApp.Contains(lastSegment);
+        return lastSegment.Equals(normApp, StringComparison.Ordinal) ||
+               (normApp.Length >= 3 && lastSegment.Contains(normApp, StringComparison.Ordinal)) ||
+               (lastSegment.Length >= 5 && normApp.Contains(lastSegment, StringComparison.Ordinal));
     }
 }

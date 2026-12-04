@@ -116,6 +116,21 @@ public sealed record InstalledSoftware : INotifyPropertyChanged
     /// <summary>
     /// Indique si cette entrée est orpheline (ex: fichier désinstalleur manquant ou lecteur cible absent/non connecté).
     /// </summary>
+    private static bool ExecutableExistsOnSystem(string exe)
+    {
+        if (string.IsNullOrWhiteSpace(exe)) return false;
+
+        string expanded = Environment.ExpandEnvironmentVariables(exe.Trim().Trim('"'));
+        if (Path.IsPathRooted(expanded))
+            return File.Exists(expanded);
+
+        string sys32 = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), expanded);
+        if (File.Exists(sys32)) return true;
+
+        string winDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), expanded);
+        return File.Exists(winDir);
+    }
+
     public bool IsOrphanEntry
     {
         get
@@ -125,15 +140,19 @@ public sealed record InstalledSoftware : INotifyPropertyChanged
 
             // Vérifier si le lecteur cible (ex: D:\) existe sur le PC
             string? target = InstallLocation ?? ExtractExeFromUninstallString(UninstallString);
-            if (!string.IsNullOrWhiteSpace(target) && target.Length >= 2 && target[1] == ':')
+            if (!string.IsNullOrWhiteSpace(target))
             {
-                char driveLetter = char.ToUpperInvariant(target[0]);
-                try
+                string expandedTarget = Environment.ExpandEnvironmentVariables(target);
+                if (expandedTarget.Length >= 2 && expandedTarget[1] == ':')
                 {
-                    if (!Directory.Exists($"{driveLetter}:\\"))
-                        return true;
+                    char driveLetter = char.ToUpperInvariant(expandedTarget[0]);
+                    try
+                    {
+                        if (!Directory.Exists($"{driveLetter}:\\"))
+                            return true;
+                    }
+                    catch { return true; }
                 }
-                catch { return true; }
             }
 
             // Pour un logiciel Win32 standard avec commande de désinstallation pointant vers un .exe manquant
@@ -144,7 +163,7 @@ public sealed record InstalledSoftware : INotifyPropertyChanged
                 {
                     try
                     {
-                        if (!File.Exists(exe))
+                        if (!ExecutableExistsOnSystem(exe))
                             return true;
                     }
                     catch { }
@@ -163,21 +182,25 @@ public sealed record InstalledSoftware : INotifyPropertyChanged
         get
         {
             string? target = InstallLocation ?? ExtractExeFromUninstallString(UninstallString);
-            if (!string.IsNullOrWhiteSpace(target) && target.Length >= 2 && target[1] == ':')
+            if (!string.IsNullOrWhiteSpace(target))
             {
-                char driveLetter = char.ToUpperInvariant(target[0]);
-                try
+                string expandedTarget = Environment.ExpandEnvironmentVariables(target);
+                if (expandedTarget.Length >= 2 && expandedTarget[1] == ':')
                 {
-                    if (!Directory.Exists($"{driveLetter}:\\"))
-                        return $"Lecteur {driveLetter}:\\ absent du système (partition ou disque non connecté)";
+                    char driveLetter = char.ToUpperInvariant(expandedTarget[0]);
+                    try
+                    {
+                        if (!Directory.Exists($"{driveLetter}:\\"))
+                            return $"Lecteur {driveLetter}:\\ absent du système (partition ou disque non connecté)";
+                    }
+                    catch { }
                 }
-                catch { }
             }
 
             if (!string.IsNullOrWhiteSpace(UninstallString))
             {
                 string? exe = ExtractExeFromUninstallString(UninstallString);
-                if (!string.IsNullOrWhiteSpace(exe) && !File.Exists(exe))
+                if (!string.IsNullOrWhiteSpace(exe) && !ExecutableExistsOnSystem(exe))
                 {
                     return $"Fichier désinstalleur introuvable ({Path.GetFileName(exe)})";
                 }
@@ -190,14 +213,24 @@ public sealed record InstalledSoftware : INotifyPropertyChanged
     private static string? ExtractExeFromUninstallString(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;
-        string s = raw.Trim().Trim('"');
-        int commaIdx = s.IndexOf(',');
-        if (commaIdx > 0) s = s[..commaIdx].Trim().Trim('"');
+        string s = raw.Trim();
+
+        if (s.StartsWith('"'))
+        {
+            int endQuote = s.IndexOf('"', 1);
+            if (endQuote > 1)
+            {
+                string quoted = s[1..endQuote];
+                return quoted.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? quoted : null;
+            }
+        }
 
         int exeIdx = s.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
         if (exeIdx > 0)
         {
-            return s[..(exeIdx + 4)].Trim('"');
+            string candidate = s[..(exeIdx + 4)].Trim('"', ' ');
+            // Si une virgule d'index d'icône traîne en fin sans ".exe" avant, ignorer
+            return candidate;
         }
         return null;
     }

@@ -11,8 +11,8 @@
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=viewmodels:AppHealthViewModel}"
              d:DesignHeight="850" d:DesignWidth="1250"
-             Background="{StaticResource BgDarkBrush}"
-             Foreground="{StaticResource TextPrimaryBrush}">
+             Background="{DynamicResource BgDarkBrush}"
+             Foreground="{DynamicResource TextPrimaryBrush}">
 
     <UserControl.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
@@ -22,7 +22,7 @@
         <converters:ScoreToBrushConverter x:Key="ScoreBg" Background="True" />
 
         <Style x:Key="SubTabButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="Height" Value="36" />
@@ -32,8 +32,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bd" Background="{StaticResource CardBgBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
+                        <Border x:Name="bd" Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
@@ -41,13 +41,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource CardHoverBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource CardHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -69,7 +69,7 @@
 
         <!-- 0. Header & KPI Cards -->
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
-            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
+            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -77,8 +77,8 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="#1A2333" CornerRadius="8" Width="44" Height="44" Margin="0,0,14,0">
-                            <materialDesign:PackIcon Kind="HeartPulse" Width="24" Height="24" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="8" Width="44" Height="44" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="HeartPulse" Width="24" Height="24" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{loc:Tr Ui_Application_Health_Active_Processes}" Style="{StaticResource PageTitle}" FontSize="18" />
@@ -110,68 +110,68 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- KPI 1 -->
-                <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_RUNNING_SOFTWARE}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{loc:Tr Ui_RUNNING_SOFTWARE}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <TextBlock Text="{Binding RunningSoftwareCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="{loc:Tr Ui_applications}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                                <TextBlock Text="{Binding RunningSoftwareCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{loc:Tr Ui_applications}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
                             </StackPanel>
                         </StackPanel>
-                        <materialDesign:PackIcon Grid.Column="1" Kind="Memory" Width="26" Height="26" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Memory" Width="26" Height="26" Foreground="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" Opacity="0.8" />
                     </Grid>
                 </Border>
 
                 <!-- KPI 2 -->
-                <Border Grid.Column="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_RAM_USAGE}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
-                            <TextBlock Text="{Binding TotalMemoryFormatted}" FontSize="20" FontWeight="Bold" Foreground="#38BDF8" Margin="0,4,0,0" />
+                            <TextBlock Text="{loc:Tr Ui_RAM_USAGE}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding TotalMemoryFormatted}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}" Margin="0,4,0,0" />
                         </StackPanel>
-                        <materialDesign:PackIcon Grid.Column="1" Kind="ChartDonut" Width="26" Height="26" Foreground="#38BDF8" VerticalAlignment="Center" Opacity="0.8" />
+                        <materialDesign:PackIcon Grid.Column="1" Kind="ChartDonut" Width="26" Height="26" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" Opacity="0.8" />
                     </Grid>
                 </Border>
 
                 <!-- KPI 3 -->
-                <Border Grid.Column="4" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="4" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_GHOST_PROCESSES}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{loc:Tr Ui_GHOST_PROCESSES}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <TextBlock Text="{Binding GhostProcessCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" />
-                                <TextBlock Text="{loc:Tr Ui_orphans}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                                <TextBlock Text="{Binding GhostProcessCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
+                                <TextBlock Text="{loc:Tr Ui_orphans}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
                             </StackPanel>
                         </StackPanel>
-                        <materialDesign:PackIcon Grid.Column="1" Kind="Ghost" Width="26" Height="26" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Ghost" Width="26" Height="26" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Opacity="0.8" />
                     </Grid>
                 </Border>
 
                 <!-- KPI 4 -->
-                <Border Grid.Column="6" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="6" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_STABILITY_SCORE}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{loc:Tr Ui_STABILITY_SCORE}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                 <TextBlock Text="{Binding AverageStabilityScore}" FontSize="20" FontWeight="Bold" Foreground="{Binding AverageStabilityScore, Converter={StaticResource ScoreFg}}" />
-                                <TextBlock Text=" / 100" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2" />
+                                <TextBlock Text=" / 100" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="2,0,0,2" />
                             </StackPanel>
                         </StackPanel>
                         <materialDesign:PackIcon Grid.Column="1" Kind="ShieldCheck" Width="26" Height="26" Foreground="{Binding AverageStabilityScore, Converter={StaticResource ScoreFg}}" VerticalAlignment="Center" Opacity="0.8" />
@@ -181,29 +181,28 @@
         </StackPanel>
 
         <!-- 1. Sub-Tabs Selector & Search/Filter Bar -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+        <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <!-- Tab Selectors -->
-                <StackPanel Orientation="Horizontal">
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                     <RadioButton Style="{StaticResource SubTabButton}" Content="{loc:Tr Ui_File_Lock_Diagnostics_Restart_Manage}"
                                  IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=0}"
-                                 Click="OnSelectTab0" Margin="0,0,8,0" />
+                                 Click="OnSelectTab0" Margin="0,2,8,2" />
                     <RadioButton Style="{StaticResource SubTabButton}" Content="{loc:Tr Ui_Memory_Footprint_Active_Processes}"
                                  IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=1}"
-                                 Click="OnSelectTab1" Margin="0,0,8,0" />
+                                 Click="OnSelectTab1" Margin="0,2,8,2" />
                     <RadioButton Style="{StaticResource SubTabButton}" Content="{loc:Tr Ui_Stability_Crash_History}"
                                  IsChecked="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=2}"
-                                 Click="OnSelectTab2" />
-                </StackPanel>
+                                 Click="OnSelectTab2" Margin="0,2,0,2" />
+                </WrapPanel>
 
                 <!-- Search Box -->
-                <TextBox Grid.Column="2" Width="280" Height="36" Style="{StaticResource SearchBoxStyle}"
+                <TextBox Grid.Column="1" MinWidth="180" MaxWidth="260" Width="230" Height="36" Style="{StaticResource SearchBoxStyle}" VerticalAlignment="Center"
                          Tag="{loc:Tr Ui_Search_a_process_software_or_crash}"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
             </Grid>
@@ -220,7 +219,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Target Path Selection Card -->
-                <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -228,8 +227,8 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <materialDesign:PackIcon Kind="FileLockOutline" Width="18" Height="18" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                            <TextBlock Text="{loc:Tr Ui_Analyze_locks_on_a_file_or_installat}" FontWeight="SemiBold" FontSize="13.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                            <materialDesign:PackIcon Kind="FileLockOutline" Width="18" Height="18" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="{loc:Tr Ui_Analyze_locks_on_a_file_or_installat}" FontWeight="SemiBold" FontSize="13.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                         </StackPanel>
 
                         <Grid Grid.Row="1">
@@ -267,17 +266,17 @@
                         Visibility="{Binding CurrentLockDiagnostic, Converter={StaticResource NullToVis}}">
                     <Border.Style>
                         <Style TargetType="Border">
-                            <Setter Property="Background" Value="{StaticResource CardBgBrush}" />
-                            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+                            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
                             <Setter Property="BorderThickness" Value="1" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding CurrentLockDiagnostic.IsLocked}" Value="True">
-                                    <Setter Property="Background" Value="{StaticResource WarningSoftBrush}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource WarningBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
                                 </DataTrigger>
                                 <DataTrigger Binding="{Binding CurrentLockDiagnostic.IsLocked}" Value="False">
-                                    <Setter Property="Background" Value="{StaticResource SuccessSoftBrush}" />
-                                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
+                                    <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
@@ -288,14 +287,14 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <materialDesign:PackIcon Kind="InformationOutline" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"
-                                                 Foreground="{StaticResource TextPrimaryBrush}" />
+                                                 Foreground="{DynamicResource TextPrimaryBrush}" />
                         <TextBlock Grid.Column="1" Text="{Binding CurrentLockDiagnostic.DiagnosticMessage}"
-                                   FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                   FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                     </Grid>
                 </Border>
 
                 <!-- Locking Processes DataGrid -->
-                <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                <Border Grid.Row="2" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
                     <DataGrid ItemsSource="{Binding LockingProcesses}"
                               Style="{DynamicResource ModernDataGrid}"
                               AutoGenerateColumns="False"
@@ -311,10 +310,10 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
-                                            <TextBlock Text="{Binding MainWindowTitle}" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"
+                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                            <TextBlock Text="{Binding MainWindowTitle}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
                                                        Visibility="{Binding HasWindow, Converter={StaticResource BoolToVis}}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock FontSize="11" Foreground="{StaticResource AccentTextBrush}"
+                                            <TextBlock FontSize="11" Foreground="{DynamicResource AccentTextBrush}"
                                                        Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
                                                 <Run Text="{loc:Tr Ui_Software_EE3C}" /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
                                             </TextBlock>
@@ -339,7 +338,7 @@
                                                 IsEnabled="{Binding IsProtected, Converter={StaticResource InvertBool}}"
                                                 ToolTip="{loc:Tr Ui_Sends_a_standard_close_signal_so_the}">
                                             <StackPanel Orientation="Horizontal">
-                                                <materialDesign:PackIcon Kind="WindowClose" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{StaticResource WarningBrush}" />
+                                                <materialDesign:PackIcon Kind="WindowClose" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource WarningBrush}" />
                                                 <TextBlock Text="{loc:Tr Ui_Graceful_Close}" VerticalAlignment="Center" FontSize="11.5" />
                                             </StackPanel>
                                         </Button>
@@ -360,7 +359,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Left Table: Aggregated Software Footprints -->
-                <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -368,11 +367,11 @@
                         </Grid.RowDefinitions>
 
                         <!-- Filter bar -->
-                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                        <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <CheckBox Content="{loc:Tr Ui_Show_only_applications_with_ghost_pr}"
                                           IsChecked="{Binding OnlyGhostProcesses, Mode=TwoWay}"
-                                          FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
+                                          FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Border>
 
@@ -390,8 +389,8 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding SoftwareName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding SoftwareName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Publisher}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -405,7 +404,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding TotalWorkingSetBytes, Converter={StaticResource FileSize}}"
-                                                       FontWeight="SemiBold" Foreground="#38BDF8" VerticalAlignment="Center" />
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
@@ -416,10 +415,10 @@
                                         <DataTemplate>
                                             <Border CornerRadius="4" Padding="6,2" HorizontalAlignment="Left"
                                                     Visibility="{Binding HasGhostProcesses, Converter={StaticResource BoolToVis}}"
-                                                    Background="{StaticResource WarningSoftBrush}" BorderBrush="{StaticResource WarningBrush}" BorderThickness="1">
+                                                    Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBrush}" BorderThickness="1">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <materialDesign:PackIcon Kind="Ghost" Width="12" Height="12" Foreground="{StaticResource WarningBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{loc:Tr Ui_Ghost_s}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" />
+                                                    <materialDesign:PackIcon Kind="Ghost" Width="12" Height="12" Foreground="{DynamicResource WarningBrush}" Margin="0,0,4,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{loc:Tr Ui_Ghost_s}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -431,13 +430,13 @@
                 </Border>
 
                 <!-- Right Detail Panel: Sub-processes of Selected Software -->
-                <Border Grid.Column="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
+                <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16">
                     <Grid>
                         <!-- Empty State if no selection -->
                         <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                                     Visibility="{Binding SelectedFootprint, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
-                            <materialDesign:PackIcon Kind="Memory" Width="40" Height="40" Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,12" />
-                            <TextBlock Text="{loc:Tr Ui_Select_an_application}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                            <materialDesign:PackIcon Kind="Memory" Width="40" Height="40" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,0,0,12" />
+                            <TextBlock Text="{loc:Tr Ui_Select_an_application}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
                             <TextBlock Text="{loc:Tr Ui_Inspect_live_process_details_and_ter}" Style="{StaticResource MutedText}" TextAlignment="Center" Margin="0,4,0,0" />
                         </StackPanel>
 
@@ -449,9 +448,9 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Margin="0,0,0,12">
-                                <TextBlock Text="{Binding SelectedFootprint.SoftwareName}" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0">
-                                    <Run Text="{loc:Tr Ui_Total_footprint}" /><Run Text="{Binding SelectedFootprint.TotalWorkingSetBytes, Converter={StaticResource FileSize}, Mode=OneWay}" FontWeight="SemiBold" Foreground="#38BDF8" />
+                                <TextBlock Text="{Binding SelectedFootprint.SoftwareName}" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0">
+                                    <Run Text="{loc:Tr Ui_Total_footprint}" /><Run Text="{Binding SelectedFootprint.TotalWorkingSetBytes, Converter={StaticResource FileSize}, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
                                     <Run Text=" — " /><Run Text="{Binding SelectedFootprint.ActiveProcessCount, Mode=OneWay}" /><Run Text="{loc:Tr Ui_processes_2}" />
                                 </TextBlock>
                             </StackPanel>
@@ -460,7 +459,7 @@
                                 <ItemsControl ItemsSource="{Binding SelectedFootprint.Processes}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="#131B2A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
+                                            <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,8">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
@@ -469,20 +468,20 @@
 
                                                     <StackPanel VerticalAlignment="Center">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" />
-                                                            <TextBlock Text=" (PID " FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
-                                                            <TextBlock Text="{Binding ProcessId}" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
-                                                            <TextBlock Text=")" FontSize="12" Foreground="{StaticResource TextMutedBrush}" />
-                                                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{StaticResource WarningSoftBrush}"
+                                                            <TextBlock Text="{Binding ProcessName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                                            <TextBlock Text=" (PID " FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                            <TextBlock Text="{Binding ProcessId}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                            <TextBlock Text=")" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+                                                            <Border Margin="8,0,0,0" CornerRadius="4" Padding="6,1" Background="{DynamicResource WarningSoftBrush}"
                                                                     Visibility="{Binding IsGhostProcess, Converter={StaticResource BoolToVis}}">
-                                                                <TextBlock Text="{loc:Tr Ui_Ghost}" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource WarningBrush}" />
+                                                                <TextBlock Text="{loc:Tr Ui_Ghost}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
                                                             </Border>
                                                         </StackPanel>
 
                                                         <TextBlock Text="{Binding WorkingSetBytes, Converter={StaticResource FileSize}}"
-                                                                   FontSize="11.5" Foreground="#38BDF8" FontWeight="Medium" Margin="0,3,0,0" />
+                                                                   FontSize="11.5" Foreground="{DynamicResource InfoBrush}" FontWeight="Medium" Margin="0,3,0,0" />
 
-                                                        <TextBlock Text="{Binding GhostReason}" FontSize="11" Foreground="{StaticResource WarningBrush}" Margin="0,3,0,0"
+                                                        <TextBlock Text="{Binding GhostReason}" FontSize="11" Foreground="{DynamicResource WarningBrush}" Margin="0,3,0,0"
                                                                    Visibility="{Binding GhostReason, Converter={StaticResource NullToVis}}" />
                                                     </StackPanel>
 
@@ -491,7 +490,7 @@
                                                             CommandParameter="{Binding}"
                                                             Visibility="{Binding IsGhostProcess, Converter={StaticResource BoolToVis}}">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <materialDesign:PackIcon Kind="WindowClose" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{StaticResource DangerBrush}" />
+                                                            <materialDesign:PackIcon Kind="WindowClose" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource DangerBrush}" />
                                                             <TextBlock Text="{loc:Tr Ui_Stop}" FontSize="11" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </Button>
@@ -514,7 +513,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- Software Selection & Report Card -->
-                <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -545,7 +544,7 @@
                         </Grid>
 
                         <!-- Stability Dossier Result -->
-                        <Border Grid.Row="1" Background="#131B2A" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,12"
+                        <Border Grid.Row="1" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,12"
                                 Visibility="{Binding CurrentStabilityReport, Converter={StaticResource NullToVis}}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -560,28 +559,28 @@
                                     <StackPanel HorizontalAlignment="Center">
                                         <TextBlock Text="{Binding CurrentStabilityReport.StabilityScore}" FontSize="24" FontWeight="Bold"
                                                    Foreground="{Binding CurrentStabilityReport.StabilityScore, Converter={StaticResource ScoreFg}}" HorizontalAlignment="Center" />
-                                        <TextBlock Text="/ 100" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="/ 100" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" />
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Diagnostic & Recommendations -->
                                 <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="{Binding CurrentStabilityReport.SoftwareName}" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                        <TextBlock Text="{loc:Tr Ui_Verdict}" FontSize="13" Foreground="{StaticResource TextMutedBrush}" Margin="6,0,0,0" />
+                                        <TextBlock Text="{Binding CurrentStabilityReport.SoftwareName}" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                        <TextBlock Text="{loc:Tr Ui_Verdict}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" Margin="6,0,0,0" />
                                         <TextBlock Text="{Binding CurrentStabilityReport.StabilityVerdict}" FontSize="13" FontWeight="SemiBold"
                                                    Foreground="{Binding CurrentStabilityReport.StabilityScore, Converter={StaticResource ScoreFg}}" />
                                     </StackPanel>
 
-                                    <TextBlock Text="{Binding CurrentStabilityReport.DiagnosticSummary}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,6" />
+                                    <TextBlock Text="{Binding CurrentStabilityReport.DiagnosticSummary}" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,6" />
 
                                     <!-- Recommendations list -->
                                     <ItemsControl ItemsSource="{Binding CurrentStabilityReport.Recommendations}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" Margin="0,2">
-                                                    <materialDesign:PackIcon Kind="CheckCircleOutline" Width="13" Height="13" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,1,6,0" VerticalAlignment="Top" />
-                                                    <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                                    <materialDesign:PackIcon Kind="CheckCircleOutline" Width="13" Height="13" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,1,6,0" VerticalAlignment="Top" />
+                                                    <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
@@ -593,7 +592,7 @@
                 </Border>
 
                 <!-- Recent Crash Events DataGrid -->
-                <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
                     <DataGrid ItemsSource="{Binding FilteredCrashes}"
                               Style="{DynamicResource ModernDataGrid}"
                               AutoGenerateColumns="False"
@@ -609,9 +608,9 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding ApplicationName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{Binding ApplicationPath}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock FontSize="11.5" Foreground="{StaticResource AccentTextBrush}"
+                                            <TextBlock Text="{Binding ApplicationName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding ApplicationPath}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource AccentTextBrush}"
                                                        Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
                                                 <Run Text="{loc:Tr Ui_Software_EE3C}" /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
                                             </TextBlock>
@@ -627,8 +626,8 @@
                             <DataGridTemplateColumn Header="{loc:Tr Ui_Exception_Code}" Width="130">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
-                                            <TextBlock Text="{Binding ExceptionCode}" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{StaticResource WarningBrush}" />
+                                        <Border Background="{DynamicResource SurfaceChipBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding ExceptionCode}" FontSize="11" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource WarningBrush}" />
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>

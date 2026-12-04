@@ -12,8 +12,8 @@
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=viewmodels:StartupAndServicesViewModel}"
              d:DesignHeight="850" d:DesignWidth="1250"
-             Background="{StaticResource BgDarkBrush}"
-             Foreground="{StaticResource TextPrimaryBrush}">
+             Background="{DynamicResource BgDarkBrush}"
+             Foreground="{DynamicResource TextPrimaryBrush}">
 
     <UserControl.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
@@ -27,7 +27,7 @@
         <converters:ServiceStartupTypeToLabelConverter x:Key="StartupTypeLabel" />
 
         <Style x:Key="SubTabButton" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="FontSize" Value="13" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="Height" Value="36" />
@@ -37,8 +37,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bd" Background="{StaticResource CardBgBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
+                        <Border x:Name="bd" Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
@@ -46,13 +46,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource CardHoverBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource CardHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -74,7 +74,7 @@
 
         <!-- 0. Header & KPI Cards -->
         <StackPanel Grid.Row="0" Margin="0,0,0,14">
-            <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
+            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,14" Margin="0,0,0,12">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -82,8 +82,8 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="#1A2333" CornerRadius="8" Width="44" Height="44" Margin="0,0,14,0">
-                            <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="24" Height="24" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="8" Width="44" Height="44" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="24" Height="24" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{loc:Tr Ui_Startup_Services_Tasks_Manager}" Style="{StaticResource PageTitle}" FontSize="18" />
@@ -115,79 +115,79 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- KPI 1 -->
-                <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_ACTIVE_STARTUP}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{loc:Tr Ui_ACTIVE_STARTUP}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <TextBlock Text="{Binding EnabledStartupCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text=" / " FontSize="16" Foreground="{StaticResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="2,0,2,2" />
-                                <TextBlock Text="{Binding TotalStartupCount}" FontSize="15" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                                <TextBlock Text="{Binding EnabledStartupCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text=" / " FontSize="16" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="2,0,2,2" />
+                                <TextBlock Text="{Binding TotalStartupCount}" FontSize="15" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
                             </StackPanel>
                         </StackPanel>
-                        <materialDesign:PackIcon Grid.Column="1" Kind="Power" Width="26" Height="26" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Power" Width="26" Height="26" Foreground="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" Opacity="0.8" />
                     </Grid>
                 </Border>
 
                 <!-- KPI 2 -->
-                <Border Grid.Column="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="2" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_HIGH_IMPACT}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
-                            <TextBlock Text="{Binding HighImpactStartupCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource WarningBrush}" Margin="0,4,0,0" />
+                            <TextBlock Text="{loc:Tr Ui_HIGH_IMPACT}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding HighImpactStartupCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" Margin="0,4,0,0" />
                         </StackPanel>
-                        <materialDesign:PackIcon Grid.Column="1" Kind="Speedometer" Width="26" Height="26" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                        <materialDesign:PackIcon Grid.Column="1" Kind="Speedometer" Width="26" Height="26" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Opacity="0.8" />
                     </Grid>
                 </Border>
 
                 <!-- KPI 3 -->
-                <Border Grid.Column="4" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="4" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_THIRD_PARTY_SERVICES}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{loc:Tr Ui_THIRD_PARTY_SERVICES}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <TextBlock Text="{Binding ThirdPartyServicesCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="{loc:Tr Ui_detected_2}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                                <TextBlock Text="{Binding ThirdPartyServicesCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{loc:Tr Ui_detected_2}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
                             </StackPanel>
                         </StackPanel>
-                        <materialDesign:PackIcon Grid.Column="1" Kind="CogSyncOutline" Width="26" Height="26" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                        <materialDesign:PackIcon Grid.Column="1" Kind="CogSyncOutline" Width="26" Height="26" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" Opacity="0.8" />
                     </Grid>
                 </Border>
 
                 <!-- KPI 4 -->
-                <Border Grid.Column="6" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
+                <Border Grid.Column="6" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="14,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_SCHEDULED_TASKS}" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <TextBlock Text="{loc:Tr Ui_SCHEDULED_TASKS}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                             <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                                <TextBlock Text="{Binding EnabledTasksCount}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" />
-                                <TextBlock Text="{loc:Tr Ui_active}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
+                                <TextBlock Text="{Binding EnabledTasksCount}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                                <TextBlock Text="{loc:Tr Ui_active}" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Bottom" Margin="4,0,0,2" />
                             </StackPanel>
                         </StackPanel>
-                        <materialDesign:PackIcon Grid.Column="1" Kind="CalendarClock" Width="26" Height="26" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Opacity="0.8" />
+                        <materialDesign:PackIcon Grid.Column="1" Kind="CalendarClock" Width="26" Height="26" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Opacity="0.8" />
                     </Grid>
                 </Border>
             </Grid>
         </StackPanel>
 
         <!-- 1. Sub-Tabs Selector & Search/Filter Bar -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+        <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -219,7 +219,7 @@
         <Grid Grid.Row="2">
             <!-- TAB 0 : PROGRAMMES AU DÉMARRAGE -->
             <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=0, Mode=OneWay}">
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -227,9 +227,9 @@
                         </Grid.RowDefinitions>
 
                         <!-- Filtre d'impact au démarrage -->
-                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                        <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="{loc:Tr Ui_Filter_by_impact}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" Margin="0,0,10,0" />
+                                <TextBlock Text="{loc:Tr Ui_Filter_by_impact}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <ComboBox SelectedValue="{Binding SelectedImpactFilter, Mode=TwoWay}" SelectedValuePath="Tag" Width="160" Height="34">
                                     <ComboBoxItem Tag="Tous" Content="{loc:Tr Ui_All}" />
                                     <ComboBoxItem Tag="Élevé" Content="{loc:Tr Ui_High}" />
@@ -263,12 +263,12 @@
                                                     <Setter Property="Template">
                                                         <Setter.Value>
                                                             <ControlTemplate TargetType="ToggleButton">
-                                                                <Border x:Name="bd" Width="40" Height="22" CornerRadius="11" Background="#334155" Padding="2" Cursor="Hand">
+                                                                <Border x:Name="bd" Width="40" Height="22" CornerRadius="11" Background="{DynamicResource BorderStrongBrush}" Padding="2" Cursor="Hand">
                                                                     <Ellipse x:Name="thumb" Width="18" Height="18" Fill="White" HorizontalAlignment="Left" />
                                                                 </Border>
                                                                 <ControlTemplate.Triggers>
                                                                     <Trigger Property="IsChecked" Value="True">
-                                                                        <Setter TargetName="bd" Property="Background" Value="{StaticResource PrimaryAccentBrush}" />
+                                                                        <Setter TargetName="bd" Property="Background" Value="{DynamicResource PrimaryAccentBrush}" />
                                                                         <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right" />
                                                                     </Trigger>
                                                                 </ControlTemplate.Triggers>
@@ -287,10 +287,10 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"
                                                        Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
-                                                <Run Text="{loc:Tr Ui_Software_EE3C}" /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" Foreground="{StaticResource AccentTextBrush}" />
+                                                <Run Text="{loc:Tr Ui_Software_EE3C}" /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" Foreground="{DynamicResource AccentTextBrush}" />
                                             </TextBlock>
                                         </StackPanel>
                                     </DataTemplate>
@@ -330,7 +330,7 @@
 
             <!-- TAB 1 : SERVICES WINDOWS APPLICATIFS -->
             <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=1, Mode=OneWay}">
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -338,11 +338,11 @@
                         </Grid.RowDefinitions>
 
                         <!-- Filtre services tiers -->
-                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                        <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <CheckBox Content="{loc:Tr Ui_Hide_native_Windows_services_Third_p}"
                                           IsChecked="{Binding OnlyThirdPartyServices, Mode=TwoWay}"
-                                          FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
+                                          FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Border>
 
@@ -376,9 +376,9 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding ServiceName}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock FontSize="11.5" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis"
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding ServiceName}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="11.5" Foreground="{DynamicResource AccentTextBrush}" TextTrimming="CharacterEllipsis"
                                                            Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
                                                     <Run Text="{loc:Tr Ui_Linked_to}" /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
                                                 </TextBlock>
@@ -391,9 +391,9 @@
                                 <DataGridTemplateColumn Header="Type" Width="110">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border Background="#1E293B" BorderBrush="#334155" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                            <Border Background="{DynamicResource SurfaceChipBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
                                                 <TextBlock Text="{Binding StartupType, Converter={StaticResource StartupTypeLabel}}"
-                                                           FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                           FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </Border>
                                         </DataTemplate>
                                     </DataGridTemplateColumn.CellTemplate>
@@ -407,14 +407,14 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Border CornerRadius="4" Padding="6,2" Background="#1E1B4B" BorderBrush="#6366F1" BorderThickness="1"
+                                                <Border CornerRadius="4" Padding="6,2" Background="{DynamicResource PurpleSoftBrush}" BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1"
                                                         Visibility="{Binding IsProtected, Converter={StaticResource BoolToVis}}"
                                                         ToolTip="{loc:Tr Ui_Critical_Windows_protected_component}">
-                                                    <TextBlock Text="{loc:Tr Ui_Protected}" Foreground="#A5B4FC" FontSize="11" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{loc:Tr Ui_Protected}" Foreground="{DynamicResource AccentTextBrush}" FontSize="11" FontWeight="SemiBold" />
                                                 </Border>
-                                                <Border CornerRadius="4" Padding="6,2" Background="#064E3B" BorderBrush="#10B981" BorderThickness="1"
+                                                <Border CornerRadius="4" Padding="6,2" Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1"
                                                         Visibility="{Binding IsThirdParty, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock Text="{loc:Tr Ui_Third_Party}" Foreground="#6EE7B7" FontSize="11" FontWeight="SemiBold" />
+                                                    <TextBlock Text="{loc:Tr Ui_Third_Party}" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="SemiBold" />
                                                 </Border>
                                             </StackPanel>
                                         </DataTemplate>
@@ -459,7 +459,7 @@
 
             <!-- TAB 2 : TÂCHES PLANIFIÉES APPLICATIVES -->
             <Grid Visibility="{Binding SelectedTabIndex, Converter={x:Static converters:IntEqualsConverter.Instance}, ConverterParameter=2, Mode=OneWay}">
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="0">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -467,11 +467,11 @@
                         </Grid.RowDefinitions>
 
                         <!-- Filtre tâches tierces -->
-                        <Border Grid.Row="0" Background="#111827" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+                        <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <CheckBox Content="{loc:Tr Ui_Hide_Windows_system_tasks_Third_part}"
                                           IsChecked="{Binding OnlyThirdPartyTasks, Mode=TwoWay}"
-                                          FontSize="12.5" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
+                                          FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" />
                             </StackPanel>
                         </Border>
 
@@ -503,8 +503,8 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding TaskName}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock FontSize="11" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis"
+                                                <TextBlock Text="{Binding TaskName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock FontSize="11" Foreground="{DynamicResource AccentTextBrush}" TextTrimming="CharacterEllipsis"
                                                            Visibility="{Binding LinkedSoftwareName, Converter={StaticResource NullToVis}}">
                                                     <Run Text="{loc:Tr Ui_Software_EE3C}" /><Run Text="{Binding LinkedSoftwareName}" FontWeight="Medium" />
                                                 </TextBlock>

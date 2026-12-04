@@ -1866,4 +1866,73 @@
   <data name="Vm_UpdateUpToDate" xml:space="preserve">
     <value>Vous utilisez déjà la dernière version ({0}).</value>
   </data>
+  <data name="Ui_Theme" xml:space="preserve">
+    <value>Thème / Apparence</value>
+  </data>
+  <data name="Ui_Theme_Dark" xml:space="preserve">
+    <value>Sombre (Obsidienne)</value>
+  </data>
+  <data name="Ui_Theme_Light" xml:space="preserve">
+    <value>Clair (Porcelaine)</value>
+  </data>
+  <data name="Ui_Toggle_Theme" xml:space="preserve">
+    <value>Basculer entre thème Sombre et thème Clair</value>
+  </data>
+  <data name="Conv_Cat_LikelyUnneeded" xml:space="preserve">
+    <value>Probablement inutile</value>
+  </data>
+  <data name="Conv_Cat_NeedsReview" xml:space="preserve">
+    <value>À vérifier</value>
+  </data>
+  <data name="Conv_Cat_PotentiallyRequired" xml:space="preserve">
+    <value>Potentiellement nécessaire</value>
+  </data>
+  <data name="Conv_Cat_ProtectedSystem" xml:space="preserve">
+    <value>Système protégé</value>
+  </data>
+  <data name="Conv_Cat_Unknown" xml:space="preserve">
+    <value>Inconnu</value>
+  </data>
+  <data name="Conv_Safe_SafeToUninstall" xml:space="preserve">
+    <value>Sans risque</value>
+  </data>
+  <data name="Conv_Safe_SharedDependency" xml:space="preserve">
+    <value>Dépendance partagée</value>
+  </data>
+  <data name="Conv_Safe_CriticalComponent" xml:space="preserve">
+    <value>Composant critique</value>
+  </data>
+  <data name="Conv_Size_Unknown" xml:space="preserve">
+    <value>Taille inconnue</value>
+  </data>
+  <data name="Conv_Size_Units" xml:space="preserve">
+    <value>o,Ko,Mo,Go,To</value>
+  </data>
+  <data name="Ui_Badge_Measured" xml:space="preserve">
+    <value>Mesuré</value>
+  </data>
+  <data name="Ui_Badge_Estimated" xml:space="preserve">
+    <value>Estimé</value>
+  </data>
+  <data name="Ui_Badge_Standard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="Ui_Badge_System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="Ui_Badge_DevTool" xml:space="preserve">
+    <value>Outil Dev</value>
+  </data>
+  <data name="Ui_Pua_Detected" xml:space="preserve">
+    <value>Détecté</value>
+  </data>
+  <data name="Ui_Pua_Approved" xml:space="preserve">
+    <value>Approuvé</value>
+  </data>
+  <data name="Ui_Deletable" xml:space="preserve">
+    <value>Supprimable</value>
+  </data>
+  <data name="Ui_Protected_Dll" xml:space="preserve">
+    <value>Protégé / DLL</value>
+  </data>
 </root>

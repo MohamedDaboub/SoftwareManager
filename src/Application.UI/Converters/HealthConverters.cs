@@ -12,7 +12,8 @@ public sealed class ScoreToBrushConverter : IValueConverter
 
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        int score = value is int s ? s : 100;
+        if (value is not int score)
+            return System.Windows.Application.Current?.TryFindResource("TextMutedBrush") as Brush ?? Brushes.Gray;
         string key;
 
         if (score >= 90)

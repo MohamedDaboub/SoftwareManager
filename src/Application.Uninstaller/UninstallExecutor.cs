@@ -73,6 +73,16 @@ public sealed class UninstallExecutor
 
                     if (Directory.Exists(op.TargetFolderPath))
                     {
+                        foreach (var filePath in Directory.EnumerateFiles(op.TargetFolderPath, "*", SearchOption.AllDirectories))
+                        {
+                            try
+                            {
+                                var attrs = File.GetAttributes(filePath);
+                                if ((attrs & FileAttributes.ReadOnly) != 0)
+                                    File.SetAttributes(filePath, attrs & ~FileAttributes.ReadOnly);
+                            }
+                            catch { }
+                        }
                         Directory.Delete(op.TargetFolderPath, recursive: true);
                         Add(new(op, OperationStatus.Succeeded, 0, "Dossier de l'application portable supprimé avec succès."));
                     }

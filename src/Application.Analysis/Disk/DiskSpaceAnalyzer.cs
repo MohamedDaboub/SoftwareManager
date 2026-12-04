@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Application.Core.Services;
 using Application.Security;
 
 namespace Application.Analysis.Disk;
@@ -58,62 +59,81 @@ public sealed class DiskSpaceAnalyzer
     /// <summary>
     /// Calcule la ventilation de l'espace occupé par catégorie (Applications, Caches, Données utilisateur, Fichiers temp, Système).
     /// </summary>
+    public Task<DiskCategoryBreakdown> GetCategoryBreakdownAsync(
+        string driveLetter,
+        long appsTotalBytes,
+        long cachesTotalBytes,
+        CancellationToken ct = default) =>
+        GetCategoryBreakdownAsync(driveLetter, appsTotalBytes, cachesTotalBytes, null, ct);
+
     public async Task<DiskCategoryBreakdown> GetCategoryBreakdownAsync(
         string driveLetter,
         long appsTotalBytes,
         long cachesTotalBytes,
+        IReadOnlySet<string>? excludedAppDirectories,
         CancellationToken ct = default)
     {
         return await Task.Run(() =>
         {
-            var driveRoot = Path.GetPathRoot(driveLetter) ?? @"C:\";
+            var normalizedInput = string.IsNullOrWhiteSpace(driveLetter)
+                ? @"C:\"
+                : (driveLetter.Trim().Length == 1 && char.IsLetter(driveLetter.Trim()[0])
+                    ? $"{driveLetter.Trim()}:\\"
+                    : driveLetter.Trim());
+            var driveRoot = Path.GetPathRoot(normalizedInput);
+            if (string.IsNullOrWhiteSpace(driveRoot)) driveRoot = @"C:\";
             var driveInfo = new DriveInfo(driveRoot);
 
             long totalDisk = driveInfo.IsReady ? driveInfo.TotalSize : 100_000_000_000;
             long freeDisk = driveInfo.IsReady ? driveInfo.AvailableFreeSpace : 20_000_000_000;
-            long usedDisk = totalDisk - freeDisk;
+            long usedDisk = Math.Max(0, totalDisk - freeDisk);
 
-            // Mesure sécurisée des fichiers temporaires
+            var seenFiles = new HashSet<NtfsFileId>();
+
+            // Mesure physique sécurisée (lecture seule) des fichiers temporaires
             long tempBytes = 0;
             var userTemp = Path.GetTempPath();
-            if (Directory.Exists(userTemp))
+            if (Directory.Exists(userTemp) && userTemp.StartsWith(driveRoot, StringComparison.OrdinalIgnoreCase))
             {
-                tempBytes += MeasureDirectoryShallow(userTemp, maxDepth: 2, ct);
+                tempBytes += NtfsDiskMetrics.MeasureDirectory(userTemp, ct, seenFiles, maxDepth: 2).PhysicalBytes;
             }
 
-            var winTemp = @"C:\Windows\Temp";
-            if (Directory.Exists(winTemp) && !_pathGuard.IsProtected(winTemp))
+            var winTemp = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "Temp");
+            if (Directory.Exists(winTemp) && winTemp.StartsWith(driveRoot, StringComparison.OrdinalIgnoreCase))
             {
-                tempBytes += MeasureDirectoryShallow(winTemp, maxDepth: 1, ct);
+                tempBytes += NtfsDiskMetrics.MeasureDirectory(winTemp, ct, seenFiles, maxDepth: 1).PhysicalBytes;
             }
 
-            // Mesure des données utilisateur AppData (Local + Roaming) hors caches déjà comptabilisés
+            // Mesure des données utilisateur AppData (Local + Roaming) sans recouper les applications ou Temp déjà mesurés
             long userDataBytes = 0;
             var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            if (Directory.Exists(localAppData))
+            if (Directory.Exists(localAppData) && localAppData.StartsWith(driveRoot, StringComparison.OrdinalIgnoreCase))
             {
-                userDataBytes += MeasureDirectoryShallow(localAppData, maxDepth: 2, ct);
+                userDataBytes += NtfsDiskMetrics.MeasureDirectory(localAppData, ct, seenFiles, excludedAppDirectories, maxDepth: 2).PhysicalBytes;
             }
 
             var roamingAppData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-            if (Directory.Exists(roamingAppData))
+            if (Directory.Exists(roamingAppData) && roamingAppData.StartsWith(driveRoot, StringComparison.OrdinalIgnoreCase))
             {
-                userDataBytes += MeasureDirectoryShallow(roamingAppData, maxDepth: 2, ct);
+                userDataBytes += NtfsDiskMetrics.MeasureDirectory(roamingAppData, ct, seenFiles, excludedAppDirectories, maxDepth: 2).PhysicalBytes;
             }
 
-            // Éviter les doubles comptes : si les caches ou temp sont dans AppData, on ajuste
-            userDataBytes = Math.Max(0, userDataBytes - cachesTotalBytes - tempBytes);
-
-            // Le reste correspond à Windows, WinSxS, ProgramData et autres fichiers système
-            long systemAndOther = Math.Max(0, usedDisk - appsTotalBytes - cachesTotalBytes - userDataBytes - tempBytes);
+            // Ne soustraire que l'intersection raisonnable avec AppData sans annuler les données utilisateur
+            long maxOverlapCaches = userDataBytes > 0 ? Math.Min(cachesTotalBytes / 2, userDataBytes / 2) : 0;
+            userDataBytes = Math.Max(0, userDataBytes - maxOverlapCaches);
+            long accountedApps = Math.Min(appsTotalBytes, usedDisk);
+            long accountedCaches = Math.Min(cachesTotalBytes, Math.Max(0, usedDisk - accountedApps));
+            long accountedUser = Math.Min(userDataBytes, Math.Max(0, usedDisk - accountedApps - accountedCaches));
+            long accountedTemp = Math.Min(tempBytes, Math.Max(0, usedDisk - accountedApps - accountedCaches - accountedUser));
+            long systemAndOther = Math.Max(0, usedDisk - accountedApps - accountedCaches - accountedUser - accountedTemp);
 
             return new DiskCategoryBreakdown(
                 TotalDiskSizeBytes: totalDisk,
                 FreeSpaceBytes: freeDisk,
-                ApplicationsSizeBytes: appsTotalBytes,
-                CachesSizeBytes: cachesTotalBytes,
-                UserDataSizeBytes: userDataBytes,
-                TempFilesSizeBytes: tempBytes,
+                ApplicationsSizeBytes: accountedApps,
+                CachesSizeBytes: accountedCaches,
+                UserDataSizeBytes: accountedUser,
+                TempFilesSizeBytes: accountedTemp,
                 SystemAndOtherSizeBytes: systemAndOther);
         }, ct);
     }
@@ -179,7 +199,7 @@ public sealed class DiskSpaceAnalyzer
                                 Description: desc,
                                 IsProtected: _pathGuard.IsProtected(dir)));
 
-                            // Si c'est un node_modules ou un cache, pas besoin de descendre plus bas
+                            // Si c'est un node_modules ou un cache, ne pas descendre plus bas
                             if (isNodeModules || isCacheOrBuild) return;
                         }
                     }
@@ -249,7 +269,10 @@ public sealed class DiskSpaceAnalyzer
 
                     try
                     {
-                        if (file.Length >= minFileSizeBytes)
+                        var inspected = NtfsDiskMetrics.InspectFile(file);
+                        if (inspected.IsCloudPlaceholder) continue;
+
+                        if (inspected.PhysicalBytes >= minFileSizeBytes)
                         {
                             var ext = file.Extension.ToLowerInvariant();
                             var cat = DescribeFileCategory(ext);
@@ -258,7 +281,7 @@ public sealed class DiskSpaceAnalyzer
                                 FullPath: file.FullName,
                                 FileName: file.Name,
                                 Extension: ext,
-                                SizeBytes: file.Length,
+                                SizeBytes: inspected.PhysicalBytes,
                                 LastModified: file.LastWriteTime,
                                 CategoryDescription: cat,
                                 IsProtected: _pathGuard.IsProtected(file.FullName)));
@@ -314,64 +337,22 @@ public sealed class DiskSpaceAnalyzer
         _ => $"Fichier volumineux ({ext})"
     };
 
-    private static long MeasureDirectoryShallow(string path, int maxDepth, CancellationToken ct)
-    {
-        long size = 0;
-        int depth = 0;
-        void Recurse(DirectoryInfo di, int d)
-        {
-            if (ct.IsCancellationRequested || d > maxDepth) return;
-            try
-            {
-                foreach (var fi in di.EnumerateFiles())
-                {
-                    try { size += fi.Length; } catch { }
-                }
-                foreach (var sub in di.EnumerateDirectories())
-                {
-                    if ((sub.Attributes & FileAttributes.ReparsePoint) == 0)
-                    {
-                        Recurse(sub, d + 1);
-                    }
-                }
-            }
-            catch { }
-        }
-        Recurse(new DirectoryInfo(path), depth);
-        return size;
-    }
-
     private static long MeasureDirectory(string path, ref int filesCount, ref int errorsCount, CancellationToken ct)
     {
-        long total = 0;
         try
         {
-            var di = new DirectoryInfo(path);
-            var opt = new EnumerationOptions
-            {
-                IgnoreInaccessible = true,
-                RecurseSubdirectories = true,
-                AttributesToSkip = FileAttributes.ReparsePoint
-            };
-
-            foreach (var fi in di.EnumerateFiles("*", opt))
-            {
-                if (ct.IsCancellationRequested) break;
-                try
-                {
-                    total += fi.Length;
-                    filesCount++;
-                }
-                catch
-                {
-                    errorsCount++;
-                }
-            }
+            var metrics = NtfsDiskMetrics.MeasureDirectory(path, ct);
+            filesCount += metrics.UniqueFileCount;
+            return metrics.ReclaimableBytes;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch
         {
             errorsCount++;
+            return 0;
         }
-        return total;
     }
 }

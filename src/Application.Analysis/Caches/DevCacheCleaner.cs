@@ -1,3 +1,4 @@
+using Application.Core.Services;
 using Application.Security;
 
 namespace Application.Analysis.Caches;
@@ -42,7 +43,7 @@ public sealed class DevCacheCleaner
                 ("cargo", "Cache des paquets Cargo", "Rust / Cargo", Path.Combine(userProfile, ".cargo", "registry", "cache"), "Caches compressés des crates Rust téléchargées via crates.io.", "Développement"),
                 ("gradle", "Cache Gradle", "Java / Gradle", Path.Combine(userProfile, ".gradle", "caches"), "Dépendances JAR, artefacts et métadonnées de compilation Gradle.", "Développement"),
                 ("yarn", "Cache Yarn", "Node.js / Yarn", Path.Combine(localAppData, "Yarn", "Cache"), "Cache global des packages JavaScript installés par Yarn.", "Développement"),
-                ("pnpm", "Magasin pnpm", "Node.js / pnpm", Path.Combine(localAppData, "pnpm", "store"), "Magasin de paquets pnpm sur le disque.", "Développement"),
+                ("pnpm", "Magasin pnpm", "Node.js / pnpm", ResolvePnpmStorePath(localAppData, userProfile), "Magasin content-addressable pnpm (seul l'espace non partagé par liens durs est comptabilisé comme libérable).", "Développement"),
 
                 // Caches de Jeux Vidéo & Shaders Graphiques (DirectX, NVIDIA, AMD, Moteurs 3D)
                 ("d3d_shaders", "Cache de shaders DirectX (D3D)", "DirectX / Jeux Vidéo", Path.Combine(localAppData, "D3DSCache"), "Cache universel de shaders DirectX 11/12 compilés pour vos jeux vidéo 3D afin d'éliminer les micro-saccades.", "Jeux & Shaders"),
@@ -65,16 +66,26 @@ public sealed class DevCacheCleaner
 
             if (Directory.Exists(def.Path))
             {
-                long sz = SafeGetDirectorySize(def.Path, ct);
-                totalBytes += sz;
+                var metrics = NtfsDiskMetrics.MeasureDirectory(def.Path, ct);
+                long reclaimable = metrics.ReclaimableBytes;
+                totalBytes += reclaimable;
+
+                string desc = def.Desc;
+                if (metrics.SharedHardlinkBytes > 0)
+                {
+                    desc += $" [Attention : {FormatBytes(metrics.SharedHardlinkBytes)} liés en dur avec d'autres dossiers/node_modules ne seront pas libérés sans supprimer ces projets.]";
+                }
+
                 items.Add(new DevCacheItem
                 {
                     Id = def.Id,
                     Name = def.Name,
                     ToolName = def.Tool,
                     Path = def.Path,
-                    Description = def.Desc,
-                    SizeBytes = sz,
+                    Description = desc,
+                    SizeBytes = reclaimable,
+                    LogicalSizeBytes = metrics.LogicalBytes,
+                    SharedHardlinkBytes = metrics.SharedHardlinkBytes,
                     Exists = true,
                     SafeToClean = !_pathGuard.IsProtected(def.Path),
                     Category = def.Category
@@ -95,7 +106,8 @@ public sealed class DevCacheCleaner
                         var compCache = Path.Combine(versionSub, "ComponentModelCache");
                         if (Directory.Exists(compCache))
                         {
-                            var sz = SafeGetDirectorySize(compCache, ct);
+                            var metrics = NtfsDiskMetrics.MeasureDirectory(compCache, ct);
+                            var sz = metrics.ReclaimableBytes;
                             totalBytes += sz;
                             items.Add(new DevCacheItem
                             {
@@ -105,6 +117,8 @@ public sealed class DevCacheCleaner
                                 Path = compCache,
                                 Description = "Cache interne MEF de Visual Studio. Se reconstruit automatiquement au prochain démarrage de l'EDI.",
                                 SizeBytes = sz,
+                                LogicalSizeBytes = metrics.LogicalBytes,
+                                SharedHardlinkBytes = metrics.SharedHardlinkBytes,
                                 Exists = true,
                                 SafeToClean = true
                             });
@@ -127,16 +141,41 @@ public sealed class DevCacheCleaner
 
             try
             {
-                var di = new DirectoryInfo(item.Path);
-                foreach (var file in di.EnumerateFiles("*", SearchOption.AllDirectories))
+                var opt = new EnumerationOptions
                 {
-                    try { file.Delete(); } catch { }
+                    IgnoreInaccessible = true,
+                    RecurseSubdirectories = true,
+                    AttributesToSkip = FileAttributes.ReparsePoint
+                };
+                var di = new DirectoryInfo(item.Path);
+                int deletedCount = 0;
+                int failedCount = 0;
+                foreach (var file in di.EnumerateFiles("*", opt))
+                {
+                    ct.ThrowIfCancellationRequested();
+                    try
+                    {
+                        if ((file.Attributes & FileAttributes.ReadOnly) != 0)
+                            file.Attributes &= ~FileAttributes.ReadOnly;
+                        file.Delete();
+                        deletedCount++;
+                    }
+                    catch { failedCount++; }
                 }
                 foreach (var dir in di.EnumerateDirectories())
                 {
-                    try { dir.Delete(recursive: true); } catch { }
+                    ct.ThrowIfCancellationRequested();
+                    try
+                    {
+                        if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
+                            dir.Delete(recursive: false);
+                        else
+                            dir.Delete(recursive: true);
+                        deletedCount++;
+                    }
+                    catch { failedCount++; }
                 }
-                return true;
+                return deletedCount > 0 || failedCount == 0;
             }
             catch
             {
@@ -145,20 +184,32 @@ public sealed class DevCacheCleaner
         }, ct);
     }
 
-    private static long SafeGetDirectorySize(string path, CancellationToken ct)
+    private static string ResolvePnpmStorePath(string localAppData, string userProfile)
     {
-        long sz = 0;
-        try
+        var pnpmHome = Environment.GetEnvironmentVariable("PNPM_HOME");
+        string[] candidates =
         {
-            var di = new DirectoryInfo(path);
-            int count = 0;
-            foreach (var f in di.EnumerateFiles("*", SearchOption.AllDirectories))
-            {
-                if ((count++ % 1000) == 0 && ct.IsCancellationRequested) break;
-                try { sz += f.Length; } catch { }
-            }
+            !string.IsNullOrWhiteSpace(pnpmHome) ? Path.Combine(pnpmHome, "store") : "",
+            Path.Combine(localAppData, "pnpm", "store"),
+            Path.Combine(localAppData, "pnpm-store"),
+            Path.Combine(userProfile, ".pnpm-store")
+        };
+
+        foreach (var c in candidates)
+        {
+            if (!string.IsNullOrWhiteSpace(c) && Directory.Exists(c))
+                return c;
         }
-        catch { }
-        return sz;
+
+        return Path.Combine(localAppData, "pnpm", "store");
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        string[] u = { "o", "Ko", "Mo", "Go", "To" };
+        double v = bytes;
+        int i = 0;
+        while (v >= 1024 && i < u.Length - 1) { v /= 1024; i++; }
+        return $"{v:0.#} {u[i]}";
     }
 }

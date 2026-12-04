@@ -47,7 +47,7 @@ public sealed class DependencyGraphService : IDependencyGraphService
                     ? "Environnement d'exécution .NET partagé par les applications Windows Desktop et services locaux."
                     : (isShared ? "Composant système ou bibliothèque partagée par plusieurs applications." : null));
 
-            profiles[s.Id] = new SoftwareDependencyProfile
+            profiles.TryAdd(s.Id, new SoftwareDependencyProfile
             {
                 Software = s,
                 Dependencies = new List<DependencyRelation>(),
@@ -56,7 +56,7 @@ public sealed class DependencyGraphService : IDependencyGraphService
                 SharedComponentDescription = sharedDesc,
                 IsManagedByVisualStudio = isVsManaged,
                 VisualStudioWorkload = isVsManaged ? "Charge de travail Visual Studio" : null
-            };
+            });
         }
 
         // 2. Détecter et relier les dépendances
@@ -143,7 +143,11 @@ public sealed class DependencyGraphService : IDependencyGraphService
 
         // 1. .NET SDKs et Runtimes
         var dotNetGroups = tools.Where(t => t.Name.Contains(".NET", StringComparison.OrdinalIgnoreCase)).ToList();
-        var latestDotNetVersion = dotNetGroups.Select(d => d.DisplayVersion).Where(v => !string.IsNullOrEmpty(v)).OrderByDescending(v => v).FirstOrDefault();
+        var latestDotNetVersion = dotNetGroups
+            .Select(d => d.DisplayVersion)
+            .Where(v => !string.IsNullOrEmpty(v))
+            .OrderByDescending(v => v, Comparer<string?>.Create(VersionParser.CompareVersions))
+            .FirstOrDefault();
 
         foreach (var d in dotNetGroups)
         {
@@ -171,7 +175,11 @@ public sealed class DependencyGraphService : IDependencyGraphService
 
         // 2. Python
         var pythons = tools.Where(t => t.DevTool == DevToolKind.Python || t.Name.Contains("Python", StringComparison.OrdinalIgnoreCase)).ToList();
-        var latestPy = pythons.Select(p => p.DisplayVersion).Where(v => !string.IsNullOrEmpty(v)).OrderByDescending(v => v).FirstOrDefault();
+        var latestPy = pythons
+            .Select(p => p.DisplayVersion)
+            .Where(v => !string.IsNullOrEmpty(v))
+            .OrderByDescending(v => v, Comparer<string?>.Create(VersionParser.CompareVersions))
+            .FirstOrDefault();
 
         foreach (var py in pythons)
         {
@@ -348,7 +356,8 @@ public sealed class DependencyGraphService : IDependencyGraphService
         string name = s.Name;
         return name.Contains("Steam", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("Epic Games", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Riot", StringComparison.OrdinalIgnoreCase) ||
+               name.Contains("Riot Client", StringComparison.OrdinalIgnoreCase) ||
+               name.Contains("Riot Vanguard", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("Blender", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("Photoshop", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("GIMP", StringComparison.OrdinalIgnoreCase) ||
@@ -356,10 +365,10 @@ public sealed class DependencyGraphService : IDependencyGraphService
                name.Contains("VLC", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("Audacity", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("7-Zip", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Git", StringComparison.OrdinalIgnoreCase) ||
+               name.Equals("Git", StringComparison.OrdinalIgnoreCase) ||
+               name.StartsWith("Git ", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("Discord", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Visual Studio", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Code", StringComparison.OrdinalIgnoreCase);
+               name.Contains("Visual Studio", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsConsumerOfDotNet(InstalledSoftware s)

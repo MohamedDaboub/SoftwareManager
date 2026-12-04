@@ -24,11 +24,12 @@ public sealed class AuthenticodeVerifier : IAuthenticodeVerifier
     private const int TRUST_E_NOSIGNATURE = unchecked((int)0x800B0100);
     private const int TRUST_E_BAD_DIGEST = unchecked((int)0x80096010);
     private const int CERT_E_EXPIRED = unchecked((int)0x800B0101);
+    private const int CERT_E_UNTRUSTEDTESTROOT = unchecked((int)0x800B010D);
     private const int CERT_E_UNTRUSTEDROOT = unchecked((int)0x800B0109);
     private const int CERT_E_CHAINING = unchecked((int)0x800B010A);
-    private const int CERT_E_REVOKED = unchecked((int)0x800B010E);
+    private const int CERT_E_REVOKED = unchecked((int)0x800B010C);
+    private const int CERT_E_REVOCATION_FAILURE = unchecked((int)0x800B010E);
     private const int TRUST_E_EXPLICIT_DISTRUST = unchecked((int)0x800B0111);
-    private const int CERT_E_UNTRUSTEDTESTROOT = unchecked((int)0x800B0108);
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct WINTRUST_FILE_INFO
@@ -109,9 +110,11 @@ public sealed class AuthenticodeVerifier : IAuthenticodeVerifier
                 };
 
                 IntPtr pFileInfo = Marshal.AllocHGlobal(Marshal.SizeOf<WINTRUST_FILE_INFO>());
+                bool structMarshaled = false;
                 try
                 {
                     Marshal.StructureToPtr(fileInfo, pFileInfo, false);
+                    structMarshaled = true;
 
                     var winTrustData = new WINTRUST_DATA
                     {
@@ -135,6 +138,8 @@ public sealed class AuthenticodeVerifier : IAuthenticodeVerifier
                 }
                 finally
                 {
+                    if (structMarshaled)
+                        Marshal.DestroyStructure<WINTRUST_FILE_INFO>(pFileInfo);
                     Marshal.FreeHGlobal(pFileInfo);
                 }
             }
@@ -153,30 +158,39 @@ public sealed class AuthenticodeVerifier : IAuthenticodeVerifier
             }
         }
 
+        // Toujours garantir la libération du X509Certificate2 même si l'extraction ou le chaînage échoue
+        using var ownedCert = cert;
+
         // 3. Classifier le statut selon le retour WinVerifyTrust et la validation de chaîne X509
         AuthenticodeStatus status;
         if (wvtResult == ERROR_SUCCESS)
         {
             status = AuthenticodeStatus.Valid;
         }
-        else if (wvtResult == TRUST_E_BAD_DIGEST || wvtResult == TRUST_E_EXPLICIT_DISTRUST)
+        else if (wvtResult == TRUST_E_BAD_DIGEST ||
+                 wvtResult == TRUST_E_EXPLICIT_DISTRUST ||
+                 wvtResult == CERT_E_REVOKED ||
+                 wvtResult == CERT_E_REVOCATION_FAILURE)
         {
             status = AuthenticodeStatus.Invalid;
         }
-        else if (wvtResult == TRUST_E_NOSIGNATURE && cert == null)
+        else if (wvtResult == TRUST_E_NOSIGNATURE && ownedCert == null)
         {
             status = AuthenticodeStatus.Unsigned;
         }
-        else if (wvtResult == CERT_E_EXPIRED || wvtResult == CERT_E_UNTRUSTEDROOT || wvtResult == CERT_E_CHAINING)
+        else if (wvtResult == CERT_E_EXPIRED ||
+                 wvtResult == CERT_E_UNTRUSTEDROOT ||
+                 wvtResult == CERT_E_UNTRUSTEDTESTROOT ||
+                 wvtResult == CERT_E_CHAINING)
         {
             status = AuthenticodeStatus.ExpiredOrUntrustedChain;
         }
-        else if (cert != null)
+        else if (ownedCert != null)
         {
             // Vérification de la chaîne de confiance avec le magasin de certificats Windows
             using var chain = new X509Chain();
             chain.ChainPolicy.RevocationMode = X509RevocationMode.NoCheck; // Évite les délais réseau CRL
-            bool chainValid = chain.Build(cert);
+            bool chainValid = chain.Build(ownedCert);
 
             if (chainValid)
             {
@@ -184,7 +198,7 @@ public sealed class AuthenticodeVerifier : IAuthenticodeVerifier
             }
             else
             {
-                bool isExpired = DateTime.Now > cert.NotAfter || DateTime.Now < cert.NotBefore;
+                bool isExpired = DateTime.Now > ownedCert.NotAfter || DateTime.Now < ownedCert.NotBefore;
                 bool untrusted = chain.ChainStatus.Any(s =>
                     s.Status.HasFlag(X509ChainStatusFlags.UntrustedRoot) ||
                     s.Status.HasFlag(X509ChainStatusFlags.PartialChain));
@@ -208,22 +222,15 @@ public sealed class AuthenticodeVerifier : IAuthenticodeVerifier
         string? thumbprint = null;
         string? algorithm = null;
 
-        if (cert != null)
+        if (ownedCert != null)
         {
-            try
-            {
-                publisher = cert.GetNameInfo(X509NameType.SimpleName, false);
-                issuer = cert.GetNameInfo(X509NameType.SimpleName, true);
-                subject = cert.Subject;
-                validFrom = cert.NotBefore;
-                validTo = cert.NotAfter;
-                thumbprint = cert.Thumbprint;
-                algorithm = cert.SignatureAlgorithm.FriendlyName ?? cert.SignatureAlgorithm.Value;
-            }
-            finally
-            {
-                cert.Dispose();
-            }
+            publisher = ownedCert.GetNameInfo(X509NameType.SimpleName, false);
+            issuer = ownedCert.GetNameInfo(X509NameType.SimpleName, true);
+            subject = ownedCert.Subject;
+            validFrom = ownedCert.NotBefore;
+            validTo = ownedCert.NotAfter;
+            thumbprint = ownedCert.Thumbprint;
+            algorithm = ownedCert.SignatureAlgorithm.FriendlyName ?? ownedCert.SignatureAlgorithm.Value;
         }
 
         return new AuthenticodeSignatureInfo

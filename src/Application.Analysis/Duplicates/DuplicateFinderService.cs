@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.IO;
 using Application.Core.Models;
+using Application.Core.Services;
 using Application.Security;
 using Application.Security.Reputation;
 
@@ -24,12 +25,13 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
         CancellationToken ct = default)
     {
         var softwareList = knownSoftware?.ToList() ?? new List<InstalledSoftware>();
-        var candidateFiles = new List<FileInfo>();
+        var candidateFiles = new List<(FileInfo File, long LogicalBytes, long PhysicalBytes)>();
+        var seenInodes = new HashSet<NtfsFileId>();
         var nameToHashesMap = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
 
         int scannedCount = 0;
 
-        // 1. Découverte récursive et collecte des fichiers
+        // 1. Découverte récursive et collecte des fichiers (en ignorant les liens durs NTFS et fichiers cloud non matérialisés)
         foreach (var folder in targetFolders)
         {
             if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
@@ -49,11 +51,15 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
                     ct.ThrowIfCancellationRequested();
                     scannedCount++;
 
-                    // Ignorer les fichiers vides (0 octet)
-                    if (file.Length > 0)
-                    {
-                        candidateFiles.Add(file);
-                    }
+                    var inspected = NtfsDiskMetrics.InspectFile(file);
+                    if (inspected.IsCloudPlaceholder || inspected.PhysicalBytes <= 0)
+                        continue;
+
+                    // Deux liens durs vers le même FileId partagent les mêmes blocs physiques sur le disque : pas un doublon
+                    if (inspected.HasIdentity && !seenInodes.Add(inspected.FileId))
+                        continue;
+
+                    candidateFiles.Add((file, inspected.LogicalBytes, inspected.PhysicalBytes));
 
                     if (scannedCount % 50 == 0)
                     {
@@ -71,10 +77,10 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
             }
         }
 
-        // 2. Passe 1 : Regroupement par taille exacte en octets
+        // 2. Passe 1 : Regroupement par taille logique exacte en octets (gère aussi les fichiers compressés NTFS)
         var sizeGroups = candidateFiles
-            .GroupBy(f => f.Length)
-            .Where(g => g.Count() > 1) // Seulement les tailles partagées par au moins 2 fichiers
+            .GroupBy(f => f.LogicalBytes)
+            .Where(g => g.Count() > 1)
             .ToList();
 
         var duplicateGroups = new List<DuplicateGroup>();
@@ -85,10 +91,11 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
         {
             ct.ThrowIfCancellationRequested();
 
-            var shaToFiles = new Dictionary<string, List<FileInfo>>(StringComparer.OrdinalIgnoreCase);
+            var shaToFiles = new Dictionary<string, List<(FileInfo File, long PhysicalBytes)>>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var file in group)
+            foreach (var entry in group)
             {
+                var file = entry.File;
                 ct.ThrowIfCancellationRequested();
                 progress?.Report((scannedCount, foundDuplicateFiles, file.FullName));
 
@@ -105,10 +112,10 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
 
                 if (!shaToFiles.TryGetValue(sha, out var list))
                 {
-                    list = new List<FileInfo>();
+                    list = new List<(FileInfo File, long PhysicalBytes)>();
                     shaToFiles[sha] = list;
                 }
-                list.Add(file);
+                list.Add((entry.File, entry.PhysicalBytes));
             }
 
             // Groupes ayant réellement au moins 2 fichiers avec le même SHA-256
@@ -117,15 +124,16 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
                 if (files.Count < 2) continue;
 
                 var items = new ObservableCollection<DuplicateFileItem>();
-                foreach (var f in files)
+                foreach (var entry in files)
                 {
+                    var f = entry.File;
                     var associatedSw = FindAssociatedSoftware(f.FullName, softwareList);
                     bool isProtected = _pathGuard.IsProtected(f.FullName) || IsSystemFolder(f.FullName);
 
                     items.Add(new DuplicateFileItem
                     {
                         FilePath = f.FullName,
-                        SizeBytes = f.Length,
+                        SizeBytes = entry.PhysicalBytes,
                         LastModified = f.LastWriteTime,
                         Sha256 = sha,
                         AssociatedSoftwareName = associatedSw?.Name,
@@ -162,7 +170,25 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
         IEnumerable<DuplicateFileItem> itemsToDelete,
         CancellationToken ct = default)
     {
-        var toDelete = itemsToDelete.Where(i => i.IsSelectedForDeletion).ToList();
+        var allItems = itemsToDelete.ToList();
+        var toDelete = allItems.Where(i => i.IsSelectedForDeletion).ToList();
+
+        // Garde-fou : ne jamais supprimer la totalité des copies d'un même groupe SHA-256
+        var totalByHash = allItems
+            .Where(i => !string.IsNullOrWhiteSpace(i.Sha256))
+            .GroupBy(i => i.Sha256, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+
+        var protectedLastCopies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var kv in totalByHash)
+        {
+            if (kv.Value.Count > 1 && kv.Value.All(x => x.IsSelectedForDeletion))
+            {
+                // Conserver automatiquement le premier exemplaire (original)
+                protectedLastCopies.Add(kv.Value[0].FilePath);
+            }
+        }
+
         int deleted = 0;
         long freed = 0;
         int skippedProtected = 0;
@@ -172,8 +198,8 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
         {
             ct.ThrowIfCancellationRequested();
 
-            // Règle de sécurité absolue : ne jamais supprimer des DLL, exécutables ou fichiers protégés
-            if (!item.IsSafeToDelete || _pathGuard.IsProtected(item.FilePath))
+            // Règle de sécurité absolue : ne jamais supprimer des DLL, exécutables, fichiers protégés ou la dernière copie
+            if (!item.IsSafeToDelete || _pathGuard.IsProtected(item.FilePath) || protectedLastCopies.Contains(item.FilePath))
             {
                 skippedProtected++;
                 continue;
@@ -289,9 +315,11 @@ public sealed class DuplicateFinderService : IDuplicateFinderService
     private static bool IsSystemFolder(string path)
     {
         var norm = PathGuard.Normalize(path);
-        var win = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var sys = Environment.GetFolderPath(Environment.SpecialFolder.System);
-        return norm.StartsWith(win, StringComparison.OrdinalIgnoreCase) ||
-               norm.StartsWith(sys, StringComparison.OrdinalIgnoreCase);
+        var win = PathGuard.Normalize(Environment.GetFolderPath(Environment.SpecialFolder.Windows));
+        var sys = PathGuard.Normalize(Environment.GetFolderPath(Environment.SpecialFolder.System));
+        return norm.Equals(win, StringComparison.OrdinalIgnoreCase) ||
+               norm.StartsWith(win + "\\", StringComparison.OrdinalIgnoreCase) ||
+               norm.Equals(sys, StringComparison.OrdinalIgnoreCase) ||
+               norm.StartsWith(sys + "\\", StringComparison.OrdinalIgnoreCase);
     }
 }

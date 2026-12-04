@@ -1,6 +1,9 @@
+using System.Globalization;
+using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using Application.Core.Models;
+using Application.Core.Services;
 
 namespace Application.Storage;
 
@@ -41,7 +44,9 @@ public static class ExportService
               .AppendLine();
         }
 
-        await File.WriteAllTextAsync(filePath, sb.ToString(), Encoding.UTF8, ct);
+        // BOM UTF-8 pour ouverture correcte dans Microsoft Excel
+        var utf8Bom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+        await File.WriteAllTextAsync(filePath, sb.ToString(), utf8Bom, ct);
     }
 
     public static string FormatSize(long bytes)
@@ -68,11 +73,12 @@ public static class ExportService
         var list = items.ToList();
         var logsList = logs?.OrderByDescending(l => l.Timestamp).ToList() ?? new List<UninstallLogRecord>();
 
-        long totalBytes = list.Sum(s => s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0);
+        long totalBytes = NtfsDiskMetrics.ConsolidateSoftwareTotalBytes(list);
         int devToolsCount = list.Count(s => s.DevTool != DevToolKind.None || s.InstallationKind == InstallationKind.DevTool);
         int systemAppsCount = list.Count(s => s.IsSystemComponent);
         int updatesCount = list.Count(s => s.HasUpdate == true);
-        int orphansCount = list.Count(s => s.IsOrphanEntry);
+        var orphanIds = list.Where(s => s.IsOrphanEntry).Select(s => s.Id).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        int orphansCount = orphanIds.Count;
         int unknownSizeCount = list.Count(s => s.EstimatedSizeBytes == null);
 
         var top10 = list.Where(s => (s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0) > 0)
@@ -315,7 +321,7 @@ public static class ExportService
                 sb.AppendLine($"        <span class=\"bar-size\">{FormatSize(sz)}</span>");
                 sb.AppendLine("      </div>");
                 sb.AppendLine("      <div class=\"bar-track\">");
-                sb.AppendLine($"        <div class=\"bar-fill\" style=\"width: {pct:0.#}%\"></div>");
+                sb.AppendLine($"        <div class=\"bar-fill\" style=\"width: {pct.ToString("0.#", CultureInfo.InvariantCulture)}%\"></div>");
                 sb.AppendLine("      </div>");
                 sb.AppendLine("    </div>");
             }
@@ -361,7 +367,7 @@ public static class ExportService
             sb.AppendLine($"          <td>{s.Architecture}</td>");
             sb.AppendLine($"          <td class=\"badge-size\">{szFormatted}</td>");
             sb.AppendLine("          <td>");
-            if (s.IsOrphanEntry)
+            if (orphanIds.Contains(s.Id))
                 sb.AppendLine("            <span class=\"badge badge-orphan\" title=\"Entrée orpheline\">Orphelin</span>");
             else if (s.HasUpdate == true)
                 sb.AppendLine($"            <span class=\"badge badge-update\">MàJ v{EscapeHtml(s.AvailableVersion ?? "")}</span>");
@@ -414,8 +420,10 @@ public static class ExportService
         }
 
         // Footer
+        var appVersion = (Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly()).GetName().Version;
+        string verLabel = appVersion != null ? $"v{appVersion.Major}.{appVersion.Minor}.{appVersion.Build}" : "v0.0.3";
         sb.AppendLine("  <footer>");
-        sb.AppendLine($"    SoftwareManager v1.3 • Rapport d'audit généré automatiquement pour {EscapeHtml(machineName)} • {DateTime.Now:yyyy}");
+        sb.AppendLine($"    SoftwareManager {EscapeHtml(verLabel)} • Rapport d'audit généré automatiquement pour {EscapeHtml(machineName)} • {DateTime.Now:yyyy}");
         sb.AppendLine("  </footer>");
 
         // Script JS pour filtrage en direct
@@ -448,10 +456,15 @@ public static class ExportService
     private static string EscapeCsv(string? value)
     {
         if (string.IsNullOrEmpty(value)) return "";
-        if (value.Contains(';') || value.Contains('"') || value.Contains('\n') || value.Contains('\r'))
+        // Neutraliser l'injection de formules tableur (=, +, -, @, tabulation)
+        string safe = value;
+        if (safe[0] is '=' or '+' or '-' or '@' or '\t' or '\r')
+            safe = "'" + safe;
+
+        if (safe.Contains(';') || safe.Contains('"') || safe.Contains('\n') || safe.Contains('\r'))
         {
-            return $"\"{value.Replace("\"", "\"\"")}\"";
+            return $"\"{safe.Replace("\"", "\"\"")}\"";
         }
-        return value;
+        return safe;
     }
 }

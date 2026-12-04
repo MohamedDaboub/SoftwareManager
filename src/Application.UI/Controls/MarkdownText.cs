@@ -154,7 +154,7 @@ public static class MarkdownText
             if (m.Index > pos) target.Add(new Run(text[pos..m.Index]));
 
             if (m.Groups["b"].Success || m.Groups["b2"].Success)
-                target.Add(new Bold(new Run(m.Groups["b"].Success ? m.Groups["b"].Value : m.Groups["b2"].Value)) { Foreground = Brushes.White });
+                target.Add(new Bold(new Run(m.Groups["b"].Success ? m.Groups["b"].Value : m.Groups["b2"].Value)) { Foreground = Res("TextPrimaryBrush", Brushes.Black) });
             else if (m.Groups["c"].Success)
                 target.Add(new Run(m.Groups["c"].Value) { FontFamily = mono, Background = codeBg, Foreground = codeFg, FontWeight = FontWeights.Medium });
             else if (m.Groups["i"].Success)

@@ -116,12 +116,16 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                 if (colStarts.Count >= 5)
                 {
                     string availCand = SliceColumn(line, colStarts[3], colStarts[4]);
-                    if (!IsSourceToken(availCand)) available = NullIfDash(availCand);
+                    if (!IsSourceToken(availCand) && availCand.Any(char.IsDigit))
+                        available = NullIfDash(availCand);
                 }
                 else if (colStarts.Count == 4)
                 {
                     string tail = SliceColumn(line, colStarts[3], line.Length);
-                    if (!IsSourceToken(tail)) available = NullIfDash(tail);
+                    var tailParts = Regex.Split(tail, @"\s{2,}");
+                    string availCand = tailParts.Length >= 2 && IsSourceToken(tailParts[^1]) ? tailParts[0].Trim() : tail;
+                    if (!IsSourceToken(availCand) && availCand.Any(char.IsDigit))
+                        available = NullIfDash(availCand);
                 }
             }
             else
@@ -142,9 +146,26 @@ public sealed class PackageManagerScanner : ISoftwareScanner
 
             name = name.TrimEnd('…').Trim();
             id = id.TrimEnd('…').Trim();
-            version = NullIfDash(version?.TrimEnd('…').Trim());
+
+            string? rawVersion = version?.Trim();
+            bool versionTruncated = rawVersion != null && rawVersion.EndsWith("…", StringComparison.Ordinal);
+            version = versionTruncated ? null : (VersionParser.Normalize(rawVersion) ?? NullIfDash(rawVersion));
+            available = NullIfDash(available?.TrimEnd('…').Trim());
 
             string? wingetLoc = FindStandardLocation(name, id);
+            var primaryExe = wingetLoc != null ? VersionParser.FindPrimaryExecutable(null, wingetLoc, name) : null;
+            if (version == null && primaryExe != null)
+            {
+                version = VersionParser.TryReadExecutableVersion(primaryExe);
+            }
+            else if (version != null && primaryExe != null)
+            {
+                version = VersionParser.ChooseBestDisplayVersion(version, VersionParser.TryReadExecutableVersion(primaryExe), name);
+            }
+
+            var arch = primaryExe != null
+                ? VersionParser.DetectPeArchitecture(primaryExe, wingetLoc, name)
+                : ArchitectureDetector.FromText(name);
 
             list.Add(new InstalledSoftware
             {
@@ -153,7 +174,9 @@ public sealed class PackageManagerScanner : ISoftwareScanner
                 DisplayVersion = version,
                 AvailableVersion = available,
                 PackageId = id,
+                Architecture = arch,
                 InstallLocation = wingetLoc,
+                DisplayIcon = primaryExe,
                 InstallationKind = InstallationKind.Winget,
                 Source = "Winget",
                 Confidence = DetectionConfidence.High,
@@ -167,9 +190,18 @@ public sealed class PackageManagerScanner : ISoftwareScanner
     private static List<int>? DetectHeaderColumns(string headerLine)
     {
         if (string.IsNullOrWhiteSpace(headerLine)) return null;
-        var matches = Regex.Matches(headerLine, @"\S+");
-        if (matches.Count < 3) return null;
-        return matches.Select(m => m.Index).ToList();
+        var wordMatches = Regex.Matches(headerLine, @"\S+");
+        if (wordMatches.Count is >= 3 and <= 5)
+            return wordMatches.Select(m => m.Index).ToList();
+
+        var gapMatches = Regex.Matches(headerLine, @"(?:^|(?<=\s{2,}))\S");
+        if (gapMatches.Count >= 3)
+            return gapMatches.Select(m => m.Index).ToList();
+
+        if (wordMatches.Count >= 3)
+            return wordMatches.Select(m => m.Index).ToList();
+
+        return null;
     }
 
     private static string SliceColumn(string line, int start, int end)
@@ -184,8 +216,16 @@ public sealed class PackageManagerScanner : ISoftwareScanner
         string.Equals(token, "winget", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(token, "msstore", StringComparison.OrdinalIgnoreCase);
 
-    private static string? NullIfDash(string? value) =>
-        string.IsNullOrWhiteSpace(value) || value is "-" or "—" or "N/A" ? null : value;
+    private static string? NullIfDash(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        string t = value.Trim();
+        return t is "-" or "—" or "N/A" ||
+               t.Equals("Unknown", StringComparison.OrdinalIgnoreCase) ||
+               t.Equals("Inconnu", StringComparison.OrdinalIgnoreCase)
+            ? null
+            : t;
+    }
 
     private static string? FindStandardLocation(string name, string packageId)
     {
@@ -227,9 +267,10 @@ public sealed class PackageManagerScanner : ISoftwareScanner
     {
         try
         {
-            var output = await RunCliAsync(ResolveChocoPath(), "list --limit-output", ct);
+            // Utiliser --local-only en premier (sur Chocolatey v1.x, 'choco list' sans --local-only interroge le dépôt distant)
+            var output = await RunCliAsync(ResolveChocoPath(), "list --local-only --limit-output", ct);
             if (string.IsNullOrWhiteSpace(output))
-                output = await RunCliAsync(ResolveChocoPath(), "list --local-only --limit-output", ct);
+                output = await RunCliAsync(ResolveChocoPath(), "list --limit-output", ct);
 
             if (string.IsNullOrWhiteSpace(output)) return;
 
@@ -343,9 +384,19 @@ public sealed class PackageManagerScanner : ISoftwareScanner
             using var process = Process.Start(psi);
             if (process == null) return null;
 
-            var stdout = await process.StandardOutput.ReadToEndAsync(cts.Token);
-            await process.WaitForExitAsync(cts.Token);
-            return stdout;
+            using var reg = cts.Token.Register(() =>
+            {
+                try { if (!process.HasExited) process.Kill(entireProcessTree: true); } catch { }
+            });
+
+            var outTask = process.StandardOutput.ReadToEndAsync(cts.Token);
+            var errTask = process.StandardError.ReadToEndAsync(cts.Token);
+            await Task.WhenAll(outTask, errTask, process.WaitForExitAsync(cts.Token)).ConfigureAwait(false);
+            return await outTask;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
         }
         catch
         {

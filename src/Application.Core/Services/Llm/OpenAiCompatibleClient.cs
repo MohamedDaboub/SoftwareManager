@@ -49,8 +49,8 @@ public sealed class OpenAiCompatibleClient : ILlmClient
         using var idle = CancellationTokenSource.CreateLinkedTokenSource(ct);
         idle.CancelAfter(FirstTokenTimeout);
 
-        HttpResponseMessage response;
-        StreamReader reader;
+        HttpResponseMessage? response = null;
+        StreamReader? reader = null;
 
         try
         {
@@ -90,6 +90,8 @@ public sealed class OpenAiCompatibleClient : ILlmClient
         }
         catch (Exception ex)
         {
+            reader?.Dispose();
+            response?.Dispose();
             throw LlmHttp.Wrap(ex, ct, idle, ProviderName, Endpoint);
         }
 

@@ -3,6 +3,7 @@ using System.IO;
 using Application.Core;
 using Application.Core.Localization;
 using Application.Core.Models;
+using Application.Core.Services;
 using Application.Scanner;
 using Application.Storage;
 using Application.UI.Services;
@@ -37,6 +38,7 @@ public partial class MainViewModel : ObservableObject
     private readonly IDialogService _dialogService;
     private readonly Application.Analysis.Size.DiskSizeCalculator _sizeCalculator;
     private CancellationTokenSource? _scanCts;
+    private CancellationTokenSource? _sizeMeasureCts;
 
     [ObservableProperty]
     private MainNavigationTab _currentTab = MainNavigationTab.SoftwareList;
@@ -207,10 +209,6 @@ public partial class MainViewModel : ObservableObject
                 AppHealthVm.LoadFromSoftware(SoftwareListVm.AllSoftware);
                 _ = AppHealthVm.LoadAllAsync();
             }
-            else if (tab == MainNavigationTab.History)
-            {
-                _ = HistoryVm.RefreshLogsAsync();
-            }
         }
     }
 
@@ -264,10 +262,13 @@ public partial class MainViewModel : ObservableObject
             UpdateGlobalStats(enriched);
 
             // Démarrer la détection automatique de la taille mesurée pour les logiciels avec dossier identifié
-            _ = AutoMeasureSizesAsync(enriched, CancellationToken.None);
+            _sizeMeasureCts?.Cancel();
+            _sizeMeasureCts?.Dispose();
+            _sizeMeasureCts = new CancellationTokenSource();
+            _ = AutoMeasureSizesAsync(enriched, _sizeMeasureCts.Token);
 
-            // Enregistrer dans l'historique
-            long totalBytes = enriched.Sum(x => x.TotalEstimatedSpaceBytes ?? x.EstimatedSizeBytes ?? 0);
+            // Enregistrer dans l'historique (espace consolidé sans double comptage)
+            long totalBytes = NtfsDiskMetrics.ConsolidateSoftwareTotalBytes(enriched);
             await _storage.AddScanHistoryAsync(new ScanHistoryRecord
             {
                 SoftwareCount = enriched.Count,
@@ -299,8 +300,9 @@ public partial class MainViewModel : ObservableObject
         if (_scanCts != null && !_scanCts.IsCancellationRequested)
         {
             _scanCts.Cancel();
-            StatusMessage = "Annulation demandée…";
+            StatusMessage = Loc.Get("Vm_ScanCancelled");
         }
+        _sizeMeasureCts?.Cancel();
     }
 
     private void UpdateGlobalStats(IReadOnlyList<InstalledSoftware> software)
@@ -312,7 +314,7 @@ public partial class MainViewModel : ObservableObject
         UnknownSizeCount = software.Count(s => s.EstimatedSizeBytes == null);
         NormalUninstallsCount = software.Count(s => s.HasUninstaller && !s.IsSystemComponent);
 
-        long totalBytes = software.Sum(s => s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0);
+        long totalBytes = NtfsDiskMetrics.ConsolidateSoftwareTotalBytes(software);
         TotalDiskSpaceFormatted = totalBytes > 0 ? UninstallPlanner.FormatSize(totalBytes) : "0 o";
     }
 

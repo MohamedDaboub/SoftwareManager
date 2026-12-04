@@ -103,10 +103,15 @@ public class RestartManagerService : IRestartManagerService
                 if (res != ERROR_MORE_DATA && res != ERROR_SUCCESS) return results;
                 if (nProcInfoNeeded == 0) return results;
 
-                var processInfos = new RM_PROCESS_INFO[nProcInfoNeeded];
-                nProcInfo = nProcInfoNeeded;
-
-                res = RmGetList(sessionHandle, out nProcInfoNeeded, ref nProcInfo, processInfos, out lpdwRebootReasons);
+                RM_PROCESS_INFO[] processInfos = Array.Empty<RM_PROCESS_INFO>();
+                for (int attempt = 0; attempt < 3; attempt++)
+                {
+                    processInfos = new RM_PROCESS_INFO[nProcInfoNeeded];
+                    nProcInfo = nProcInfoNeeded;
+                    res = RmGetList(sessionHandle, out nProcInfoNeeded, ref nProcInfo, processInfos, out lpdwRebootReasons);
+                    if (res == ERROR_SUCCESS) break;
+                    if (res != ERROR_MORE_DATA) return results;
+                }
                 if (res != ERROR_SUCCESS) return results;
 
                 var seenPids = new HashSet<int>();
@@ -261,6 +266,17 @@ public class RestartManagerService : IRestartManagerService
                     }
                 }
             }
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            // Access Denied en Session 0 / processus système protégé (PPL/NT AUTHORITY\SYSTEM)
+            try
+            {
+                using var proc = Process.GetProcessById(processId);
+                if (proc.SessionId == 0)
+                    return true;
+            }
+            catch { }
         }
         catch { }
 

@@ -410,6 +410,16 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
             };
 
             string answer = await CompleteAsync(client, request, ct);
+            if (string.IsNullOrWhiteSpace(answer))
+            {
+                return new AiConnectionStatus
+                {
+                    IsReachable = true,
+                    IsReady = false,
+                    Message = $"Connexion établie avec {client.ProviderName}, mais le modèle {client.ActiveModel} a renvoyé une réponse vide."
+                };
+            }
+
             return new AiConnectionStatus
             {
                 IsReachable = true,
@@ -639,7 +649,8 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
             return true;
         }
 
-        if (name.Contains(".net") || name.Contains("dotnet"))
+        if (name.Contains("dotnet", StringComparison.OrdinalIgnoreCase) ||
+            System.Text.RegularExpressions.Regex.IsMatch(name, @"(^|[\s_\-(])\.net\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
         {
             bool isSdk = name.Contains("sdk");
             analysis = new SoftwareAiAnalysis
@@ -772,7 +783,9 @@ public sealed class AiSoftwareAssistant : IAiSoftwareAssistant
             return true;
         }
 
-        if (name.Contains("steam"))
+        if (name.Equals("steam", StringComparison.OrdinalIgnoreCase) ||
+            name.StartsWith("steam ", StringComparison.OrdinalIgnoreCase) ||
+            name.StartsWith("valve steam", StringComparison.OrdinalIgnoreCase))
         {
             analysis = new SoftwareAiAnalysis
             {

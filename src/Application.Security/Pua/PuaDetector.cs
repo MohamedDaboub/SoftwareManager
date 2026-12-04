@@ -57,7 +57,7 @@ public sealed class PuaDetector : IPuaDetector
             Level: PuaAlertLevel.Warning,
             Explanation: "Ce programme recourt à des diagnostics exagérés ou inventés (centaines d'erreurs supposées du registre) pour inciter financièrement l'utilisateur à payer une licence.",
             NamePatterns: new[] { "Segurazo", "Santivirus", "PC Speed Up", "OneClickOptimizer", "ByteFence", "Reimage Repair", "Advanced System Protector", "Driver Tonic", "WinZip Driver Updater" },
-            PublisherPatterns: new[] { "Digital假", "Reimage", "Systweak", "Segurazo" }),
+            PublisherPatterns: new[] { "DigitalOne", "Reimage", "Systweak", "Segurazo" }),
 
         new PuaRuleDefinition(
             Id: "PUA.ADWARE.01",

@@ -33,8 +33,8 @@ public sealed class ClaudeClient : ILlmClient
         using var idle = CancellationTokenSource.CreateLinkedTokenSource(ct);
         idle.CancelAfter(FirstTokenTimeout);
 
-        HttpResponseMessage response;
-        StreamReader reader;
+        HttpResponseMessage? response = null;
+        StreamReader? reader = null;
 
         try
         {
@@ -46,6 +46,7 @@ public sealed class ClaudeClient : ILlmClient
             {
                 ["model"] = Model,
                 ["max_tokens"] = request.MaxTokens,
+                ["temperature"] = request.Temperature,
                 ["stream"] = true,
                 ["messages"] = turns.Select(m => new { role = m.Role, content = m.Content }).ToList()
             };
@@ -66,6 +67,8 @@ public sealed class ClaudeClient : ILlmClient
         }
         catch (Exception ex)
         {
+            reader?.Dispose();
+            response?.Dispose();
             throw LlmHttp.Wrap(ex, ct, idle, ProviderName, Endpoint);
         }
 

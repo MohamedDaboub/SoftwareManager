@@ -99,4 +99,37 @@ public class MainWindowLoadTests
             Assert.Fail($"Failed to load MainWindow.xaml: {caught.Message}\n{caught}");
         }
     }
+
+    [Fact]
+    public void Test_ThemeSwitch_DarkAndLight_LoadsCleanly()
+    {
+        Exception? caught = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                EnsureApp();
+                Application.UI.Services.ThemeManagerService.ApplyTheme(darkMode: false);
+                Assert.False(Application.UI.Services.ThemeManagerService.CurrentIsDark);
+                var lightUri = new Uri("/Application.UI;component/Views/MainWindow.xaml", UriKind.Relative);
+                var lightWin = System.Windows.Application.LoadComponent(lightUri);
+                Assert.NotNull(lightWin);
+
+                Application.UI.Services.ThemeManagerService.ApplyTheme(darkMode: true);
+                Assert.True(Application.UI.Services.ThemeManagerService.CurrentIsDark);
+                var darkWin = System.Windows.Application.LoadComponent(lightUri);
+                Assert.NotNull(darkWin);
+            }
+            catch (Exception ex)
+            {
+                caught = ex;
+            }
+        });
+
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        thread.Join();
+
+        Assert.Null(caught);
+    }
 }

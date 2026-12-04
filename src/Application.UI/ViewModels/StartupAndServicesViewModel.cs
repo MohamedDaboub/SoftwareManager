@@ -266,17 +266,26 @@ public partial class StartupAndServicesViewModel : ObservableObject
     {
         if (item == null) return;
 
-        bool targetState = !item.IsEnabled;
-        bool ok = await _startupService.ToggleStartupItemAsync(item, targetState);
-        if (ok)
+        try
         {
-            EnabledStartupCount = StartupItems.Count(i => i.IsEnabled);
-            FilteredStartupItems.Refresh();
-            StatusMessage = $"{item.Name} est maintenant {(targetState ? "activé" : "désactivé")} au démarrage.";
+            bool targetState = !item.IsEnabled;
+            bool ok = await _startupService.ToggleStartupItemAsync(item, targetState);
+            if (ok)
+            {
+                EnabledStartupCount = StartupItems.Count(i => i.IsEnabled);
+                FilteredStartupItems.Refresh();
+                StatusMessage = $"{item.Name} est maintenant {(targetState ? "activé" : "désactivé")} au démarrage.";
+            }
+            else
+            {
+                FilteredStartupItems.Refresh();
+                _dialogService?.ShowMessage("Erreur", $"Impossible de modifier l'état de démarrage pour {item.Name}. Des droits administrateur peuvent être requis.", isError: true);
+            }
         }
-        else
+        catch (Exception ex)
         {
-            _dialogService?.ShowMessage("Erreur", $"Impossible de modifier l'état de démarrage pour {item.Name}.", isError: true);
+            FilteredStartupItems.Refresh();
+            _dialogService?.ShowMessage("Erreur", ex.Message, isError: true);
         }
     }
 
@@ -400,11 +409,13 @@ public partial class StartupAndServicesViewModel : ObservableObject
             }
             else
             {
+                FilteredScheduledTasks.Refresh();
                 _dialogService?.ShowMessage("Erreur", $"Impossible de modifier la tâche planifiée {task.TaskName}. Des privilèges élevés peuvent être requis.", isError: true);
             }
         }
         catch (Exception ex)
         {
+            FilteredScheduledTasks.Refresh();
             _dialogService?.ShowMessage("Erreur", ex.Message, isError: true);
         }
     }

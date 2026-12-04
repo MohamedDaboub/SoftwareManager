@@ -311,6 +311,8 @@ public partial class InstallationMonitorViewModel : ObservableObject
     // NOUVEAU SYSTÈME : DÉSINSTALLATION & NETTOYAGE GUIDÉ (Version 1.4)
     // =========================================================================
 
+    private SnapshotDiff? _activeGuidedTrace;
+
     [RelayCommand]
     public void PrepareGuidedCleanup(SnapshotDiff? trace)
     {
@@ -320,6 +322,10 @@ public partial class InstallationMonitorViewModel : ObservableObject
             _dialogService.ShowMessage("Sélection requise", "Veuillez sélectionner une trace d'installation.", isError: true);
             return;
         }
+
+        _activeGuidedTrace = target;
+        if (SelectedTrace == null || SelectedTrace.DiffId != target.DiffId)
+            SelectedTrace = target;
 
         try
         {
@@ -408,9 +414,10 @@ public partial class InstallationMonitorViewModel : ObservableObject
     [RelayCommand]
     public void RefreshGuidedAnalysis()
     {
-        if (SelectedTrace == null) return;
+        var target = _activeGuidedTrace ?? SelectedTrace;
+        if (target == null) return;
 
-        var plan = _snapshotEngine.AnalyzeRemainingResiduals(SelectedTrace);
+        var plan = _snapshotEngine.AnalyzeRemainingResiduals(target);
         CurrentCleanupPlan = plan;
         GuidedRemainingFiles = new ObservableCollection<GuidedResidualFileItem>(plan.RemainingFiles);
         GuidedRemainingRegistryKeys = new ObservableCollection<GuidedResidualRegistryItem>(plan.RemainingRegistryKeys);
@@ -543,27 +550,14 @@ public partial class InstallationMonitorViewModel : ObservableObject
     private static (string FileName, string Arguments) ParseUninstallString(string raw)
     {
         raw = raw.Trim();
+        if (string.IsNullOrEmpty(raw)) return ("", "");
         if (raw.StartsWith("MsiExec.exe /I", StringComparison.OrdinalIgnoreCase))
         {
             raw = "MsiExec.exe /X" + raw["MsiExec.exe /I".Length..];
         }
 
-        if (raw.StartsWith('"'))
-        {
-            var nextQuote = raw.IndexOf('"', 1);
-            if (nextQuote > 1)
-            {
-                var file = raw[1..nextQuote];
-                var args = raw[(nextQuote + 1)..].Trim();
-                return (file, args);
-            }
-        }
-
-        var spaceIdx = raw.IndexOf(' ');
-        if (spaceIdx > 0 && (!raw.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || File.Exists(raw[..spaceIdx])))
-        {
-            return (raw[..spaceIdx], raw[(spaceIdx + 1)..].Trim());
-        }
+        if (Application.Uninstaller.CommandLineParser.TryParse(raw, out var file, out var args))
+            return (file, args);
 
         return (raw, string.Empty);
     }

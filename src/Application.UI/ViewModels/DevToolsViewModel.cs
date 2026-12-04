@@ -160,10 +160,15 @@ public partial class DevToolsViewModel : ObservableObject
     [RelayCommand]
     public void ExplainAllCaches()
     {
+        long totalShared = DevCaches.Sum(c => c.SharedHardlinkBytes ?? 0L);
+        string hardlinkNote = totalShared > 0
+            ? $"\n• Liens durs NTFS exclus ({UninstallPlanner.FormatSize(totalShared)}) : les fichiers liés (ex: pnpm -> node_modules) sont déjà exclus de l'espace libérable tant que vos projets existent."
+            : "";
+
         _dialogService.ShowMessage(
             "Conseil IA — Purge globale des caches",
             "🤖 Que se passe-t-il si vous videz TOUS les caches de dev ?\n\n" +
-            $"• Espace libéré : Vous récupérerez immédiatement {TotalCacheSizeFormatted} sur votre disque.\n" +
+            $"• Espace réellement libérable sur SSD : {TotalCacheSizeFormatted}.{hardlinkNote}\n" +
             "• Préservation des données : 100% sûr. AUCUN projet, code source, dépôt Git ni configuration locale ne sera supprimé.\n" +
             "• Comportement ultérieur : Lorsque vous ouvrirez ou compilerez à nouveau un projet (Node.js, C#, Android, Python, Rust), l'outil téléchargera automatiquement uniquement ce dont il a besoin.\n\n" +
             "Recommandation : Une excellente opération de maintenance pour assainir Windows !");
@@ -343,9 +348,11 @@ public partial class DevToolsViewModel : ObservableObject
 
         try
         {
-            var parts = SelectedDevTool.VerificationCommand.Split(' ', 2);
-            var exe = parts[0];
-            var args = parts.Length > 1 ? parts[1] : "";
+            if (!Application.Uninstaller.CommandLineParser.TryParse(SelectedDevTool.VerificationCommand, out var exe, out var args))
+            {
+                CliTestOutput = "Commande invalide.";
+                return;
+            }
 
             var psi = new ProcessStartInfo
             {
@@ -364,9 +371,12 @@ public partial class DevToolsViewModel : ObservableObject
                 return;
             }
 
-            var stdout = await process.StandardOutput.ReadToEndAsync();
-            var stderr = await process.StandardError.ReadToEndAsync();
-            await process.WaitForExitAsync();
+            var outTask = process.StandardOutput.ReadToEndAsync();
+            var errTask = process.StandardError.ReadToEndAsync();
+            await Task.WhenAll(outTask, errTask, process.WaitForExitAsync());
+
+            var stdout = await outTask;
+            var stderr = await errTask;
 
             var combined = string.IsNullOrWhiteSpace(stdout) ? stderr : stdout;
             CliTestOutput = string.IsNullOrWhiteSpace(combined)

@@ -27,15 +27,15 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
-                    <materialDesign:PackIcon Kind="CodeBraces" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                    <materialDesign:PackIcon Kind="CodeBraces" Width="22" Height="22" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Tr Ui_Developer_Tools_Environments}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="{loc:Tr Ui_Developer_Tools_Environments}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                     <TextBlock Text="{loc:Tr Ui_Deep_detection_of_SDKs_compilers_run}" 
-                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -59,7 +59,7 @@
                             <TextBlock Text=".NET SDKs" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding DotNetSdks}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -80,7 +80,7 @@
                             <TextBlock Text=".NET Runtimes" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding DotNetRuntimes}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -102,7 +102,7 @@
                             <TextBlock Text="Visual Studio" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding VisualStudioInstances}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -123,7 +123,7 @@
                             <TextBlock Text="{loc:Tr Ui_Compilers_CLI}" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <DataGrid ItemsSource="{Binding CompilersAndCli}"
                                   SelectedItem="{Binding SelectedDevTool}"
                                   Style="{StaticResource ModernDataGrid}">
@@ -145,25 +145,21 @@
                             <TextBlock Text="{loc:Tr Ui_Caches_Dev_Games}" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Row="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <materialDesign:PackIcon Kind="DatabaseOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Text="{loc:Tr Ui_Total_recoverable_cache_space}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                                        <TextBlock Text="{Binding TotalCacheSizeFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
+                            <Border Grid.Row="0" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,12,2">
+                                        <materialDesign:PackIcon Kind="DatabaseOutline" Width="16" Height="16" Foreground="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{loc:Tr Ui_Total_recoverable_cache_space}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding TotalCacheSizeFormatted}" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
                                         <Button Command="{Binding ExplainAllCachesCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" Margin="0,0,6,0">
                                             <StackPanel Orientation="Horizontal">
                                                 <materialDesign:PackIcon Kind="RobotOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -183,7 +179,7 @@
                                             </StackPanel>
                                         </Button>
                                     </StackPanel>
-                                </Grid>
+                                </WrapPanel>
                             </Border>
 
                             <DataGrid Grid.Row="1" ItemsSource="{Binding DevCaches}"
@@ -194,8 +190,8 @@
                                     <DataGridTemplateColumn Header="{loc:Tr Ui_Category}" Width="1.2*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Border Background="#232B3D" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
-                                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold" />
+                                                <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                                    <TextBlock Text="{Binding Category}" FontSize="11" Foreground="{DynamicResource InfoBrush}" FontWeight="SemiBold" />
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -205,7 +201,7 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" 
-                                                           Foreground="{StaticResource WarningBrush}" 
+                                                           Foreground="{DynamicResource WarningBrush}" 
                                                            FontWeight="SemiBold"
                                                            VerticalAlignment="Center" />
                                             </DataTemplate>
@@ -226,22 +222,22 @@
                             <TextBlock Text="{loc:Tr Ui_Windows_Startup}" VerticalAlignment="Center" />
                         </StackPanel>
                     </TabItem.Header>
-                    <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
+                    <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Border Grid.Row="0" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
+                            <Border Grid.Row="0" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                        <TextBlock Text="{loc:Tr Ui_Applications_configured_in_Windows_R}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                        <materialDesign:PackIcon Kind="RocketLaunchOutline" Width="16" Height="16" Foreground="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{loc:Tr Ui_Applications_configured_in_Windows_R}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
                                     </StackPanel>
                                     <Button Grid.Column="1" Command="{Binding ScanStartupProgramsCommand}" Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0">
                                         <StackPanel Orientation="Horizontal">
@@ -269,8 +265,8 @@
             <Border Grid.Column="1" 
                     Width="380"
                     Margin="12,0,0,0"
-                    Background="{StaticResource CardBgBrush}" 
-                    BorderBrush="{StaticResource BorderBrush}" 
+                    Background="{DynamicResource CardBgBrush}" 
+                    BorderBrush="{DynamicResource BorderBrush}" 
                     BorderThickness="1" 
                     CornerRadius="6" 
                     Padding="16"
@@ -287,8 +283,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBox Text="{Binding SelectedDevTool.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
-                                    <TextBlock Text="{Binding SelectedDevTool.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                    <TextBox Text="{Binding SelectedDevTool.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding SelectedDevTool.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{DynamicResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
                                 </StackPanel>
                                 <Button Grid.Column="1"
                                         Command="{Binding CloseDetailsCommand}"
@@ -296,23 +292,23 @@
                                         Width="28" Height="28" Padding="0" 
                                         VerticalAlignment="Top" HorizontalAlignment="Right"
                                         ToolTip="{loc:Tr Ui_Close_details}">
-                                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Button>
                             </Grid>
 
-                            <TextBlock Text="{loc:Tr Ui_DEPENDENCIES_USAGE}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                            <TextBox Text="{Binding SelectedDevTool.KnownDependencies, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,12" />
+                            <TextBlock Text="{loc:Tr Ui_DEPENDENCIES_USAGE}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SelectedDevTool.KnownDependencies, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" Margin="0,0,0,12" />
 
-                            <TextBlock Text="{loc:Tr Ui_RECOMMENDED_UNINSTALL_METHOD}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                            <TextBox Text="{Binding SelectedDevTool.RecommendedUninstallMethod, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource WarningBrush}" FontSize="12" Margin="0,0,0,14" />
+                            <TextBlock Text="{loc:Tr Ui_RECOMMENDED_UNINSTALL_METHOD}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SelectedDevTool.RecommendedUninstallMethod, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource WarningBrush}" FontSize="12" Margin="0,0,0,14" />
 
-                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,14" />
+                            <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,14" />
 
                             <!-- Vérification en direct par CLI -->
-                            <TextBlock Text="{loc:Tr Ui_LIVE_CHECK}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
-                            <TextBlock Text="{loc:Tr Ui_Test_command_2}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
-                            <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,4,0,8">
-                                <TextBox Text="{Binding SelectedDevTool.VerificationCommand, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="#38BDF8" FontFamily="Consolas" FontSize="12" />
+                            <TextBlock Text="{loc:Tr Ui_LIVE_CHECK}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_Test_command_2}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
+                            <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="6" Padding="8,6" Margin="0,4,0,8">
+                                <TextBox Text="{Binding SelectedDevTool.VerificationCommand, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource InfoBrush}" FontFamily="Consolas" FontSize="12" />
                             </Border>
 
                             <Button Command="{Binding TestCliCommandCommand}" Style="{StaticResource PrimaryButton}" Height="34" Margin="0,0,0,12">
@@ -323,12 +319,12 @@
                             </Button>
 
                             <!-- Sortie console -->
-                            <TextBlock Text="{loc:Tr Ui_Console_output}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4" />
-                            <Border Background="#0B0E14" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" MinHeight="100">
+                            <TextBlock Text="{loc:Tr Ui_Console_output}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,0,0,4" />
+                            <Border Background="{DynamicResource BgDarkBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" MinHeight="100">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                                     <TextBox Text="{Binding CliTestOutput, Mode=OneWay, TargetNullValue='Cliquez sur Tester pour exécuter la commande.'}" 
                                              Style="{StaticResource SelectableTextBox}"
-                                             Foreground="#4ADE80" FontFamily="Consolas" FontSize="11" />
+                                             Foreground="{DynamicResource SuccessBrush}" FontFamily="Consolas" FontSize="11" />
                                 </ScrollViewer>
                             </Border>
                         </StackPanel>
@@ -345,8 +341,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBox Text="{Binding SelectedCache.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
-                                    <TextBlock Text="{Binding SelectedCache.ToolName, StringFormat='Environnement : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
+                                    <TextBox Text="{Binding SelectedCache.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="16" FontWeight="Bold" />
+                                    <TextBlock Text="{Binding SelectedCache.ToolName, StringFormat='Environnement : {0}'}" Foreground="{DynamicResource PrimaryAccentBrush}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
                                 </StackPanel>
                                 <Button Grid.Column="1"
                                         Command="{Binding CloseDetailsCommand}"
@@ -354,39 +350,39 @@
                                         Width="28" Height="28" Padding="0" 
                                         VerticalAlignment="Top" HorizontalAlignment="Right"
                                         ToolTip="{loc:Tr Ui_Close_details}">
-                                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Button>
                             </Grid>
 
                             <!-- Espace récupérable -->
-                            <Border Background="#1F1B12" BorderBrush="#854D0E" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
+                            <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="TrashCanOutline" Width="16" Height="16" Foreground="{StaticResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                                    <TextBlock Text="{loc:Tr Ui_Recoverable_space}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                                    <TextBlock Text="{Binding SelectedCache.SizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{StaticResource WarningBrush}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                                    <materialDesign:PackIcon Kind="TrashCanOutline" Width="16" Height="16" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="{loc:Tr Ui_Recoverable_space}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding SelectedCache.SizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
 
                             <!-- Emplacement avec sélection du texte -->
-                            <TextBlock Text="{loc:Tr Ui_FOLDER_LOCATION}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                            <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,0,0,12">
-                                <TextBox Text="{Binding SelectedCache.Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
+                            <TextBlock Text="{loc:Tr Ui_FOLDER_LOCATION}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                            <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,0,12">
+                                <TextBox Text="{Binding SelectedCache.Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
                             </Border>
 
-                            <Separator Background="{StaticResource BorderBrush}" Margin="0,0,0,12" />
+                            <Separator Background="{DynamicResource BorderBrush}" Margin="0,0,0,12" />
 
                             <!-- Carte Conseiller IA : Que se passe-t-il si je vide ce cache ? -->
-                            <Border Background="#141925" BorderBrush="#1B2A55" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
+                            <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource AccentPillBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                                 <StackPanel>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                        <materialDesign:PackIcon Kind="RobotOutline" Width="16" Height="16" Foreground="#A5BEFF" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                        <TextBlock Text="{loc:Tr Ui_AI_ADVISOR_RISKS_IMPACT}" Foreground="#A5BEFF" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <materialDesign:PackIcon Kind="RobotOutline" Width="16" Height="16" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                        <TextBlock Text="{loc:Tr Ui_AI_ADVISOR_RISKS_IMPACT}" Foreground="{DynamicResource AccentTextBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
                                     </StackPanel>
 
                                     <!-- Réponse de l'IA (texte sélectionnable) -->
                                     <TextBox Text="{Binding CacheAiAdvice, Mode=OneWay}" 
                                              Style="{StaticResource SelectableTextBox}" 
-                                             Foreground="{StaticResource TextPrimaryBrush}" 
+                                             Foreground="{DynamicResource TextPrimaryBrush}" 
                                              FontSize="12" 
                                              Margin="0,0,0,10" />
 

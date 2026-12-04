@@ -48,11 +48,25 @@ public sealed class PathGuard
     public static string Normalize(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return "";
-        return path.Trim().Trim('"').Replace('/', '\\').TrimEnd('\\');
+        var p = path.Trim().Trim('"').Replace('/', '\\');
+
+        if (p.StartsWith(@"\\?\UNC\", StringComparison.OrdinalIgnoreCase))
+            p = @"\\" + p[@"\\?\UNC\".Length..];
+        else if (p.StartsWith(@"\\?\", StringComparison.Ordinal) && p.Length >= 6 && char.IsLetter(p[4]) && p[5] == ':')
+            p = p[4..];
+
+        p = p.TrimEnd('\\');
+        return p;
     }
 
+    private static bool IsDeviceOrUnsupportedUnc(string p) =>
+        p.StartsWith(@"\\?\", StringComparison.Ordinal) ||
+        p.StartsWith(@"\\.\", StringComparison.Ordinal);
+
     private static bool IsRooted(string p) =>
-        (p.Length >= 2 && char.IsLetter(p[0]) && p[1] == ':') || p.StartsWith(@"\\", StringComparison.Ordinal);
+        (p.Length == 2 && char.IsLetter(p[0]) && p[1] == ':') ||
+        (p.Length >= 3 && char.IsLetter(p[0]) && p[1] == ':' && p[2] == '\\') ||
+        p.StartsWith(@"\\", StringComparison.Ordinal);
 
     private static bool HasParentSegments(string p) => p.Split('\\').Any(seg => seg == "..");
 
@@ -61,14 +75,60 @@ public sealed class PathGuard
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-    public bool IsProtected(string? path)
+    private bool IsTextuallyProtected(string p)
     {
-        var p = Normalize(path);
-        if (p.Length == 0 || !IsRooted(p) || HasParentSegments(p)) return true; // en cas de doute : protégé
+        if (p.Length == 0 || !IsRooted(p) || IsDeviceOrUnsupportedUnc(p) || HasParentSegments(p)) return true;
+
+        try
+        {
+            if (p.Length >= 3 && char.IsLetter(p[0]) && p[1] == ':')
+                p = Path.GetFullPath(p).TrimEnd('\\');
+        }
+        catch
+        {
+            return true;
+        }
+
         if (DriveRoot.IsMatch(p)) return true;
         if (p.StartsWith(@"\\", StringComparison.Ordinal) && p.Count(c => c == '\\') <= 3) return true; // racine UNC
         foreach (var t in _protectedTrees) if (Same(p, t) || IsInside(p, t)) return true;
         foreach (var e in _protectedExact) if (Same(p, e)) return true;
+        return false;
+    }
+
+    public bool IsProtected(string? path)
+    {
+        var p = Normalize(path);
+        if (IsTextuallyProtected(p)) return true; // en cas de doute : protégé
+
+        // Vérifier si un lien symbolique / jonction NTFS existant redirige vers un chemin protégé
+        try
+        {
+            var probe = p;
+            while (!string.IsNullOrEmpty(probe) && !DriveRoot.IsMatch(probe))
+            {
+                if (File.Exists(probe))
+                {
+                    var target = File.ResolveLinkTarget(probe, returnFinalTarget: true);
+                    if (target != null && IsTextuallyProtected(Normalize(target.FullName)))
+                        return true;
+                }
+                else if (Directory.Exists(probe))
+                {
+                    var target = Directory.ResolveLinkTarget(probe, returnFinalTarget: true);
+                    if (target != null && IsTextuallyProtected(Normalize(target.FullName)))
+                        return true;
+                }
+                var parent = Path.GetDirectoryName(probe);
+                if (string.IsNullOrEmpty(parent) || parent == probe) break;
+                probe = parent.TrimEnd('\\');
+            }
+        }
+        catch
+        {
+            return true;
+        }
+
         return false;
     }
 

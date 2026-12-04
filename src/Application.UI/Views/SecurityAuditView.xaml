@@ -12,8 +12,8 @@
              mc:Ignorable="d" 
              d:DataContext="{d:DesignInstance Type=viewmodels:SecurityAuditViewModel}"
              d:DesignHeight="800" d:DesignWidth="1200"
-             Background="{StaticResource BgDarkBrush}"
-             Foreground="{StaticResource TextPrimaryBrush}">
+             Background="{DynamicResource BgDarkBrush}"
+             Foreground="{DynamicResource TextPrimaryBrush}">
 
     <UserControl.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
@@ -21,7 +21,7 @@
         <converters:StringEqualsConverter x:Key="StrEq" />
 
         <Style x:Key="FilterChipRadio" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="Medium" />
             <Setter Property="Height" Value="28" />
@@ -31,8 +31,8 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="bd" Background="{StaticResource CardBgBrush}"
-                                BorderBrush="{StaticResource BorderBrush}"
+                        <Border x:Name="bd" Background="{DynamicResource CardBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="5"
                                 Padding="{TemplateBinding Padding}">
@@ -40,13 +40,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource CardHoverBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource CardHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentSoftBrush}" />
-                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource PrimaryAccentBrush}" />
-                                <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+                                <Setter TargetName="bd" Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource PrimaryAccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -69,17 +69,17 @@
         <!-- 1. En-tête et Cartes KPI -->
         <StackPanel Grid.Row="0" Margin="0,0,0,12">
             <!-- Bannière de déontologie -->
-            <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+            <Border Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <materialDesign:PackIcon Grid.Column="0" Kind="ShieldCheck" Width="22" Height="22" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <materialDesign:PackIcon Grid.Column="0" Kind="ShieldCheck" Width="22" Height="22" Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
                     <StackPanel Grid.Column="1">
-                        <TextBlock Text="{loc:Tr Ui_Security_audit_Authenticode_signatur}" FontWeight="Bold" FontSize="14" Foreground="{StaticResource TextPrimaryBrush}" />
+                        <TextBlock Text="{loc:Tr Ui_Security_audit_Authenticode_signatur}" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource TextPrimaryBrush}" />
                         <TextBlock Text="{loc:Tr Ui_Ethical_note_An_unsigned_binary_is_N}"
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -87,64 +87,63 @@
             <!-- Cartes de synthèse métriques -->
             <UniformGrid Columns="6" Margin="0,0,0,4">
                 <!-- Total audités -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="{loc:Tr Ui_Total_Audited}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding TotalAudited}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,2,0,0" />
+                        <TextBlock Text="{loc:Tr Ui_Total_Audited}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding TotalAudited}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Signés et valides -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="{loc:Tr Ui_Signed_Valid}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding ValidCount}" FontSize="18" FontWeight="Bold" Foreground="#10B981" Margin="0,2,0,0" />
+                        <TextBlock Text="{loc:Tr Ui_Signed_Valid}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding ValidCount}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Non signés -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="{loc:Tr Ui_Unsigned_Neutral}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding UnsignedCount}" FontSize="18" FontWeight="Bold" Foreground="#94A3B8" Margin="0,2,0,0" />
+                        <TextBlock Text="{loc:Tr Ui_Unsigned_Neutral}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding UnsignedCount}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Signatures invalides -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="{loc:Tr Ui_Tampered_Signatures}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding InvalidCount}" FontSize="18" FontWeight="Bold" Foreground="#EF4444" Margin="0,2,0,0" />
+                        <TextBlock Text="{loc:Tr Ui_Tampered_Signatures}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding InvalidCount}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- Alertes PUA -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,6,0">
                     <StackPanel>
-                        <TextBlock Text="{loc:Tr Ui_PUA_Adware_Alerts}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding PuaCount}" FontSize="18" FontWeight="Bold" Foreground="#F59E0B" Margin="0,2,0,0" />
+                        <TextBlock Text="{loc:Tr Ui_PUA_Adware_Alerts}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding PuaCount}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
                 <!-- VirusTotal suspects -->
-                <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8">
+                <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8">
                     <StackPanel>
-                        <TextBlock Text="{loc:Tr Ui_Suspicious_Reputation}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                        <TextBlock Text="{Binding ReputationFlaggedCount}" FontSize="18" FontWeight="Bold" Foreground="#F87171" Margin="0,2,0,0" />
+                        <TextBlock Text="{loc:Tr Ui_Suspicious_Reputation}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                        <TextBlock Text="{Binding ReputationFlaggedCount}" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
             </UniformGrid>
         </StackPanel>
 
         <!-- 2. Barre d'actions & Filtres -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,12">
+        <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
-                <!-- Bouton Lancer l'audit -->
-                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <!-- Bouton Lancer l'audit + Filtres (WrapPanel adaptatif) -->
+                <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
                     <Button Command="{Binding StartFullAuditCommand}"
                             Style="{StaticResource PrimaryButton}"
-                            Height="32" Padding="12,0" Margin="0,0,8,0">
+                            Height="32" Padding="12,0" Margin="0,2,8,2">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <materialDesign:PackIcon Kind="ShieldSearch" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
                             <TextBlock Text="{loc:Tr Ui_Run_Full_Security_Audit}" VerticalAlignment="Center" />
@@ -153,42 +152,39 @@
 
                     <Button Command="{Binding CancelAuditCommand}"
                             Style="{StaticResource SecondaryButton}"
-                            Height="32" Padding="10,0"
+                            Height="32" Padding="10,0" Margin="0,2,8,2"
                             Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <materialDesign:PackIcon Kind="StopCircleOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center" />
                             <TextBlock Text="{loc:Tr Ui_Cancel}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                </StackPanel>
 
-                <!-- Filtres et Recherche -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,12,0">
                     <RadioButton Content="{loc:Tr Ui_All}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=all}"
-                                 Command="{Binding SetFilterCommand}" CommandParameter="all" />
+                                 Command="{Binding SetFilterCommand}" CommandParameter="all" Margin="0,2,4,2" />
                     <RadioButton Content="{loc:Tr Ui_Signed}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=valid}"
-                                 Command="{Binding SetFilterCommand}" CommandParameter="valid" Margin="4,0,0,0" />
+                                 Command="{Binding SetFilterCommand}" CommandParameter="valid" Margin="0,2,4,2" />
                     <RadioButton Content="{loc:Tr Ui_Unsigned}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=unsigned}"
-                                 Command="{Binding SetFilterCommand}" CommandParameter="unsigned" Margin="4,0,0,0" />
+                                 Command="{Binding SetFilterCommand}" CommandParameter="unsigned" Margin="0,2,4,2" />
                     <RadioButton Content="{loc:Tr Ui_Tampered_Signatures}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=invalid}"
-                                 Command="{Binding SetFilterCommand}" CommandParameter="invalid" Margin="4,0,0,0" />
+                                 Command="{Binding SetFilterCommand}" CommandParameter="invalid" Margin="0,2,4,2" />
                     <RadioButton Content="{loc:Tr Ui_PUA_Alerts}" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=pua}"
-                                 Command="{Binding SetFilterCommand}" CommandParameter="pua" Margin="4,0,0,0" />
+                                 Command="{Binding SetFilterCommand}" CommandParameter="pua" Margin="0,2,4,2" />
                     <RadioButton Content="VirusTotal" Style="{StaticResource FilterChipRadio}"
                                  IsChecked="{Binding SelectedFilter, Converter={StaticResource StrEq}, ConverterParameter=reputation}"
-                                 Command="{Binding SetFilterCommand}" CommandParameter="reputation" Margin="4,0,0,0" />
-                </StackPanel>
+                                 Command="{Binding SetFilterCommand}" CommandParameter="reputation" Margin="0,2,0,2" />
+                </WrapPanel>
 
                 <!-- Champ de recherche -->
-                <TextBox Grid.Column="2"
+                <TextBox Grid.Column="1"
                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          Style="{StaticResource SearchBoxStyle}"
-                         Width="240" Height="34" VerticalAlignment="Center"
+                         Width="220" Height="34" VerticalAlignment="Center"
                          Tag="{loc:Tr Ui_Search_software_publisher_or_SHA}" />
             </Grid>
         </Border>
@@ -197,7 +193,7 @@
         <ProgressBar Grid.Row="1" Height="2" Minimum="0" Maximum="100"
                      Value="{Binding ProgressPercent}"
                      VerticalAlignment="Bottom"
-                     Foreground="{StaticResource AccentTextBrush}"
+                     Foreground="{DynamicResource AccentTextBrush}"
                      Background="Transparent"
                      BorderThickness="0"
                      Visibility="{Binding IsScanning, Converter={StaticResource BoolToVis}}" />
@@ -210,7 +206,7 @@
             </Grid.ColumnDefinitions>
 
             <!-- Tableau principal des résultats d'audit -->
-            <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
+            <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" ClipToBounds="True">
                 <DataGrid ItemsSource="{Binding FilteredReports}"
                           SelectedItem="{Binding SelectedReport}"
                           Style="{StaticResource ModernDataGrid}">
@@ -220,8 +216,8 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Software.Name}" FontWeight="SemiBold" FontSize="13" Foreground="{StaticResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{Binding Software.Publisher, TargetNullValue='Éditeur non renseigné'}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Software.Name}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Software.Publisher, TargetNullValue='Éditeur non renseigné'}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -277,10 +273,10 @@
                                             Visibility="{Binding PuaAlert, Converter={StaticResource NullToVis}}">
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#38261A" />
+                                                <Setter Property="Background" Value="{DynamicResource WarningSoftBrush}" />
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding PuaAlert.IsWhitelisted}" Value="True">
-                                                        <Setter Property="Background" Value="#1A3826" />
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -288,12 +284,12 @@
                                         <TextBlock FontSize="10.5" FontWeight="SemiBold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
-                                                    <Setter Property="Text" Value="Détecté" />
-                                                    <Setter Property="Foreground" Value="#F59E0B" />
+                                                    <Setter Property="Text" Value="{loc:Tr Ui_Pua_Detected}" />
+                                                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding PuaAlert.IsWhitelisted}" Value="True">
-                                                            <Setter Property="Text" Value="Approuvé" />
-                                                            <Setter Property="Foreground" Value="#34D399" />
+                                                            <Setter Property="Text" Value="{loc:Tr Ui_Pua_Approved}" />
+                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -311,8 +307,8 @@
             <Border Grid.Column="1"
                     Width="400"
                     Margin="12,0,0,0"
-                    Background="{StaticResource CardBgBrush}"
-                    BorderBrush="{StaticResource BorderBrush}"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="1"
                     CornerRadius="6"
                     Padding="16"
@@ -330,10 +326,10 @@
                             <StackPanel Grid.Column="0">
                                 <TextBox Text="{Binding SelectedReport.Software.Name, Mode=OneWay}"
                                          Style="{StaticResource SelectableTextBox}"
-                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
                                          FontSize="15" FontWeight="Bold" />
                                 <TextBlock Text="{Binding SelectedReport.Software.Publisher, StringFormat='Éditeur : {0}'}"
-                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                             </StackPanel>
 
                             <Button Grid.Column="1" Content="✕"
@@ -345,7 +341,7 @@
                         </Grid>
 
                         <!-- Statut global consolidé -->
-                        <Border Background="#161B22" BorderBrush="{Binding SelectedReport.OverallStatusColor, FallbackValue='#334155'}"
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{Binding SelectedReport.OverallStatusColor, FallbackValue='#334155'}"
                                 BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,14">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
@@ -354,19 +350,19 @@
                                     <TextBlock Text="{Binding SelectedReport.OverallStatusLabel}" FontWeight="Bold" FontSize="13"
                                                Foreground="{Binding SelectedReport.OverallStatusColor, FallbackValue='#F8FAFC'}" />
                                 </StackPanel>
-                                <TextBlock Text="{Binding SelectedReport.SummaryText}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" LineHeight="16" />
+                                <TextBlock Text="{Binding SelectedReport.SummaryText}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" LineHeight="16" />
                             </StackPanel>
                         </Border>
 
                         <!-- Exécutable inspecté -->
-                        <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
+                        <Border Background="{DynamicResource BgDarkBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                             <StackPanel>
                                 <Grid Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_Main_Executable_exe}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Main_Executable_exe}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
                                     <Button Grid.Column="1"
                                             Command="{Binding CopyToClipboardCommand}"
                                             CommandParameter="{Binding SelectedReport.MainExecutablePath}"
@@ -380,23 +376,23 @@
                                 </Grid>
                                 <TextBox Text="{Binding SelectedReport.MainExecutablePath, Mode=OneWay, FallbackValue='Exécutable introuvable'}"
                                          Style="{StaticResource SelectableTextBox}"
-                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
                                          FontFamily="{StaticResource MonoFont}"
                                          FontSize="11" TextWrapping="Wrap" />
                             </StackPanel>
                         </Border>
 
                         <!-- Signature numérique Authenticode -->
-                        <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
+                        <Border Background="{DynamicResource BgDarkBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="{loc:Tr Ui_Authenticode_Signature}" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
+                                <TextBlock Text="{loc:Tr Ui_Authenticode_Signature}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8" />
 
                                 <Grid Margin="0,0,0,6">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_Status_24A2}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Status_24A2}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                                     <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.StatusLabel, FallbackValue='Non vérifié'}"
                                                FontWeight="SemiBold" FontSize="11.5"
                                                Foreground="{Binding SelectedReport.Signature.StatusBadgeColor, FallbackValue='#94A3B8'}" />
@@ -407,8 +403,8 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_Signer}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.Publisher}" FontWeight="SemiBold" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{loc:Tr Ui_Signer}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.Publisher}" FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
                                 </Grid>
 
                                 <Grid Margin="0,0,0,6" Visibility="{Binding SelectedReport.Signature.Issuer, Converter={StaticResource NullToVis}}">
@@ -416,8 +412,8 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_Issuer_CA}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.Issuer}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{loc:Tr Ui_Issuer_CA}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.Issuer}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
                                 </Grid>
 
                                 <Grid Margin="0,0,0,6" Visibility="{Binding SelectedReport.Signature.ValidTo, Converter={StaticResource NullToVis}}">
@@ -425,8 +421,8 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_Expires}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.ValidTo, StringFormat='dd/MM/yyyy'}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Expires}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.ValidTo, StringFormat='dd/MM/yyyy'}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Grid>
 
                                 <Grid Margin="0,0,0,6" Visibility="{Binding SelectedReport.Signature.SignatureAlgorithm, Converter={StaticResource NullToVis}}">
@@ -434,8 +430,8 @@
                                         <ColumnDefinition Width="110" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_Algorithm}" FontSize="11" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.SignatureAlgorithm}" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_Algorithm}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding SelectedReport.Signature.SignatureAlgorithm}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" />
                                 </Grid>
 
                                 <!-- Empreinte certificat avec copie -->
@@ -445,7 +441,7 @@
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="{loc:Tr Ui_Certificate_Thumbprint}" FontSize="10.5" Foreground="{StaticResource TextMutedBrush}" />
+                                        <TextBlock Text="{loc:Tr Ui_Certificate_Thumbprint}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
                                         <Button Grid.Column="1"
                                                 Command="{Binding CopyToClipboardCommand}"
                                                 CommandParameter="{Binding SelectedReport.Signature.CertificateThumbprint}"
@@ -459,27 +455,27 @@
                                     </Grid>
                                     <TextBox Text="{Binding SelectedReport.Signature.CertificateThumbprint, Mode=OneWay}"
                                              Style="{StaticResource SelectableTextBox}"
-                                             Foreground="{StaticResource TextSecondaryBrush}"
+                                             Foreground="{DynamicResource TextSecondaryBrush}"
                                              FontFamily="{StaticResource MonoFont}" FontSize="10.5" />
                                 </StackPanel>
 
                                 <!-- Note pédagogique -->
-                                <Border Background="#161B22" CornerRadius="4" Padding="8" Margin="0,8,0,0">
+                                <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="4" Padding="8" Margin="0,8,0,0">
                                     <TextBlock Text="{Binding SelectedReport.Signature.Explanation, FallbackValue='Analyse Authenticode en attente.'}"
-                                               FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="16" />
+                                               FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="16" />
                                 </Border>
                             </StackPanel>
                         </Border>
 
                         <!-- Empreinte SHA-256 & Réputation -->
-                        <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
+                        <Border Background="{DynamicResource BgDarkBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14">
                             <StackPanel>
                                 <Grid Margin="0,0,0,4">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_SHA_256_Hash}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextMutedBrush}" />
+                                    <TextBlock Text="{loc:Tr Ui_SHA_256_Hash}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
                                     <Button Grid.Column="1"
                                             Command="{Binding CopyToClipboardCommand}"
                                             CommandParameter="{Binding SelectedReport.Sha256}"
@@ -493,12 +489,34 @@
                                 </Grid>
                                 <TextBox Text="{Binding SelectedReport.Sha256, Mode=OneWay, FallbackValue='Non calculé'}"
                                          Style="{StaticResource SelectableTextBox}"
-                                         Foreground="{StaticResource AccentTextBrush}"
+                                         Foreground="{DynamicResource AccentTextBrush}"
                                          FontFamily="{StaticResource MonoFont}"
                                          FontSize="10.5" Margin="0,0,0,10" />
 
-                                <!-- Bloc VirusTotal -->
-                                <Border Background="#161B22" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10"
+                                <!-- Bloc VirusTotal (Bouton de vérification directe + résultats) -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                               Text="{Binding ReputationQueryMessage}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               FontSize="11"
+                                               VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <Button Grid.Column="1"
+                                            Command="{Binding QueryVirusTotalCommand}"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Height="26" Padding="10,0" FontSize="11">
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="CloudSearchOutline" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" Foreground="{DynamicResource PrimaryAccentBrush}" />
+                                            <TextBlock Text="VirusTotal" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <Border Background="{DynamicResource SurfaceMutedBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10"
                                         Visibility="{Binding SelectedReport.Reputation, Converter={StaticResource NullToVis}}">
                                     <StackPanel>
                                         <Grid Margin="0,0,0,6">
@@ -507,7 +525,7 @@
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{loc:Tr Ui_Detections}" FontSize="11.5" Foreground="{StaticResource TextMutedBrush}" />
+                                                <TextBlock Text="{loc:Tr Ui_Detections}" FontSize="11.5" Foreground="{DynamicResource TextMutedBrush}" />
                                                 <TextBlock Text="{Binding SelectedReport.Reputation.DetectionRatio}"
                                                            FontWeight="Bold" FontSize="12"
                                                            Foreground="{Binding SelectedReport.Reputation.VerdictBadgeColor}" />
@@ -526,13 +544,13 @@
                                         </Grid>
 
                                         <TextBlock Text="{Binding SelectedReport.Reputation.Explanation}"
-                                                   FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="15" Margin="0,0,0,6" />
+                                                   FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="15" Margin="0,0,0,6" />
 
                                         <!-- Menaces listées -->
                                         <ItemsControl ItemsSource="{Binding SelectedReport.Reputation.TopThreatNames}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding}" FontSize="10.5" Foreground="#F87171" FontFamily="{StaticResource MonoFont}" Margin="0,2" />
+                                                    <TextBlock Text="{Binding}" FontSize="10.5" Foreground="{DynamicResource DangerBrush}" FontFamily="{StaticResource MonoFont}" Margin="0,2" />
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -542,7 +560,7 @@
                         </Border>
 
                         <!-- Détection PUA / PUP -->
-                        <Border Background="{StaticResource BgDarkBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14"
+                        <Border Background="{DynamicResource BgDarkBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,14"
                                 Visibility="{Binding SelectedReport.PuaAlert, Converter={StaticResource NullToVis}}">
                             <StackPanel>
                                 <Grid Margin="0,0,0,6">
@@ -550,20 +568,20 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <TextBlock Text="{loc:Tr Ui_Potentially_Unwanted_Application_PUA}" FontSize="12.5" FontWeight="Bold" Foreground="#F59E0B" />
-                                    <Border Grid.Column="1" Padding="6,2" CornerRadius="4" Background="#261A05" BorderBrush="#F59E0B" BorderThickness="1">
-                                        <TextBlock Text="{Binding SelectedReport.PuaAlert.CategoryLabel}" FontSize="10" FontWeight="SemiBold" Foreground="#F59E0B" />
+                                    <TextBlock Text="{loc:Tr Ui_Potentially_Unwanted_Application_PUA}" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}" />
+                                    <Border Grid.Column="1" Padding="6,2" CornerRadius="4" Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1">
+                                        <TextBlock Text="{Binding SelectedReport.PuaAlert.CategoryLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}" />
                                     </Border>
                                 </Grid>
 
                                 <TextBlock Text="{Binding SelectedReport.PuaAlert.RuleName, StringFormat='Règle déclenchée : {0}'}"
-                                           FontWeight="SemiBold" FontSize="11.5" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,4" />
+                                           FontWeight="SemiBold" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,4" />
 
                                 <TextBlock Text="{Binding SelectedReport.PuaAlert.Explanation}"
-                                           FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="16" Margin="0,0,0,8" />
+                                           FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" LineHeight="16" Margin="0,0,0,8" />
 
                                 <TextBlock Text="{Binding SelectedReport.PuaAlert.DatedSource, StringFormat='Référence : {0}'}"
-                                           FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
+                                           FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Margin="0,0,0,10" />
 
                                 <!-- Action faux positif / approbation -->
                                 <Button Command="{Binding ToggleFalsePositiveCommand}"
@@ -574,7 +592,7 @@
                                                 <Setter.Value>
                                                     <DataTemplate>
                                                         <StackPanel Orientation="Horizontal">
-                                                            <materialDesign:PackIcon Kind="CheckCircleOutline" Width="14" Height="14" Foreground="#34D399" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                            <materialDesign:PackIcon Kind="CheckCircleOutline" Width="14" Height="14" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                             <TextBlock Text="{Binding}" VerticalAlignment="Center" />
                                                         </StackPanel>
                                                     </DataTemplate>
@@ -588,7 +606,7 @@
                                                         <Setter.Value>
                                                             <DataTemplate>
                                                                 <StackPanel Orientation="Horizontal">
-                                                                    <materialDesign:PackIcon Kind="Restore" Width="14" Height="14" Foreground="#FBBF24" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                                    <materialDesign:PackIcon Kind="Restore" Width="14" Height="14" Foreground="{DynamicResource WarningBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
                                                                     <TextBlock Text="{Binding}" VerticalAlignment="Center" />
                                                                 </StackPanel>
                                                             </DataTemplate>
@@ -603,9 +621,9 @@
                         </Border>
 
                         <!-- Avertissement légal -->
-                        <Border Background="#161B22" CornerRadius="4" Padding="10" Margin="0,4,0,0">
+                        <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="4" Padding="10" Margin="0,4,0,0">
                             <TextBlock Text="{x:Static viewmodels:SecurityAuditViewModel.LegalDisclaimer}"
-                                       FontSize="10" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="14" />
+                                       FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" LineHeight="14" />
                         </Border>
                     </StackPanel>
                 </ScrollViewer>

@@ -1,4 +1,4 @@
-# SoftwareManager v0.0.2
+# SoftwareManager v0.0.3
 
 <p align="center">
   <strong>Gestionnaire Windows avancé, désinstallateur propre, analyseur disque, auditeur de sécurité et conseiller IA local/cloud</strong>
@@ -11,6 +11,15 @@
   <img src="https://img.shields.io/badge/i18n-FR%20%7C%20EN-38BDF8" alt="FR / EN" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-34D399" alt="MIT License" /></a>
 </p>
+
+---
+
+## Nouveautés de la v0.0.3
+
+- **Thème Clair (*Porcelaine & Cobalt*) & Thème Sombre (*Obsidienne & Azur*)** : bascule instantanée depuis *Paramètres* ou la barre d'état, avec persistance et contrastes optimisés sur toutes les vues.
+- **Mesure disque NTFS réelle & correction `pnpm`** : déduplication des hardlinks NTFS, détection des fichiers *cloud-only* OneDrive, distinction stricte entre taille logique et espace réellement libérable (`ReclaimableBytes`) et consolidation sans double comptage.
+- **Détection précise des versions & des paquets** : sélection sémantique SemVer (`VersionParser`), fusion des chemins parent/enfant, filtrage du stub WindowsApps `python.exe` (code `9009`), `choco list --local-only`, tri `.NET 10 > .NET 9` et badge de mises à jour WinGet corrigé.
+- **Durcissement sécurité, fiabilité & audit complet A-Z** : validation stricte `OrphanSoftwareCleaner` / `PathGuard` (jonctions, `\\?\`, chemins relatifs) / `RegistryGuard` (`WOW6432Node`), certificats révoqués dans `AuthenticodeVerifier`, suppression des deadlocks CLI stdout/stderr, vérification `.lnk` réelle dans `ResidualAnalyzer`, bouton **VirusTotal** câblé dans *Sécurité & Réputation* et responsive UI dès `1100 px`.
 
 ---
 
@@ -69,7 +78,7 @@ dotnet run --project src/Application.UI/Application.UI.csproj
 
 Dans **Paramètres → Langue & Mises à jour** :
 - **Stable** : ne propose que les versions officielles taguées (`v0.0.2`, `v0.0.3`, …).
-- **Nightly** : active la détection des builds pré-release générés automatiquement à chaque évolution sur `main` ou via le workflow nocturne (`v0.0.3-nightly.*`).
+- **Nightly** : active la détection des builds pré-release générés automatiquement à chaque évolution sur `main` ou via le workflow nocturne (`v0.0.4-nightly.*`).
 
 ---
 

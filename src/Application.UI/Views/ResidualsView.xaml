@@ -29,25 +29,25 @@
         </Grid.RowDefinitions>
 
         <!-- Bandeau de sécurité -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
+        <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,14,0">
-                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                <Border Grid.Column="0" Background="{DynamicResource InfoSoftBrush}" CornerRadius="8" Width="40" Height="40" Margin="0,0,14,0">
+                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="22" Height="22" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <TextBlock Text="{loc:Tr Ui_Post_Uninstall_Residuals_Leftovers}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                    <TextBlock Text="{loc:Tr Ui_Post_Uninstall_Residuals_Leftovers}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                     <TextBlock Text="{loc:Tr Ui_Finds_leftover_install_directories_A}"
-                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
+                               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Barre d'actions -->
-        <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,14">
+        <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,14">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
@@ -56,19 +56,19 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
+                    <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="FileDocumentMultipleOutline" Width="14" Height="14" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="{loc:Tr Ui_Residuals_detected}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding Residuals.Count}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
+                            <materialDesign:PackIcon Kind="FileDocumentMultipleOutline" Width="14" Height="14" Foreground="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="{loc:Tr Ui_Residuals_detected}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding Residuals.Count}" Foreground="{DynamicResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
 
-                    <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6">
+                    <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,6">
                         <StackPanel Orientation="Horizontal">
-                            <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Foreground="{StaticResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                            <TextBlock Text="{loc:Tr Ui_Selected_space}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding TotalFreedSpaceFormatted}" Foreground="{StaticResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
+                            <materialDesign:PackIcon Kind="TrashCanOutline" Width="14" Height="14" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <TextBlock Text="{loc:Tr Ui_Selected_space}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding TotalFreedSpaceFormatted}" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="13" VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -97,17 +97,17 @@
         </Border>
 
         <!-- Tableau des résidus -->
-        <Border Grid.Row="2" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
+        <Border Grid.Row="2" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
             <Grid>
                 <!-- Si aucun résidu -->
                 <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20"
                             Visibility="{Binding Residuals.Count, Converter={StaticResource NullToVis}, ConverterParameter=invert}">
-                    <Border Background="#1A2D20" CornerRadius="12" Width="54" Height="54" Margin="0,0,0,12" HorizontalAlignment="Center">
-                        <materialDesign:PackIcon Kind="Sparkles" Width="28" Height="28" Foreground="#34D399" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource SuccessSoftBrush}" CornerRadius="12" Width="54" Height="54" Margin="0,0,0,12" HorizontalAlignment="Center">
+                        <materialDesign:PackIcon Kind="Sparkles" Width="28" Height="28" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
-                    <TextBlock Text="{loc:Tr Ui_No_residual_items_detected}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="{loc:Tr Ui_No_residual_items_detected}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" />
                     <TextBlock Text="{loc:Tr Ui_After_uninstalling_software_orphan_f}"
-                               Foreground="{StaticResource TextMutedBrush}" FontSize="13" TextAlignment="Center" Margin="0,4,0,0" />
+                               Foreground="{DynamicResource TextMutedBrush}" FontSize="13" TextAlignment="Center" Margin="0,4,0,0" />
                 </StackPanel>
 
                 <!-- DataGrid des résidus -->
@@ -132,8 +132,8 @@
                         <DataGridTemplateColumn Header="Type" Width="1.2*">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Border Background="#232B3D" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
-                                        <TextBlock Text="{Binding Type}" FontSize="11" Foreground="#7AA2FF" FontWeight="SemiBold" />
+                                    <Border Background="{DynamicResource SurfaceElevatedBrush}" CornerRadius="5" Padding="6,2" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Type}" FontSize="11" Foreground="{DynamicResource PrimaryAccentBrush}" FontWeight="SemiBold" />
                                     </Border>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -144,8 +144,8 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <StackPanel VerticalAlignment="Center" Margin="0,2">
-                                        <TextBox Text="{Binding Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontFamily="Consolas" FontSize="11" />
-                                        <TextBox Text="{Binding Explanation, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" Margin="0,2,0,0" />
+                                        <TextBox Text="{Binding Path, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="Consolas" FontSize="11" />
+                                        <TextBox Text="{Binding Explanation, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,2,0,0" />
                                     </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
@@ -156,7 +156,7 @@
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <TextBlock Text="{Binding SizeBytes, Converter={StaticResource FileSizeConverter}}" 
-                                               Foreground="{StaticResource WarningBrush}" 
+                                               Foreground="{DynamicResource WarningBrush}" 
                                                FontWeight="SemiBold"
                                                VerticalAlignment="Center" />
                                 </DataTemplate>

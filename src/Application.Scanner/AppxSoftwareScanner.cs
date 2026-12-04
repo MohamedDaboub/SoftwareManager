@@ -47,13 +47,17 @@ public sealed class AppxSoftwareScanner : ISoftwareScanner
             using var process = Process.Start(psi);
             if (process == null) return result;
 
-            using var regCancellation = ct.Register(() =>
+            using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            cts.CancelAfter(TimeSpan.FromSeconds(25));
+            using var regCancellation = cts.Token.Register(() =>
             {
                 try { if (!process.HasExited) process.Kill(true); } catch { }
             });
 
-            var output = await process.StandardOutput.ReadToEndAsync(ct);
-            await process.WaitForExitAsync(ct);
+            var outTask = process.StandardOutput.ReadToEndAsync(cts.Token);
+            var errTask = process.StandardError.ReadToEndAsync(cts.Token);
+            await Task.WhenAll(outTask, errTask, process.WaitForExitAsync(cts.Token)).ConfigureAwait(false);
+            var output = await outTask;
 
             if (string.IsNullOrWhiteSpace(output)) return result;
 

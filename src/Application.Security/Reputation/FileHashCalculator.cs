@@ -29,6 +29,10 @@ public sealed class FileHashCalculator : IFileHashCalculator
             var hashBytes = await SHA256.HashDataAsync(stream, ct).ConfigureAwait(false);
             return Convert.ToHexStringLower(hashBytes);
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch
         {
             return null;

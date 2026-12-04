@@ -60,6 +60,7 @@ public static class AiProviderInfo
         if (Is(s.Provider, Claude)) return new ClaudeClient(http, endpoint, s.ApiKey, model);
 
         bool jsonMode = Is(s.Provider, Gemini) || (Is(s.Provider, OpenAi) && !IsCustomOpenAiEndpoint(endpoint));
+        if (string.IsNullOrWhiteSpace(endpoint)) return null;
         return new OpenAiCompatibleClient(http, s.Provider.Trim(), endpoint, s.ApiKey, model, jsonMode);
     }
 }

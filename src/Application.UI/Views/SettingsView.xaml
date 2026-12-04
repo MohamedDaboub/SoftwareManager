@@ -12,8 +12,8 @@
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=viewmodels:SettingsViewModel}"
              d:DesignHeight="900" d:DesignWidth="1000"
-             Background="{StaticResource BgDarkBrush}"
-             Foreground="{StaticResource TextPrimaryBrush}">
+             Background="{DynamicResource BgDarkBrush}"
+             Foreground="{DynamicResource TextPrimaryBrush}">
 
     <UserControl.Resources>
         <converters:BoolToVisibilityConverter x:Key="CustomBoolToVis" />
@@ -24,7 +24,7 @@
             <Setter Property="FontSize" Value="12.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="0,0,0,6" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         </Style>
 
         <!-- « Offline » est affiché « Hors-ligne » -->
@@ -59,20 +59,22 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="40" Height="40" CornerRadius="8" Background="#162238" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" Margin="0,0,14,0">
-                            <materialDesign:PackIcon Kind="Update" Width="22" Height="22" Foreground="{StaticResource InfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="40" Height="40" CornerRadius="8" Background="{DynamicResource InfoSoftBrush}" BorderBrush="{DynamicResource HairlineSubtleBrush}" BorderThickness="1" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="Update" Width="22" Height="22" Foreground="{DynamicResource InfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
                             <TextBlock Text="{loc:Tr Ui_Language_App_Updates_Stable_Nightly}" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
                             <TextBlock Text="{loc:Tr Ui_Choose_the_interface_language_and_ap}" Style="{StaticResource MutedText}" />
                         </StackPanel>
-                        <Border Grid.Column="2" Background="#121A2B" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
-                            <TextBlock Text="{Binding AppVersionDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource AccentTextBrush}" />
+                        <Border Grid.Column="2" Background="{DynamicResource AccentPillBgBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="6" Padding="10,4" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AppVersionDisplay}" FontFamily="{StaticResource MonoFont}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
                         </Border>
                     </Grid>
 
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="16" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="16" />
                             <ColumnDefinition Width="*" />
@@ -87,6 +89,14 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="2">
+                            <TextBlock Text="{loc:Tr Ui_Theme}" Style="{StaticResource FieldLabel}" />
+                            <ComboBox SelectedIndex="{Binding ThemeIndex, Mode=TwoWay}" Height="38">
+                                <ComboBoxItem Content="{loc:Tr Ui_Theme_Dark}" />
+                                <ComboBoxItem Content="{loc:Tr Ui_Theme_Light}" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4">
                             <TextBlock Text="{loc:Tr Ui_Update_Channel}" Style="{StaticResource FieldLabel}" />
                             <ComboBox ItemsSource="{Binding AvailableUpdateChannels}" SelectedItem="{Binding UpdateChannel, Mode=TwoWay}" Height="38" />
                         </StackPanel>
@@ -99,7 +109,7 @@
                         </StackPanel>
                     </CheckBox>
 
-                    <Border Padding="14,12" CornerRadius="8" Background="{StaticResource InputBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Margin="0,0,0,14">
+                    <Border Padding="14,12" CornerRadius="8" Background="{DynamicResource InputBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,0,14">
                         <StackPanel>
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -107,8 +117,8 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding AppUpdateStatusMessage}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" TextWrapping="Wrap" />
-                                    <TextBlock Text="{Binding LatestAppRelease.ReleaseNotes}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" MaxHeight="70" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"
+                                    <TextBlock Text="{Binding AppUpdateStatusMessage}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12.5" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding LatestAppRelease.ReleaseNotes}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" TextWrapping="Wrap" MaxHeight="70" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"
                                                Visibility="{Binding AppUpdateAvailable, Converter={StaticResource CustomBoolToVis}}" />
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
@@ -145,7 +155,7 @@
             <Border Style="{StaticResource Card}" CornerRadius="8" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                        <Border Width="40" Height="40" CornerRadius="8" Background="{StaticResource AiGradientBrush}" Margin="0,0,14,0">
+                        <Border Width="40" Height="40" CornerRadius="8" Background="{DynamicResource AiGradientBrush}" Margin="0,0,14,0">
                             <materialDesign:PackIcon Kind="RobotOutline" Width="22" Height="22" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
@@ -160,12 +170,12 @@
                     <TextBlock Text="{Binding ProviderHint}" Style="{StaticResource MutedText}" Margin="0,0,0,4" />
 
                     <!-- Bloc propre à Ollama -->
-                    <Border Margin="0,16,0,0" Padding="18" CornerRadius="8" Background="{StaticResource InputBgBrush}"
-                            BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                    <Border Margin="0,16,0,0" Padding="18" CornerRadius="8" Background="{DynamicResource InputBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
                             Visibility="{Binding IsOllama, Converter={StaticResource CustomBoolToVis}}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                <materialDesign:PackIcon Kind="ServerNetwork" Width="18" Height="18" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <materialDesign:PackIcon Kind="ServerNetwork" Width="18" Height="18" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                                 <TextBlock Text="{loc:Tr Ui_Local_Ollama}" FontWeight="SemiBold" FontSize="13.5" VerticalAlignment="Center" />
                             </StackPanel>
 
@@ -188,9 +198,9 @@
                             <StackPanel Visibility="{Binding HasInstalledModels, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}">
                                 <TextBlock Style="{StaticResource MutedText}" Margin="0,0,0,8"
                                            Text="{loc:Tr Ui_No_models_detected_yet_Once_Ollama_i}" />
-                                <Border Background="{StaticResource BgDarkBrush}" CornerRadius="6" Padding="12,8" HorizontalAlignment="Left">
+                                <Border Background="{DynamicResource BgDarkBrush}" CornerRadius="6" Padding="12,8" HorizontalAlignment="Left">
                                     <TextBox Text="ollama pull llama3.2" Style="{StaticResource SelectableTextBox}" FontFamily="{StaticResource MonoFont}"
-                                             Foreground="{StaticResource AccentTextBrush}" FontSize="12.5" />
+                                             Foreground="{DynamicResource AccentTextBrush}" FontSize="12.5" />
                                 </Border>
                             </StackPanel>
 
@@ -219,8 +229,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <PasswordBox x:Name="ApiKeyBox" Style="{StaticResource ModernPasswordBox}" Height="38"
-                                             Visibility="{Binding ShowApiKey, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}"
-                                             PasswordChanged="OnApiKeyChanged" />
+                                             Visibility="{Binding ShowApiKey, Converter={StaticResource CustomBoolToVis}, ConverterParameter=invert}" />
                                 <TextBox Style="{StaticResource ModernTextBox}" Height="38" Text="{Binding AiApiKey, UpdateSourceTrigger=PropertyChanged}"
                                          FontFamily="{StaticResource MonoFont}"
                                          Visibility="{Binding ShowApiKey, Converter={StaticResource CustomBoolToVis}}" />
@@ -256,7 +265,7 @@
                                    Text="{loc:Tr Ui_Leave_blank_to_automatically_use_the}" />
 
                         <!-- Test de connexion -->
-                        <Border Margin="0,18,0,0" Padding="14,12" CornerRadius="8" Background="{StaticResource CardRaisedBrush}">
+                        <Border Margin="0,18,0,0" Padding="14,12" CornerRadius="8" Background="{DynamicResource CardRaisedBrush}">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
@@ -265,7 +274,7 @@
                                 </Grid.ColumnDefinitions>
                                 <Ellipse Width="9" Height="9" Margin="0,0,12,0" VerticalAlignment="Center"
                                          Fill="{Binding ConnectionState, Converter={StaticResource AiStateBrush}}" />
-                                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}">
+                                <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="{Binding ConnectionMessage}" />
@@ -327,8 +336,8 @@
             <Border Style="{StaticResource Card}" CornerRadius="8" Padding="24" Margin="0,0,0,16">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                        <Border Width="40" Height="40" CornerRadius="8" Background="#1E293B" Margin="0,0,14,0">
-                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="40" Height="40" CornerRadius="8" Background="{DynamicResource SurfaceChipBrush}" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="22" Height="22" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{loc:Tr Ui_File_Reputation_VirusTotal}" FontSize="16" FontWeight="SemiBold" FontFamily="{StaticResource DisplayFont}" />
@@ -337,11 +346,11 @@
                     </StackPanel>
 
                     <!-- Consentement explicite & avertissement de confidentialité -->
-                    <Border Background="{StaticResource BgDarkBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,16" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1">
+                    <Border Background="{DynamicResource BgDarkBrush}" CornerRadius="8" Padding="14,12" Margin="0,0,0,16" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
-                                <TextBlock Text="{loc:Tr Ui_Privacy_Protection_Zero_Binary_Uploa}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                <materialDesign:PackIcon Kind="InformationOutline" Width="16" Height="16" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Privacy_Protection_Zero_Binary_Uploa}" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="{loc:Tr Ui_SoftwareManager_strictly_transmits_o}"
                                        Style="{StaticResource MutedText}" TextWrapping="Wrap" LineHeight="18" />
@@ -392,8 +401,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
-                            <materialDesign:PackIcon Kind="ShieldLockOutline" Width="18" Height="18" Foreground="{StaticResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="ShieldLockOutline" Width="18" Height="18" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{loc:Tr Ui_Your_data_stays_on_your_PC}" FontWeight="SemiBold" FontSize="13" />
@@ -405,8 +414,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
-                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="18" Height="18" Foreground="{StaticResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="18" Height="18" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{loc:Tr Ui_PathGuard_RegistryGuard_Safeguards}" FontWeight="SemiBold" FontSize="13" />
@@ -418,8 +427,8 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="36" Height="36" CornerRadius="8" Background="{StaticResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
-                            <materialDesign:PackIcon Kind="LightningBoltOutline" Width="18" Height="18" Foreground="{StaticResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource InputBgBrush}" VerticalAlignment="Top" Margin="0,0,14,0">
+                            <materialDesign:PackIcon Kind="LightningBoltOutline" Width="18" Height="18" Foreground="{DynamicResource AccentTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{loc:Tr Ui_Official_Windows_Uninstaller}" FontWeight="SemiBold" FontSize="13" />
@@ -439,7 +448,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{loc:Tr Ui_Operating_System}" Style="{StaticResource MutedText}" />
-                        <TextBlock Grid.Column="1" Text="{Binding OsVersion}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding OsVersion}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                     </Grid>
                     <Grid Margin="0,0,0,9">
                         <Grid.ColumnDefinitions>
@@ -447,7 +456,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="Architecture" Style="{StaticResource MutedText}" />
-                        <TextBlock Grid.Column="1" Text="{Binding Architecture}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding Architecture}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                     </Grid>
                     <Grid Margin="0,0,0,9">
                         <Grid.ColumnDefinitions>
@@ -455,7 +464,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{loc:Tr Ui_NET_Runtime}" Style="{StaticResource MutedText}" />
-                        <TextBlock Grid.Column="1" Text="{Binding DotNetVersion}" Foreground="{StaticResource AccentTextBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding DotNetVersion}" Foreground="{DynamicResource AccentTextBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                     </Grid>
                     <Grid Margin="0,0,0,9">
                         <Grid.ColumnDefinitions>
@@ -463,7 +472,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{loc:Tr Ui_Machine_Name}" Style="{StaticResource MutedText}" />
-                        <TextBlock Grid.Column="1" Text="{Binding MachineName}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding MachineName}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                     </Grid>
                 </StackPanel>
             </Border>

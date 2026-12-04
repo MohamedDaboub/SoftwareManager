@@ -58,7 +58,10 @@ public class StartupManagerService : IStartupManagerService
         Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles).TrimEnd('\\'),
         Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFilesX86).TrimEnd('\\'),
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData).TrimEnd('\\'),
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData).TrimEnd('\\')
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData).TrimEnd('\\'),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft").TrimEnd('\\'),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs").TrimEnd('\\'),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "WindowsApps").TrimEnd('\\')
     };
 
     public async Task<List<StartupItem>> GetStartupItemsAsync(
@@ -258,13 +261,7 @@ public class StartupManagerService : IStartupManagerService
 
         if (softwareList != null && softwareList.Count > 0)
         {
-            var match = softwareList.FirstOrDefault(s =>
-                PathStartsWith(item.ExecutablePath, s.InstallLocation) ||
-                (!string.IsNullOrEmpty(item.ExecutablePath) && !string.IsNullOrEmpty(s.DisplayIcon) &&
-                 item.ExecutablePath.Equals(ExtractExecutablePath(s.DisplayIcon), StringComparison.OrdinalIgnoreCase)) ||
-                s.Name.Equals(item.Name, StringComparison.OrdinalIgnoreCase) ||
-                (s.Name.Length >= 4 && item.Name.Contains(s.Name, StringComparison.OrdinalIgnoreCase)));
-
+            var match = FindMatchingSoftware(item.Name, item.ExecutablePath, softwareList);
             if (match != null)
             {
                 item.LinkedSoftwareId = match.Id;
@@ -275,6 +272,47 @@ public class StartupManagerService : IStartupManagerService
         }
 
         AssessStartupImpact(item);
+    }
+
+    public static InstalledSoftware? FindMatchingSoftware(
+        string itemName,
+        string? executablePath,
+        IReadOnlyList<InstalledSoftware> softwareList)
+    {
+        if (softwareList.Count == 0)
+            return null;
+
+        static bool NamesOverlap(string startupName, string softwareName) =>
+            (startupName.Length >= 4 && softwareName.Contains(startupName, StringComparison.OrdinalIgnoreCase)) ||
+            (softwareName.Length >= 5 && startupName.Contains(softwareName, StringComparison.OrdinalIgnoreCase));
+
+        bool hasExe = !string.IsNullOrEmpty(executablePath);
+
+        return
+            (hasExe
+                ? softwareList
+                    .Where(s => !string.IsNullOrEmpty(s.DisplayIcon) &&
+                                executablePath!.Equals(ExtractExecutablePath(s.DisplayIcon), StringComparison.OrdinalIgnoreCase))
+                    .OrderByDescending(s => NamesOverlap(itemName, s.Name))
+                    .FirstOrDefault()
+                : null)
+            ?? (hasExe
+                ? softwareList
+                    .Where(s => PathStartsWith(executablePath, s.InstallLocation) && NamesOverlap(itemName, s.Name))
+                    .OrderByDescending(s => s.InstallLocation!.Length)
+                    .FirstOrDefault()
+                : null)
+            ?? softwareList.FirstOrDefault(s => s.Name.Equals(itemName, StringComparison.OrdinalIgnoreCase))
+            ?? softwareList
+                .Where(s => NamesOverlap(itemName, s.Name))
+                .OrderByDescending(s => s.Name.Length)
+                .FirstOrDefault()
+            ?? (hasExe
+                ? softwareList
+                    .Where(s => PathStartsWith(executablePath, s.InstallLocation))
+                    .OrderByDescending(s => s.InstallLocation!.Length)
+                    .FirstOrDefault()
+                : null);
     }
 
     private void AssessStartupImpact(StartupItem item)
@@ -530,7 +568,7 @@ public class StartupManagerService : IStartupManagerService
 
                     if (currentService != null)
                     {
-                        var matchState = Regex.Match(line, @"^\s*STATE\s*:\s*\d+\s+([A-Z_]+)", RegexOptions.IgnoreCase);
+                        var matchState = Regex.Match(line, @"^\s*[^:\r\n]+\s*:\s*\d+\s+([A-Z_]+)", RegexOptions.IgnoreCase);
                         if (matchState.Success)
                         {
                             string stateStr = matchState.Groups[1].Value.Trim().ToUpperInvariant();
@@ -577,12 +615,14 @@ public class StartupManagerService : IStartupManagerService
                 Arguments = $"config \"{service.ServiceName}\" start= {startArg}",
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                RedirectStandardOutput = true
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
             };
 
             using var proc = Process.Start(psi);
             if (proc != null)
             {
+                _ = proc.StandardOutput.ReadToEnd();
                 proc.WaitForExit(5000);
                 if (proc.ExitCode == 0)
                 {
@@ -604,12 +644,14 @@ public class StartupManagerService : IStartupManagerService
                 Arguments = $"start \"{service.ServiceName}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                RedirectStandardOutput = true
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
             };
 
             using var proc = Process.Start(psi);
             if (proc != null)
             {
+                _ = proc.StandardOutput.ReadToEnd();
                 proc.WaitForExit(7000);
                 if (proc.ExitCode == 0)
                 {
@@ -634,12 +676,14 @@ public class StartupManagerService : IStartupManagerService
                 Arguments = $"stop \"{service.ServiceName}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
-                RedirectStandardOutput = true
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
             };
 
             using var proc = Process.Start(psi);
             if (proc != null)
             {
+                _ = proc.StandardOutput.ReadToEnd();
                 proc.WaitForExit(7000);
                 if (proc.ExitCode == 0)
                 {

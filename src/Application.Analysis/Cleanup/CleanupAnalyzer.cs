@@ -137,16 +137,18 @@ public sealed class CleanupAnalyzer
         }
         else
         {
-            // Vérifier s'il y a une version plus récente de la même application
+            // Vérifier s'il y a une version plus récente DU MÊME logiciel exact (jamais deux produits différents du même éditeur)
             var baseName = ExtractBaseAppName(item.Name);
-            var newerVersion = all.FirstOrDefault(o =>
-                o.Id != item.Id &&
-                !o.IsSystemComponent &&
-                ExtractBaseAppName(o.Name).Equals(baseName, StringComparison.OrdinalIgnoreCase) &&
-                o.DisplayVersion != null && item.DisplayVersion != null &&
-                Version.TryParse(CleanVersion(o.DisplayVersion), out var vOther) &&
-                Version.TryParse(CleanVersion(item.DisplayVersion), out var vSelf) &&
-                vOther > vSelf);
+            var newerVersion = (!string.IsNullOrWhiteSpace(baseName) && !string.IsNullOrWhiteSpace(item.DisplayVersion))
+                ? all.FirstOrDefault(o =>
+                    o.Id != item.Id &&
+                    !o.IsSystemComponent &&
+                    !string.IsNullOrWhiteSpace(o.DisplayVersion) &&
+                    o.Architecture == item.Architecture &&
+                    ExtractBaseAppName(o.Name).Equals(baseName, StringComparison.OrdinalIgnoreCase) &&
+                    ArePublishersCompatible(item.Publisher, o.Publisher) &&
+                    VersionParser.CompareVersions(o.DisplayVersion, item.DisplayVersion) > 0)
+                : null;
 
             if (newerVersion != null)
             {
@@ -194,7 +196,7 @@ public sealed class CleanupAnalyzer
             case UserProfileKind.DotNetDeveloper:
                 if (item.DevTool is DevToolKind.DotNetSdk or DevToolKind.DotNetRuntime or DevToolKind.MSBuild)
                 {
-                    if (cat != CleanupCategory.LikelyUnneeded)
+                    if (cat != CleanupCategory.ProtectedSystem && cat != CleanupCategory.LikelyUnneeded)
                     {
                         cat = CleanupCategory.PotentiallyRequired;
                         reasons.Add("Profil Développeur .NET : cet outil fait partie de votre environnement de travail quotidien.");
@@ -205,16 +207,22 @@ public sealed class CleanupAnalyzer
             case UserProfileKind.CppDeveloper:
                 if (item.DevTool is DevToolKind.CMake or DevToolKind.Ninja or DevToolKind.Gcc or DevToolKind.Clang or DevToolKind.MSBuild)
                 {
-                    cat = CleanupCategory.PotentiallyRequired;
-                    reasons.Add("Profil Développeur C/C++ : chaîne de compilation protégée pour vos projets natifs.");
+                    if (cat != CleanupCategory.ProtectedSystem && cat != CleanupCategory.LikelyUnneeded)
+                    {
+                        cat = CleanupCategory.PotentiallyRequired;
+                        reasons.Add("Profil Développeur C/C++ : chaîne de compilation protégée pour vos projets natifs.");
+                    }
                 }
                 break;
 
             case UserProfileKind.WebDeveloper:
                 if (item.DevTool is DevToolKind.NodeJs or DevToolKind.Python or DevToolKind.Git)
                 {
-                    cat = CleanupCategory.PotentiallyRequired;
-                    reasons.Add("Profil Développeur Web : outil indispensable pour vos applications JavaScript / Python.");
+                    if (cat != CleanupCategory.ProtectedSystem && cat != CleanupCategory.LikelyUnneeded)
+                    {
+                        cat = CleanupCategory.PotentiallyRequired;
+                        reasons.Add("Profil Développeur Web : outil indispensable pour vos applications JavaScript / Python.");
+                    }
                 }
                 break;
         }
@@ -371,13 +379,24 @@ public sealed class CleanupAnalyzer
 
     private static string ExtractBaseAppName(string name)
     {
-        var parts = name.Split(new[] { ' ', '-', '_' }, StringSplitOptions.RemoveEmptyEntries);
-        return parts.Length > 0 ? parts[0] : name;
+        if (string.IsNullOrWhiteSpace(name)) return "";
+        string cleaned = SoftwareDeduplicator.CleanName(name);
+        // Supprimer uniquement les suffixes de version numériques ou d'installation utilisateur en fin de nom
+        cleaned = System.Text.RegularExpressions.Regex.Replace(
+            cleaned,
+            @"\s+(?:v?\d+(?:\.\d+){1,3}|\(user\)|\(machine\)|en-us|fr-fr)$",
+            "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim();
+        return cleaned;
     }
 
-    private static string CleanVersion(string v)
+    private static bool ArePublishersCompatible(string? a, string? b)
     {
-        var idx = v.IndexOf('-');
-        return idx > 0 ? v[..idx] : v;
+        if (string.IsNullOrWhiteSpace(a) || string.IsNullOrWhiteSpace(b)) return true;
+        string na = a.Trim();
+        string nb = b.Trim();
+        return na.Equals(nb, StringComparison.OrdinalIgnoreCase) ||
+               na.Contains(nb, StringComparison.OrdinalIgnoreCase) ||
+               nb.Contains(na, StringComparison.OrdinalIgnoreCase);
     }
 }

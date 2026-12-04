@@ -19,9 +19,6 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
     [GeneratedRegex(@"^\{[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}$")]
     private static partial Regex GuidKey();
 
-    [GeneratedRegex(@"\bv?([0-9]+\.[0-9]+(\.[0-9]+(\.[0-9]+)?)?)")]
-    private static partial Regex VersionFromTextRegex();
-
     public Task<IReadOnlyList<InstalledSoftware>> ScanAsync(IProgress<string>? progress, CancellationToken ct) =>
         Task.Run<IReadOnlyList<InstalledSoftware>>(() => Scan(progress, ct), ct);
 
@@ -92,8 +89,10 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
         string? innoPath = (key.GetValue("Inno Setup: App Path") as string)?.Trim().Trim('"');
         location = ExtractDirectory(location ?? innoPath, icon, uninstall);
 
-        // Amélioration de la détection de version si manquante via métadonnées exécutable ou nom
-        version = ExtractVersion(version, name, location, icon);
+        var devTool = DevToolClassifier.Classify(name, publisher);
+
+        // Amélioration de la détection de version réelle (exécutable / nom .NET & Python / registre)
+        version = ExtractVersion(version, name, location, icon, devTool);
 
         string? productCode = null;
         if (GuidKey().IsMatch(keyName) &&
@@ -137,19 +136,26 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
             IsSystemComponent = ToLong(key.GetValue("SystemComponent")) == 1,
             IsPerUser = perUser,
             Confidence = confidence,
-            DevTool = DevToolClassifier.Classify(name, publisher),
+            DevTool = devTool,
         };
     }
 
     private static string? ExtractDirectory(string? location, string? icon, string? uninstall)
     {
-        if (!string.IsNullOrWhiteSpace(location) && location.Length > 2 && (location[1] == ':' || location.StartsWith(@"\\")))
+        if (!string.IsNullOrWhiteSpace(location))
         {
-            try
+            string expandedLoc = Environment.ExpandEnvironmentVariables(location.Trim().Trim('"'));
+            if (expandedLoc.Length > 2 && (expandedLoc[1] == ':' || expandedLoc.StartsWith(@"\\")))
             {
-                if (Directory.Exists(location)) return location;
+                try
+                {
+                    if (Directory.Exists(expandedLoc)) return expandedLoc;
+                }
+                catch { }
+                // Si InstallLocation était explicitement fourni mais introuvable (ex: disque débranché / dossier supprimé),
+                // le conserver plutôt que de le masquer avec System32 (msiexec).
+                return expandedLoc;
             }
-            catch { }
         }
 
         // Tenter d'extraire depuis l'icône
@@ -163,10 +169,29 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
         return location;
     }
 
+    private static bool IsSystemOrCacheDir(string? dir)
+    {
+        if (string.IsNullOrWhiteSpace(dir)) return true;
+        string d = dir.TrimEnd('\\', '/');
+        string win = Environment.GetFolderPath(Environment.SpecialFolder.Windows).TrimEnd('\\');
+        string sys32 = Path.Combine(win, "System32");
+        string sysWow = Path.Combine(win, "SysWOW64");
+        string installer = Path.Combine(win, "Installer");
+        string pkgCache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Package Cache");
+
+        return d.Equals(win, StringComparison.OrdinalIgnoreCase) ||
+               d.Equals(sys32, StringComparison.OrdinalIgnoreCase) ||
+               d.Equals(sysWow, StringComparison.OrdinalIgnoreCase) ||
+               d.Equals(installer, StringComparison.OrdinalIgnoreCase) ||
+               d.StartsWith(installer + "\\", StringComparison.OrdinalIgnoreCase) ||
+               d.Equals(pkgCache, StringComparison.OrdinalIgnoreCase) ||
+               d.StartsWith(pkgCache + "\\", StringComparison.OrdinalIgnoreCase);
+    }
+
     private static string? ExtractDirFromPathString(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;
-        string s = raw.Trim().Trim('"');
+        string s = Environment.ExpandEnvironmentVariables(raw.Trim().Trim('"'));
         int commaIdx = s.IndexOf(',');
         if (commaIdx > 0) s = s[..commaIdx].Trim().Trim('"');
 
@@ -176,12 +201,8 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
             string exePath = s[..(exeIdx + 4)].Trim('"');
             try
             {
-                if (File.Exists(exePath))
-                {
-                    return Path.GetDirectoryName(exePath);
-                }
                 string? dir = Path.GetDirectoryName(exePath);
-                if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                if (!string.IsNullOrEmpty(dir) && !IsSystemOrCacheDir(dir) && Directory.Exists(dir))
                 {
                     return dir;
                 }
@@ -191,89 +212,22 @@ public sealed partial class RegistrySoftwareScanner : ISoftwareScanner
         return null;
     }
 
-    private static string? ExtractVersion(string? currentVersion, string name, string? location, string? icon)
+    private static string? ExtractVersion(string? currentVersion, string name, string? location, string? icon, DevToolKind devTool)
     {
-        if (!string.IsNullOrWhiteSpace(currentVersion)) return currentVersion;
-
-        // 1. Tenter depuis les métadonnées de l'exécutable
-        try
+        if (devTool is DevToolKind.DotNetSdk or DevToolKind.DotNetRuntime or DevToolKind.Python)
         {
-            string? exe = null;
-            if (!string.IsNullOrWhiteSpace(icon))
-            {
-                string s = icon.Trim().Trim('"');
-                int comma = s.IndexOf(',');
-                if (comma > 0) s = s[..comma].Trim().Trim('"');
-                if (File.Exists(s) && s.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) exe = s;
-            }
-
-            if (exe == null && !string.IsNullOrWhiteSpace(location) && Directory.Exists(location))
-            {
-                exe = Directory.EnumerateFiles(location, "*.exe", SearchOption.TopDirectoryOnly).FirstOrDefault();
-            }
-
-            if (exe != null && File.Exists(exe))
-            {
-                var vi = System.Diagnostics.FileVersionInfo.GetVersionInfo(exe);
-                string? v = !string.IsNullOrWhiteSpace(vi.ProductVersion) ? vi.ProductVersion : vi.FileVersion;
-                if (!string.IsNullOrWhiteSpace(v)) return v.Trim();
-            }
-        }
-        catch { }
-
-        // 2. Tenter d'extraire depuis le nom de l'application
-        var m = VersionFromTextRegex().Match(name);
-        if (m.Success && m.Groups.Count > 1)
-        {
-            return m.Groups[1].Value.Trim();
+            var nameVer = VersionParser.Extract(name)?.ToString();
+            if (!string.IsNullOrWhiteSpace(nameVer))
+                return nameVer;
         }
 
-        return null;
+        var mainExe = VersionParser.FindPrimaryExecutable(icon, location, name);
+        var exeVersion = VersionParser.TryReadExecutableVersion(mainExe);
+        return VersionParser.ChooseBestDisplayVersion(currentVersion, exeVersion, name);
     }
 
-    private static CpuArchitecture DetectPeArchitectureFromIconOrLocation(string? icon, string? location)
-    {
-        try
-        {
-            string? exe = null;
-            if (!string.IsNullOrWhiteSpace(icon))
-            {
-                string clean = icon.Trim().Trim('"');
-                int comma = clean.IndexOf(',');
-                if (comma > 0) clean = clean[..comma].Trim().Trim('"');
-                if (clean.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && File.Exists(clean))
-                    exe = clean;
-            }
-
-            if (exe == null && !string.IsNullOrWhiteSpace(location) && Directory.Exists(location))
-            {
-                exe = Directory.EnumerateFiles(location, "*.exe", SearchOption.TopDirectoryOnly).FirstOrDefault();
-            }
-
-            if (exe == null || !File.Exists(exe)) return CpuArchitecture.Unknown;
-
-            using var fs = new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-            using var br = new BinaryReader(fs);
-            if (fs.Length < 64 || br.ReadUInt16() != 0x5A4D) return CpuArchitecture.Unknown; // MZ
-            fs.Position = 0x3C;
-            int peOffset = br.ReadInt32();
-            if (peOffset <= 0 || peOffset + 6 >= fs.Length) return CpuArchitecture.Unknown;
-            fs.Position = peOffset;
-            if (br.ReadUInt32() != 0x00004550) return CpuArchitecture.Unknown; // PE\0\0
-            ushort machine = br.ReadUInt16();
-            return machine switch
-            {
-                0x8664 => CpuArchitecture.X64,
-                0x014C => CpuArchitecture.X86,
-                0xAA64 => CpuArchitecture.Arm64,
-                _ => CpuArchitecture.Unknown
-            };
-        }
-        catch
-        {
-            return CpuArchitecture.Unknown;
-        }
-    }
+    private static CpuArchitecture DetectPeArchitectureFromIconOrLocation(string? icon, string? location) =>
+        VersionParser.DetectPeArchitecture(icon, location);
 
     private static long? ToLong(object? v) => v switch
     {

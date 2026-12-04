@@ -13,6 +13,7 @@ public sealed class JsonFileSoftwareStorage : ISoftwareStorage
     private readonly string _historyPath;
     private readonly string _logsPath;
     private readonly string _sizeCachePath;
+    private readonly SemaphoreSlim _ioLock = new(1, 1);
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -36,64 +37,122 @@ public sealed class JsonFileSoftwareStorage : ISoftwareStorage
 
     public async Task<AppSettings> LoadSettingsAsync(CancellationToken ct = default)
     {
-        if (!File.Exists(_settingsPath)) return new AppSettings();
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var json = await File.ReadAllTextAsync(_settingsPath, ct);
+            if (!File.Exists(_settingsPath)) return new AppSettings();
+            var json = await File.ReadAllTextAsync(_settingsPath, ct).ConfigureAwait(false);
             return JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
         }
+        catch (OperationCanceledException) { throw; }
         catch
         {
             return new AppSettings();
+        }
+        finally
+        {
+            _ioLock.Release();
         }
     }
 
     public async Task SaveSettingsAsync(AppSettings settings, CancellationToken ct = default)
     {
-        await AtomicWriteAsync(_settingsPath, JsonSerializer.Serialize(settings, JsonOptions), ct);
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            await AtomicWriteAsync(_settingsPath, JsonSerializer.Serialize(settings, JsonOptions), ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _ioLock.Release();
+        }
     }
 
     public async Task<IReadOnlyList<ScanHistoryRecord>> GetScanHistoryAsync(CancellationToken ct = default)
     {
-        if (!File.Exists(_historyPath)) return Array.Empty<ScanHistoryRecord>();
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var json = await File.ReadAllTextAsync(_historyPath, ct);
+            return await ReadHistoryUnlockedAsync(ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _ioLock.Release();
+        }
+    }
+
+    private async Task<List<ScanHistoryRecord>> ReadHistoryUnlockedAsync(CancellationToken ct)
+    {
+        if (!File.Exists(_historyPath)) return new List<ScanHistoryRecord>();
+        try
+        {
+            var json = await File.ReadAllTextAsync(_historyPath, ct).ConfigureAwait(false);
             return JsonSerializer.Deserialize<List<ScanHistoryRecord>>(json, JsonOptions) ?? new List<ScanHistoryRecord>();
         }
+        catch (OperationCanceledException) { throw; }
         catch
         {
-            return Array.Empty<ScanHistoryRecord>();
+            return new List<ScanHistoryRecord>();
         }
     }
 
     public async Task AddScanHistoryAsync(ScanHistoryRecord record, CancellationToken ct = default)
     {
-        var list = (await GetScanHistoryAsync(ct)).ToList();
-        list.Add(record);
-        if (list.Count > 100) list.RemoveAt(0); // Limiter à 100 entrées d'historique
-        await AtomicWriteAsync(_historyPath, JsonSerializer.Serialize(list, JsonOptions), ct);
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var list = await ReadHistoryUnlockedAsync(ct).ConfigureAwait(false);
+            list.Add(record);
+            if (list.Count > 100) list.RemoveAt(0); // Limiter à 100 entrées d'historique
+            await AtomicWriteAsync(_historyPath, JsonSerializer.Serialize(list, JsonOptions), ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _ioLock.Release();
+        }
     }
 
     public async Task<IReadOnlyList<UninstallLogRecord>> GetUninstallLogsAsync(CancellationToken ct = default)
     {
-        if (!File.Exists(_logsPath)) return Array.Empty<UninstallLogRecord>();
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var json = await File.ReadAllTextAsync(_logsPath, ct);
+            return await ReadLogsUnlockedAsync(ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _ioLock.Release();
+        }
+    }
+
+    private async Task<List<UninstallLogRecord>> ReadLogsUnlockedAsync(CancellationToken ct)
+    {
+        if (!File.Exists(_logsPath)) return new List<UninstallLogRecord>();
+        try
+        {
+            var json = await File.ReadAllTextAsync(_logsPath, ct).ConfigureAwait(false);
             return JsonSerializer.Deserialize<List<UninstallLogRecord>>(json, JsonOptions) ?? new List<UninstallLogRecord>();
         }
+        catch (OperationCanceledException) { throw; }
         catch
         {
-            return Array.Empty<UninstallLogRecord>();
+            return new List<UninstallLogRecord>();
         }
     }
 
     public async Task AddUninstallLogAsync(UninstallLogRecord record, CancellationToken ct = default)
     {
-        var list = (await GetUninstallLogsAsync(ct)).ToList();
-        list.Add(record);
-        await AtomicWriteAsync(_logsPath, JsonSerializer.Serialize(list, JsonOptions), ct);
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
+        try
+        {
+            var list = await ReadLogsUnlockedAsync(ct).ConfigureAwait(false);
+            list.Add(record);
+            await AtomicWriteAsync(_logsPath, JsonSerializer.Serialize(list, JsonOptions), ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _ioLock.Release();
+        }
     }
 
     private sealed class CachedSizeEntry
@@ -105,36 +164,53 @@ public sealed class JsonFileSoftwareStorage : ISoftwareStorage
 
     public async Task CacheMeasuredSizesAsync(Dictionary<string, (long SizeBytes, DateTime MeasuredAt)> sizeMap, CancellationToken ct = default)
     {
-        var list = sizeMap.Select(kv => new CachedSizeEntry
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
+        try
         {
-            Key = kv.Key,
-            SizeBytes = kv.Value.SizeBytes,
-            MeasuredAt = kv.Value.MeasuredAt
-        }).ToList();
+            var list = sizeMap.Select(kv => new CachedSizeEntry
+            {
+                Key = kv.Key,
+                SizeBytes = kv.Value.SizeBytes,
+                MeasuredAt = kv.Value.MeasuredAt
+            }).ToList();
 
-        await AtomicWriteAsync(_sizeCachePath, JsonSerializer.Serialize(list, JsonOptions), ct);
+            await AtomicWriteAsync(_sizeCachePath, JsonSerializer.Serialize(list, JsonOptions), ct).ConfigureAwait(false);
+        }
+        finally
+        {
+            _ioLock.Release();
+        }
     }
 
     public async Task<Dictionary<string, (long SizeBytes, DateTime MeasuredAt)>> LoadMeasuredSizesCacheAsync(CancellationToken ct = default)
     {
-        var result = new Dictionary<string, (long SizeBytes, DateTime MeasuredAt)>(StringComparer.OrdinalIgnoreCase);
-        if (!File.Exists(_sizeCachePath)) return result;
-
+        await _ioLock.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            var json = await File.ReadAllTextAsync(_sizeCachePath, ct);
-            var list = JsonSerializer.Deserialize<List<CachedSizeEntry>>(json, JsonOptions);
-            if (list != null)
+            var result = new Dictionary<string, (long SizeBytes, DateTime MeasuredAt)>(StringComparer.OrdinalIgnoreCase);
+            if (!File.Exists(_sizeCachePath)) return result;
+
+            try
             {
-                foreach (var item in list)
+                var json = await File.ReadAllTextAsync(_sizeCachePath, ct).ConfigureAwait(false);
+                var list = JsonSerializer.Deserialize<List<CachedSizeEntry>>(json, JsonOptions);
+                if (list != null)
                 {
-                    result[item.Key] = (item.SizeBytes, item.MeasuredAt);
+                    foreach (var item in list)
+                    {
+                        result[item.Key] = (item.SizeBytes, item.MeasuredAt);
+                    }
                 }
             }
-        }
-        catch { }
+            catch (OperationCanceledException) { throw; }
+            catch { }
 
-        return result;
+            return result;
+        }
+        finally
+        {
+            _ioLock.Release();
+        }
     }
 
     private static async Task AtomicWriteAsync(string targetPath, string content, CancellationToken ct)

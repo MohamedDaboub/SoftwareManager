@@ -22,30 +22,54 @@ public sealed class OrphanSoftwareCleaner : IOrphanSoftwareCleaner
 
     public async Task<bool> CleanOrphanSoftwareAsync(InstalledSoftware software, CancellationToken ct = default)
     {
-        bool registryCleaned = CleanRegistryKey(software);
+        ct.ThrowIfCancellationRequested();
+        if (software.IsSystemComponent)
+            return false;
 
+        bool registryCleaned = await CleanRegistryKeyAsync(software, ct).ConfigureAwait(false);
+
+        ct.ThrowIfCancellationRequested();
         // Nettoyage des raccourcis résiduels dans le menu Démarrer
         CleanStartMenuShortcuts(software.Name, software.Publisher);
 
-        return await Task.FromResult(registryCleaned);
+        return registryCleaned;
     }
 
-    private static bool CleanRegistryKey(InstalledSoftware s)
+    private static async Task<bool> CleanRegistryKeyAsync(InstalledSoftware s, CancellationToken ct)
     {
-        // Exemple d'ID : "HKLM-32:Hogwarts Legacy_is1" ou "HKLM-64:{GUID}"
+        // Format strict attendu : "HKLM-32:<subKey>", "HKLM-64:<subKey>", "HKCU-32:<subKey>", "HKCU-64:<subKey>"
         if (string.IsNullOrWhiteSpace(s.Id)) return false;
 
-        string id = s.Id;
+        string id = s.Id.Trim();
         int colonIdx = id.IndexOf(':');
-        string label = colonIdx > 0 ? id[..colonIdx] : "HKLM-64";
-        string subKeyName = colonIdx > 0 ? id[(colonIdx + 1)..] : id;
+        if (colonIdx <= 0) return false;
 
-        var hive = label.StartsWith("HKCU", StringComparison.OrdinalIgnoreCase) 
-            ? RegistryHive.CurrentUser 
+        string label = id[..colonIdx].Trim();
+        string subKeyName = id[(colonIdx + 1)..].Trim();
+
+        if (!label.Equals("HKLM-64", StringComparison.OrdinalIgnoreCase) &&
+            !label.Equals("HKLM-32", StringComparison.OrdinalIgnoreCase) &&
+            !label.Equals("HKCU-64", StringComparison.OrdinalIgnoreCase) &&
+            !label.Equals("HKCU-32", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        // Refuser une sous-clé vide, un chemin relatif (..) ou multi-segments pour ne jamais viser la clé racine Uninstall
+        if (string.IsNullOrWhiteSpace(subKeyName) ||
+            subKeyName.Contains('\\') ||
+            subKeyName.Contains('/') ||
+            subKeyName is "." or "..")
+        {
+            return false;
+        }
+
+        var hive = label.StartsWith("HKCU", StringComparison.OrdinalIgnoreCase)
+            ? RegistryHive.CurrentUser
             : RegistryHive.LocalMachine;
 
-        var view = label.EndsWith("-32", StringComparison.OrdinalIgnoreCase) 
-            ? RegistryView.Registry32 
+        var view = label.EndsWith("-32", StringComparison.OrdinalIgnoreCase)
+            ? RegistryView.Registry32
             : RegistryView.Registry64;
 
         // 1. Tenter la suppression directe via les API .NET RegistryKey
@@ -53,32 +77,33 @@ public sealed class OrphanSoftwareCleaner : IOrphanSoftwareCleaner
         {
             using var baseKey = RegistryKey.OpenBaseKey(hive, view);
             using var rootKey = baseKey.OpenSubKey(UninstallPath, writable: true);
-            if (rootKey != null)
-            {
-                // Vérifier si la sous-clé existe
-                using var target = rootKey.OpenSubKey(subKeyName);
-                if (target != null)
-                {
-                    rootKey.DeleteSubKeyTree(subKeyName, throwOnMissingSubKey: false);
-                    return true;
-                }
-            }
+            if (rootKey == null)
+                return false;
+
+            using var target = rootKey.OpenSubKey(subKeyName);
+            if (target == null)
+                return false;
+
+            target.Dispose();
+            rootKey.DeleteSubKeyTree(subKeyName, throwOnMissingSubKey: false);
+            return true;
         }
         catch (Exception ex) when (ex is SecurityException or UnauthorizedAccessException)
         {
             // Droits administrateurs requis pour HKLM : délégation via reg.exe avec UAC
-            return DeleteRegistryViaRegExe(hive, view, subKeyName);
+            return await DeleteRegistryViaRegExeAsync(hive, view, subKeyName, ct).ConfigureAwait(false);
         }
-        catch { }
-
-        // Si la suppression directe a échoué ou que l'accès était refusé, tenter via reg.exe avec élévation UAC
-        return DeleteRegistryViaRegExe(hive, view, subKeyName);
+        catch
+        {
+            return false;
+        }
     }
 
-    private static bool DeleteRegistryViaRegExe(RegistryHive hive, RegistryView view, string subKeyName)
+    private static async Task<bool> DeleteRegistryViaRegExeAsync(RegistryHive hive, RegistryView view, string subKeyName, CancellationToken ct)
     {
+        ct.ThrowIfCancellationRequested();
         string rootStr = hive == RegistryHive.CurrentUser ? "HKCU" : "HKLM";
-        string fullRegPath = (hive == RegistryHive.LocalMachine && view == RegistryView.Registry32)
+        string fullRegPath = view == RegistryView.Registry32
             ? $@"{rootStr}\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{subKeyName}"
             : $@"{rootStr}\Software\Microsoft\Windows\CurrentVersion\Uninstall\{subKeyName}";
 
@@ -96,8 +121,23 @@ public sealed class OrphanSoftwareCleaner : IOrphanSoftwareCleaner
 
             using var process = Process.Start(psi);
             if (process == null) return false;
-            process.WaitForExit(10000);
-            return process.ExitCode == 0;
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(10000);
+            try
+            {
+                await process.WaitForExitAsync(timeoutCts.Token).ConfigureAwait(false);
+                return process.ExitCode == 0;
+            }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                try { process.Kill(entireProcessTree: true); } catch { }
+                return false;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch
         {

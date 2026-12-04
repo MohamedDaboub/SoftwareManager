@@ -29,7 +29,7 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête principal -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
+        <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -37,13 +37,13 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
-                        <materialDesign:PackIcon Kind="CameraOutline" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0">
+                        <materialDesign:PackIcon Kind="CameraOutline" Width="22" Height="22" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Tr Ui_Install_Monitor_Guided_Cleanup}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
+                        <TextBlock Text="{loc:Tr Ui_Install_Monitor_Guided_Cleanup}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" />
                         <TextBlock Text="{loc:Tr Ui_Monitor_live_software_installs_run_o}" 
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,3,0,0" />
                     </StackPanel>
                 </StackPanel>
 
@@ -59,11 +59,11 @@
         </Border>
 
         <!-- Barre de statut / progression -->
-        <Border Grid.Row="1" Background="{StaticResource CardHoverBrush}" BorderBrush="{StaticResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12"
+        <Border Grid.Row="1" Background="{DynamicResource CardHoverBrush}" BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,12"
                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <ProgressBar IsIndeterminate="True" Width="120" Height="4" Margin="0,0,12,0" />
-                <TextBlock Text="{Binding StatusMessage, FallbackValue='Opération en cours...'}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding StatusMessage, FallbackValue='Opération en cours...'}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
             </StackPanel>
         </Border>
 
@@ -78,20 +78,21 @@
                         <TextBlock Text="{loc:Tr Ui_Installation_Monitor}" VerticalAlignment="Center" />
                     </StackPanel>
                 </TabItem.Header>
-                <Grid Margin="0,10,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="0,10,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="1.2*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
                     <!-- Formulaire de lancement de surveillance -->
-                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18" Margin="0,0,12,0">
+                    <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="18" Margin="0,0,12,0">
                         <StackPanel>
-                            <TextBlock Text="{loc:Tr Ui_Launch_Monitor_Installer}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,0,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_Launch_Monitor_Installer}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" Margin="0,0,0,6" />
                             <TextBlock Text="{loc:Tr Ui_Pick_an_installer_exe_or_msi_The_app}" 
-                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" />
+                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,16" />
 
-                            <TextBlock Text="{loc:Tr Ui_Installer_file_exe_msi}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_Installer_file_exe_msi}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                             <Grid Margin="0,0,0,14">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
@@ -108,11 +109,11 @@
                                 </Button>
                             </Grid>
 
-                            <TextBlock Text="{loc:Tr Ui_Software_name_2}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_Software_name_2}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                             <TextBox Text="{Binding InstallerAppName, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBox}" Height="36" Margin="0,0,0,14" Tag="{loc:Tr Ui_e_g_Node_js_7_Zip_Visual_Studio_Code}" />
 
-                            <TextBlock Text="{loc:Tr Ui_Command_line_arguments_optional_e_g}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBlock Text="{loc:Tr Ui_Command_line_arguments_optional_e_g}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                             <TextBox Text="{Binding InstallerArgs, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBox}" Height="36" Margin="0,0,0,20" Tag="{loc:Tr Ui_Silent_arguments}" />
 
@@ -129,97 +130,98 @@
                     </Border>
 
                     <!-- Guide & Détails du fonctionnement -->
-                    <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderStrongBrush}" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <Border Grid.Column="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="10" Padding="18">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                                <Border Background="#182238" BorderBrush="#2A3C63" BorderThickness="1" CornerRadius="6" Width="28" Height="28" Margin="0,0,10,0">
-                                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="15" Height="15" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Border Background="{DynamicResource AccentPillBgBrush}" BorderBrush="{DynamicResource AccentPillBorderBrush}" BorderThickness="1" CornerRadius="6" Width="28" Height="28" Margin="0,0,10,0">
+                                    <materialDesign:PackIcon Kind="ShieldCheckOutline" Width="15" Height="15" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
-                                <TextBlock Text="{loc:Tr Ui_Security_Guided_Cleanup}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
+                                <TextBlock Text="{loc:Tr Ui_Security_Guided_Cleanup}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" VerticalAlignment="Center" />
                             </StackPanel>
 
-                            <Border Background="#111622" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13" Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Background="#16233B" BorderBrush="#2E4A80" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
-                                        <TextBlock Text="01" Foreground="{StaticResource AccentTextBrush}" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Border Background="{DynamicResource AccentPillBgBrush}" BorderBrush="{DynamicResource AccentPillBorderBrush}" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
+                                        <TextBlock Text="01" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1">
                                         <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="CameraOutline" Width="14" Height="14" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="{loc:Tr Ui_T_1_Initial_Snapshot_Capture}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                            <materialDesign:PackIcon Kind="CameraOutline" Width="14" Height="14" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_T_1_Initial_Snapshot_Capture}" Foreground="{DynamicResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <TextBlock Text="{loc:Tr Ui_Captures_application_folders_and_uni}"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <Border Background="#111622" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13" Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Background="#112A22" BorderBrush="#235744" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
-                                        <TextBlock Text="02" Foreground="#34D399" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Border Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
+                                        <TextBlock Text="02" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1">
                                         <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="CompareHorizontal" Width="14" Height="14" Foreground="#34D399" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="{loc:Tr Ui_T_2_Post_Install_Diff}" Foreground="#34D399" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                            <materialDesign:PackIcon Kind="CompareHorizontal" Width="14" Height="14" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_T_2_Post_Install_Diff}" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <TextBlock Text="{loc:Tr Ui_Tracks_all_files_and_registry_entrie}"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <Border Background="#111622" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13" Margin="0,0,0,10">
+                            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13" Margin="0,0,0,10">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Background="#2A2212" BorderBrush="#5C491E" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
-                                        <TextBlock Text="03" Foreground="#FBBF24" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
+                                        <TextBlock Text="03" Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1">
                                         <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="ApplicationCogOutline" Width="14" Height="14" Foreground="#FBBF24" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="{loc:Tr Ui_T_3_Official_Uninstaller_First}" Foreground="#FBBF24" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                            <materialDesign:PackIcon Kind="ApplicationCogOutline" Width="14" Height="14" Foreground="{DynamicResource WarningBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_T_3_Official_Uninstaller_First}" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <TextBlock Text="{loc:Tr Ui_During_removal_the_official_vendor_u}"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
 
-                            <Border Background="#111622" BorderBrush="{StaticResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13">
+                            <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource HairlineSubtleBrush}" BorderThickness="1" CornerRadius="9" Padding="13">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Background="#2B1626" BorderBrush="#632B52" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
-                                        <TextBlock Text="04" Foreground="#F472B6" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    <Border Background="{DynamicResource PinkSoftBrush}" BorderBrush="{DynamicResource PinkBorderBrush}" BorderThickness="1" CornerRadius="7" Width="32" Height="32" VerticalAlignment="Top" Margin="0,1,12,0">
+                                        <TextBlock Text="04" Foreground="{DynamicResource PinkBrush}" FontWeight="Bold" FontSize="11.5" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                     <StackPanel Grid.Column="1">
                                         <StackPanel Orientation="Horizontal">
-                                            <materialDesign:PackIcon Kind="Broom" Width="14" Height="14" Foreground="#F472B6" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                            <TextBlock Text="{loc:Tr Ui_T_4_Confidence_Guided_Cleanup}" Foreground="#F472B6" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                            <materialDesign:PackIcon Kind="Broom" Width="14" Height="14" Foreground="{DynamicResource PinkBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <TextBlock Text="{loc:Tr Ui_T_4_Confidence_Guided_Cleanup}" Foreground="{DynamicResource PinkBrush}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <TextBlock Text="{loc:Tr Ui_Residuals_are_classified_by_confiden}"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11.5" LineHeight="16" Margin="0,4,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
                         </StackPanel>
                     </Border>
                 </Grid>
+                </ScrollViewer>
             </TabItem>
 
             <!-- 2. TRACES D'INSTALLATION & NETTOYAGE GUIDÉ -->
@@ -239,7 +241,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Liste des traces -->
-                    <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -247,8 +249,8 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Margin="0,0,0,10">
-                                <TextBlock Text="{loc:Tr Ui_Recorded_Install_Traces}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" />
-                                <TextBlock Text="{loc:Tr Ui_Select_an_install_trace_to_inspect_l}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
+                                <TextBlock Text="{loc:Tr Ui_Recorded_Install_Traces}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" />
+                                <TextBlock Text="{loc:Tr Ui_Select_an_install_trace_to_inspect_l}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                             </StackPanel>
 
                             <DataGrid Grid.Row="1" ItemsSource="{Binding InstallationTraces}"
@@ -266,10 +268,10 @@
                     </Border>
 
                     <!-- Volet latéral : Inspecteur ou Nettoyage Guidé -->
-                    <Grid Grid.Column="1" Width="520" Margin="12,0,0,0"
+                    <Grid Grid.Column="1" Width="440" Margin="12,0,0,0"
                           Visibility="{Binding HasTraceSelection, Converter={StaticResource BoolToVis}}">
                         <!-- VUE A : INSPECTEUR DE TRACE NORMALE (Quand IsInGuidedCleanupMode == false) -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14"
+                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14"
                                 Visibility="{Binding IsInGuidedCleanupMode, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -286,27 +288,27 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="{Binding SelectedTrace.Name, FallbackValue='Sélectionnez une trace'}" 
-                                                   Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
                                         <TextBlock Text="{Binding SelectedTrace.CreatedAt, StringFormat='{}Enregistré le : {0:dd MMMM yyyy à HH:mm:ss}', FallbackValue='-'}" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,6" />
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,6" />
 
                                         <WrapPanel Margin="0,4,0,4">
-                                            <Border Background="#1A2030" BorderBrush="#263147" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
+                                            <Border Background="{DynamicResource SurfaceElevatedBrush}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <materialDesign:PackIcon Kind="FolderOutline" Width="13" Height="13" Foreground="{StaticResource PrimaryAccentBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding SelectedTrace.TotalAddedFilesCount, StringFormat='{}{0} fichiers ajoutés'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" VerticalAlignment="Center" />
+                                                    <materialDesign:PackIcon Kind="FolderOutline" Width="13" Height="13" Foreground="{DynamicResource PrimaryAccentBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding SelectedTrace.TotalAddedFilesCount, StringFormat='{}{0} fichiers ajoutés'}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Border>
-                                            <Border Background="#1A2030" BorderBrush="#263147" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
+                                            <Border Background="{DynamicResource SurfaceElevatedBrush}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <materialDesign:PackIcon Kind="KeyVariant" Width="13" Height="13" Foreground="#FBBF24" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding SelectedTrace.TotalAddedRegistryCount, StringFormat='{}{0} clés de registre'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="11" VerticalAlignment="Center" />
+                                                    <materialDesign:PackIcon Kind="KeyVariant" Width="13" Height="13" Foreground="{DynamicResource WarningBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding SelectedTrace.TotalAddedRegistryCount, StringFormat='{}{0} clés de registre'}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Border>
-                                            <Border Background="#1A2030" BorderBrush="#263147" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
+                                            <Border Background="{DynamicResource SurfaceElevatedBrush}" BorderBrush="{DynamicResource BadgeBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="8,4" Margin="0,0,8,4">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <materialDesign:PackIcon Kind="Harddisk" Width="13" Height="13" Foreground="#34D399" Margin="0,0,5,0" VerticalAlignment="Center" />
-                                                    <TextBlock Text="{Binding SelectedTrace.TotalAddedSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="#34D399" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
+                                                    <materialDesign:PackIcon Kind="Harddisk" Width="13" Height="13" Foreground="{DynamicResource SuccessBrush}" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding SelectedTrace.TotalAddedSizeBytes, Converter={StaticResource FileSizeConverter}}" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
                                                 </StackPanel>
                                             </Border>
                                         </WrapPanel>
@@ -317,7 +319,7 @@
                                             Width="28" Height="28" Padding="0" 
                                             VerticalAlignment="Top" HorizontalAlignment="Right"
                                             ToolTip="{loc:Tr Ui_Close_details}">
-                                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                        <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                                     </Button>
                                 </Grid>
 
@@ -366,7 +368,7 @@
                         </Border>
 
                         <!-- VUE B : CENTRE DE DÉSINSTALLATION & NETTOYAGE GUIDÉ (Quand IsInGuidedCleanupMode == true) -->
-                        <Border Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource PrimaryAccentBrush}" BorderThickness="1.5" CornerRadius="6" Padding="14"
+                        <Border Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource PrimaryAccentBrush}" BorderThickness="1.5" CornerRadius="6" Padding="14"
                                 Visibility="{Binding IsInGuidedCleanupMode, Converter={StaticResource BoolToVis}}">
                             <Grid>
                                 <Grid.RowDefinitions>
@@ -390,9 +392,9 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="{Binding CurrentCleanupPlan.AppName, StringFormat='{}Désinstallation &amp; Nettoyage Guidé : {0}'}" 
-                                                   Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
+                                                   Foreground="{DynamicResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
                                         <TextBlock Text="{loc:Tr Ui_Safe_diff_engine_combining_official}" 
-                                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
+                                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                                     </StackPanel>
                                     <Button Grid.Column="1" Command="{Binding ExitGuidedCleanupCommand}" 
                                             Style="{StaticResource SecondaryButton}" Height="30" Padding="10,0" FontSize="11">
@@ -404,7 +406,7 @@
                                 </Grid>
 
                                 <!-- Étape 1 : Désinstalleur officiel -->
-                                <Border Grid.Row="1" Background="#141925" BorderBrush="#232B3D" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                                <Border Grid.Row="1" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderCardInnerBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />
@@ -412,13 +414,13 @@
                                         </Grid.ColumnDefinitions>
                                         <StackPanel Grid.Column="0">
                                             <StackPanel Orientation="Horizontal">
-                                                <Border Background="#16233B" BorderBrush="#2E4A80" BorderThickness="1" CornerRadius="5" Padding="6,2" Margin="0,0,8,0" VerticalAlignment="Center">
-                                                    <TextBlock Text="01" Foreground="{StaticResource AccentTextBrush}" FontWeight="Bold" FontSize="10.5" />
+                                                <Border Background="{DynamicResource AccentPillBgBrush}" BorderBrush="{DynamicResource AccentPillBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="6,2" Margin="0,0,8,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="01" Foreground="{DynamicResource AccentTextBrush}" FontWeight="Bold" FontSize="10.5" />
                                                 </Border>
-                                                <TextBlock Text="{loc:Tr Ui_T_1_Official_Vendor_Uninstaller}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                                <TextBlock Text="{loc:Tr Ui_T_1_Official_Vendor_Uninstaller}" Foreground="{DynamicResource PrimaryAccentBrush}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
                                             </StackPanel>
                                             <TextBlock Text="{Binding CurrentCleanupPlan.OfficialUninstallString, FallbackValue='Aucun désinstalleur officiel répertorié. L\'analyse différentielle examinera directement les résidus.'}" 
-                                                       Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
+                                                       Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,4,0,0" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                         <Button Grid.Column="1" 
                                                 Command="{Binding LaunchOfficialUninstallerCommand}" 
@@ -441,24 +443,24 @@
 
                                     <WrapPanel Grid.Column="0" VerticalAlignment="Center">
                                         <!-- Sûr -->
-                                        <Border Background="#102A20" BorderBrush="#2D7A5C" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="0,0,8,4">
+                                        <Border Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="0,0,8,4">
                                             <StackPanel Orientation="Horizontal">
-                                                <Ellipse Width="7" Height="7" Fill="#34D399" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding CurrentCleanupPlan.SafeItemsCount, StringFormat='{}Sûr (Dédié) : {0}'}" Foreground="#34D399" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
+                                                <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding CurrentCleanupPlan.SafeItemsCount, StringFormat='{}Sûr (Dédié) : {0}'}" Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Border>
                                         <!-- À vérifier -->
-                                        <Border Background="#2B2414" BorderBrush="#7A5D24" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="0,0,8,4">
+                                        <Border Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="0,0,8,4">
                                             <StackPanel Orientation="Horizontal">
-                                                <Ellipse Width="7" Height="7" Fill="#FBBF24" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding CurrentCleanupPlan.ReviewItemsCount, StringFormat='{}À vérifier : {0}'}" Foreground="#FBBF24" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
+                                                <Ellipse Width="7" Height="7" Fill="{DynamicResource WarningBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding CurrentCleanupPlan.ReviewItemsCount, StringFormat='{}À vérifier : {0}'}" Foreground="{DynamicResource WarningBrush}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Border>
                                         <!-- Risque élevé -->
-                                        <Border Background="#2E1619" BorderBrush="#8A3236" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="0,0,8,4">
+                                        <Border Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="9,4" Margin="0,0,8,4">
                                             <StackPanel Orientation="Horizontal">
-                                                <Ellipse Width="7" Height="7" Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding CurrentCleanupPlan.RiskyItemsCount, StringFormat='{}Risque partagé : {0}'}" Foreground="#EF4444" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
+                                                <Ellipse Width="7" Height="7" Fill="{DynamicResource DangerBrush}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding CurrentCleanupPlan.RiskyItemsCount, StringFormat='{}Risque partagé : {0}'}" Foreground="{DynamicResource DangerBrush}" FontWeight="SemiBold" FontSize="11" VerticalAlignment="Center" />
                                             </StackPanel>
                                         </Border>
                                     </WrapPanel>
@@ -526,7 +528,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <TextBlock Grid.Column="0" Text="{loc:Tr Ui_High_risk_items_system_shared_are_un}" 
-                                               Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                               Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" />
 
                                     <Button Grid.Column="1" 
                                             Command="{Binding ExecuteGuidedCleanupCommand}" 
@@ -561,7 +563,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Barre de création instantané -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,12">
+                    <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,12">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
@@ -569,7 +571,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Column="0" Text="{loc:Tr Ui_New_system_snapshot}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <TextBlock Grid.Column="0" Text="{loc:Tr Ui_New_system_snapshot}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
                             <TextBox Grid.Column="1" Text="{Binding NewSnapshotName, UpdateSourceTrigger=PropertyChanged}" 
                                      Style="{StaticResource ModernTextBox}" Height="36" Margin="0,0,12,0" Tag="{loc:Tr Ui_Snapshot_name_e_g_Before_Docker_inst}" />
                             <Button Grid.Column="2" Command="{Binding CreateSnapshotCommand}" 
@@ -590,7 +592,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Liste des instantanés -->
-                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,12,0">
+                        <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,12,0">
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
@@ -598,7 +600,7 @@
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
-                                <TextBlock Grid.Row="0" Text="{loc:Tr Ui_Saved_Snapshots}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
+                                <TextBlock Grid.Row="0" Text="{loc:Tr Ui_Saved_Snapshots}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,8" />
 
                                 <DataGrid Grid.Row="1" ItemsSource="{Binding Snapshots}"
                                           SelectedItem="{Binding SelectedSnapshot}"
@@ -625,19 +627,19 @@
                         </Border>
 
                         <!-- Comparateur d'instantanés -->
-                        <Border Grid.Column="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
+                        <Border Grid.Column="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="{loc:Tr Ui_Snapshot_Comparator}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,6" />
+                                <TextBlock Text="{loc:Tr Ui_Snapshot_Comparator}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="14" FontWeight="Bold" Margin="0,0,0,6" />
                                 <TextBlock Text="{loc:Tr Ui_Select_two_snapshots_to_compute_an_e}" 
-                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,16" />
+                                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,16" />
 
-                                <TextBlock Text="{loc:Tr Ui_Snapshot_1_Before}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock Text="{loc:Tr Ui_Snapshot_1_Before}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <ComboBox ItemsSource="{Binding Snapshots}" 
                                           SelectedItem="{Binding CompareSnapshot1}" 
                                           DisplayMemberPath="Name"
                                           Height="34" Margin="0,0,0,14" />
 
-                                <TextBlock Text="{loc:Tr Ui_Snapshot_2_After}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBlock Text="{loc:Tr Ui_Snapshot_2_After}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
                                 <ComboBox ItemsSource="{Binding Snapshots}" 
                                           SelectedItem="{Binding CompareSnapshot2}" 
                                           DisplayMemberPath="Name"

@@ -47,6 +47,35 @@ public partial class SettingsViewModel : ObservableObject
     public bool IsNightlyChannel => string.Equals(UpdateChannel, "Nightly", StringComparison.OrdinalIgnoreCase);
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsLightMode), nameof(ThemeIndex))]
+    private bool _darkMode = true;
+
+    public bool IsLightMode => !DarkMode;
+
+    public int ThemeIndex
+    {
+        get => DarkMode ? 0 : 1;
+        set => DarkMode = value == 0;
+    }
+
+    partial void OnDarkModeChanged(bool value) => ThemeManagerService.ApplyTheme(value);
+
+    [RelayCommand]
+    public async Task ToggleThemeAsync()
+    {
+        DarkMode = !DarkMode;
+        if (_isLoading) return;
+
+        try
+        {
+            var current = await _storage.LoadSettingsAsync();
+            current.DarkMode = DarkMode;
+            await _storage.SaveSettingsAsync(current);
+        }
+        catch { }
+    }
+
+    [ObservableProperty]
     private bool _autoCheckAppUpdates = true;
 
     [ObservableProperty]
@@ -290,6 +319,7 @@ public partial class SettingsViewModel : ObservableObject
             Language = string.IsNullOrWhiteSpace(settings.Language) ? "fr" : settings.Language;
             UpdateChannel = string.IsNullOrWhiteSpace(settings.UpdateChannel) ? "Stable" : settings.UpdateChannel;
             AutoCheckAppUpdates = settings.AutoCheckAppUpdates;
+            DarkMode = settings.DarkMode;
 
             AutoCalculateSize = settings.AutoCalculateSizeOnSelection;
             ConfirmSensitiveActions = settings.ConfirmSensitiveActions;
@@ -326,6 +356,7 @@ public partial class SettingsViewModel : ObservableObject
             Language = Language,
             UpdateChannel = UpdateChannel,
             AutoCheckAppUpdates = AutoCheckAppUpdates,
+            DarkMode = DarkMode,
             AutoCalculateSizeOnSelection = AutoCalculateSize,
             ConfirmSensitiveActions = ConfirmSensitiveActions,
             CheckUpdatesOnStartup = CheckUpdatesOnStartup,

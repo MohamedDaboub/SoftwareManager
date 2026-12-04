@@ -28,7 +28,7 @@ public sealed class UninstallPlanner
         foreach (var rec in selection)
         {
             var item = rec.Item;
-            if (rec.Category == CleanupCategory.ProtectedSystem)
+            if (rec.Category == CleanupCategory.ProtectedSystem || item.IsSystemComponent)
             {
                 skipped.Add(new(item.Id, item.Name, "Composant système protégé."));
                 continue;
@@ -149,8 +149,18 @@ public sealed class UninstallPlanner
         // 4. MSI via ProductCode
         if (!string.IsNullOrWhiteSpace(item.WindowsInstallerProductCode))
         {
+            if (preferQuiet && !string.IsNullOrWhiteSpace(item.QuietUninstallString) &&
+                CommandLineParser.TryParse(item.QuietUninstallString, out var qFile, out var qArgs))
+            {
+                return (new UninstallOperation(item.Id, item.Name, item.Publisher, OperationKind.RunUninstaller,
+                    qFile, qArgs, summary + $" Commande silencieuse officielle : {qFile} {qArgs}", item.EstimatedSizeBytes), null);
+            }
+
+            string msiArgs = preferQuiet
+                ? $"/x {item.WindowsInstallerProductCode} /qn /norestart"
+                : $"/x {item.WindowsInstallerProductCode}";
             return (new UninstallOperation(item.Id, item.Name, item.Publisher, OperationKind.RunUninstaller,
-                "msiexec.exe", $"/x {item.WindowsInstallerProductCode}", summary + " Désinstallation via Windows Installer (msiexec /x).", item.EstimatedSizeBytes), null);
+                "msiexec.exe", msiArgs, summary + $" Désinstallation via Windows Installer (msiexec {msiArgs}).", item.EstimatedSizeBytes), null);
         }
 
         // 5. Exécutable de désinstallation standard (UninstallString / QuietUninstallString)
@@ -160,6 +170,17 @@ public sealed class UninstallPlanner
         if (!CommandLineParser.TryParse(command, out var file, out var arguments))
         {
             return (null, new SkippedItem(item.Id, item.Name, "Désinstallation automatique indisponible ou commande illisible."));
+        }
+
+        // Si un MSI sans sous-clé GUID utilise MsiExec /I{...}, remplacer /I par /X pour désinstaller au lieu de réparer
+        if (Path.GetFileName(file).Equals("msiexec.exe", StringComparison.OrdinalIgnoreCase) &&
+            arguments.Contains("/I", StringComparison.OrdinalIgnoreCase) &&
+            !arguments.Contains("/X", StringComparison.OrdinalIgnoreCase))
+        {
+            arguments = System.Text.RegularExpressions.Regex.Replace(
+                arguments, @"(?i)(?:^|\s)/I(?=\{|\s)", m => m.Value.StartsWith(' ') ? " /X" : "/X");
+            if (preferQuiet && !arguments.Contains("/q", StringComparison.OrdinalIgnoreCase))
+                arguments += " /qn /norestart";
         }
 
         return (new UninstallOperation(item.Id, item.Name, item.Publisher, OperationKind.RunUninstaller,

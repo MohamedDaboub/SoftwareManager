@@ -12,7 +12,7 @@ namespace Application.Core.Updates;
 
 public static class AppVersionHelper
 {
-    public const string DefaultVersion = "0.0.2";
+    public const string DefaultVersion = "0.0.3";
     public const string GitHubOwner = "MohamedDaboub";
     public const string GitHubRepo = "SoftwareManager";
 
@@ -65,7 +65,7 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         client.DefaultRequestHeaders.UserAgent.Clear();
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("SoftwareManager", "0.0.2"));
+        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("SoftwareManager", AppVersionHelper.DefaultVersion));
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         return client;
     }
@@ -83,7 +83,7 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, _releasesEndpoint);
             if (!req.Headers.UserAgent.Any())
-                req.Headers.UserAgent.Add(new ProductInfoHeaderValue("SoftwareManager", "0.0.2"));
+                req.Headers.UserAgent.Add(new ProductInfoHeaderValue("SoftwareManager", AppVersionHelper.DefaultVersion));
 
             using var resp = await _httpClient.SendAsync(req, ct);
             if (!resp.IsSuccessStatusCode)
@@ -137,11 +137,23 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
             .Where(r => !r.Draft)
             .Select(r => ToAppReleaseInfo(r, currentVersion))
             .Where(r => channel == UpdateChannel.Nightly || (!r.IsPrerelease && !r.IsNightly))
-            .OrderByDescending(r => r.NormalizedVersion, Comparer<string>.Create(CompareSemanticVersions))
+            .OrderByDescending(r => channel == UpdateChannel.Nightly ? r.PublishedAt : DateTimeOffset.MinValue)
+            .ThenByDescending(r => r.NormalizedVersion, Comparer<string>.Create(CompareSemanticVersions))
             .ThenByDescending(r => r.PublishedAt)
             .ToList();
 
         var latest = candidates.FirstOrDefault();
+        if (latest != null && channel == UpdateChannel.Nightly && latest.IsNightly)
+        {
+            // En canal Nightly, un build nightly publié plus récemment qu'une stable 0.0.2 reste considéré comme nouveau
+            bool newerBySemVer = CompareSemanticVersions(latest.NormalizedVersion, NormalizeTagVersion(currentVersion, null)) > 0;
+            bool newerNightlyTag = !string.Equals(latest.TagName, currentVersion, StringComparison.OrdinalIgnoreCase);
+            if (!newerBySemVer && newerNightlyTag)
+            {
+                latest = latest with { IsNewer = true };
+            }
+        }
+
         bool available = latest != null && latest.IsNewer;
 
         return new AppUpdateCheckResult(
@@ -165,7 +177,11 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
         var preferredAsset = SelectPreferredAsset(dto.Assets);
         var shaAsset = dto.Assets?.FirstOrDefault(a =>
             !string.IsNullOrWhiteSpace(a.Name) &&
-            a.Name.EndsWith(".sha256", StringComparison.OrdinalIgnoreCase));
+            preferredAsset != null &&
+            a.Name.Equals(preferredAsset.Name + ".sha256", StringComparison.OrdinalIgnoreCase))
+            ?? dto.Assets?.FirstOrDefault(a =>
+                !string.IsNullOrWhiteSpace(a.Name) &&
+                a.Name.EndsWith(".sha256", StringComparison.OrdinalIgnoreCase));
 
         return new AppReleaseInfo(
             TagName: tag,
@@ -188,6 +204,7 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
         if (assets == null || assets.Count == 0) return null;
 
         return assets.FirstOrDefault(a => a.Name?.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) == true)
+               ?? assets.FirstOrDefault(a => a.Name?.EndsWith(".msi", StringComparison.OrdinalIgnoreCase) == true)
                ?? assets.FirstOrDefault(a => a.Name?.EndsWith(".msix", StringComparison.OrdinalIgnoreCase) == true)
                ?? assets.FirstOrDefault(a => a.Name?.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) == true &&
                                              !a.Name.EndsWith(".sha256", StringComparison.OrdinalIgnoreCase));
@@ -212,11 +229,11 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
         {
             string date = nMatch.Groups["date"].Value;
             string rev = nMatch.Groups["rev"].Success ? nMatch.Groups["rev"].Value : "0";
-            return $"0.0.2-nightly.{date}.{rev}";
+            return $"{AppVersionHelper.DefaultVersion}-nightly.{date}.{rev}";
         }
 
         if (publishedAt.HasValue)
-            return $"0.0.2-nightly.{publishedAt.Value:yyyyMMddHHmm}";
+            return $"{AppVersionHelper.DefaultVersion}-nightly.{publishedAt.Value:yyyyMMddHHmm}";
 
         return cleaned.TrimStart('v', 'V');
     }
@@ -291,26 +308,39 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
 
         string fileName = SanitizeFileName(release.AssetFileName ?? $"SoftwareManager-{release.TagName}.zip");
         string destPath = Path.Combine(updatesDir, fileName);
+        string tempPath = destPath + ".part";
 
-        using (var resp = await _httpClient.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+        try
         {
-            resp.EnsureSuccessStatusCode();
-            long? totalBytes = resp.Content.Headers.ContentLength;
-
-            await using var src = await resp.Content.ReadAsStreamAsync(ct);
-            await using var dst = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
-
-            var buffer = new byte[81920];
-            long totalRead = 0;
-            int read;
-            while ((read = await src.ReadAsync(buffer, ct)) > 0)
+            using (var resp = await _httpClient.GetAsync(release.DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
             {
-                await dst.WriteAsync(buffer.AsMemory(0, read), ct);
-                totalRead += read;
-                if (totalBytes is > 0)
+                resp.EnsureSuccessStatusCode();
+                long? totalBytes = resp.Content.Headers.ContentLength;
+
+                await using var src = await resp.Content.ReadAsStreamAsync(ct);
+                await using var dst = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, true);
+
+                var buffer = new byte[81920];
+                long totalRead = 0;
+                int read;
+                while ((read = await src.ReadAsync(buffer, ct)) > 0)
                 {
-                    progress?.Report(Math.Clamp((double)totalRead / totalBytes.Value * 100.0, 0, 100));
+                    await dst.WriteAsync(buffer.AsMemory(0, read), ct);
+                    totalRead += read;
+                    if (totalBytes is > 0)
+                    {
+                        progress?.Report(Math.Clamp((double)totalRead / totalBytes.Value * 100.0, 0, 100));
+                    }
                 }
+            }
+
+            File.Move(tempPath, destPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(tempPath))
+            {
+                try { File.Delete(tempPath); } catch { }
             }
         }
 
@@ -322,7 +352,7 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
             try
             {
                 string expectedText = await _httpClient.GetStringAsync(release.Sha256DownloadUrl, ct);
-                string expectedHash = expectedText.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+                string expectedHash = ExtractExpectedSha256(expectedText, fileName);
                 if (expectedHash.Length == 64)
                 {
                     await using var fs = File.OpenRead(destPath);
@@ -335,17 +365,34 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
                     }
                 }
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (InvalidOperationException)
             {
                 throw;
             }
             catch
             {
-                // Ignorer si le .sha256 distant n'a pas pu être récupéré
+                // Ignorer uniquement les erreurs réseau transitoires sur le fichier .sha256 optionnel
             }
         }
 
         return destPath;
+    }
+
+    private static string ExtractExpectedSha256(string text, string assetFileName)
+    {
+        foreach (var rawLine in text.Split('\n', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var tokens = rawLine.Trim().Split(new[] { ' ', '\t', '*' }, StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length == 0 || tokens[0].Length != 64) continue;
+            if (tokens.Length == 1 || tokens.Any(t => t.EndsWith(assetFileName, StringComparison.OrdinalIgnoreCase)))
+                return tokens[0];
+        }
+        return text.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                   .FirstOrDefault(t => t.Length == 64) ?? "";
     }
 
     public bool TryLaunchDownloadedUpdate(string downloadedFilePath, out string message)
@@ -356,55 +403,82 @@ public sealed partial class GitHubAppUpdateService : IAppUpdateService
             return false;
         }
 
-        string ext = Path.GetExtension(downloadedFilePath).ToLowerInvariant();
-        if (ext is ".exe" or ".msi" or ".msix")
+        try
         {
-            Process.Start(new ProcessStartInfo(downloadedFilePath) { UseShellExecute = true });
-            message = "L'installateur de mise à jour a été lancé.";
-            return true;
-        }
+            string ext = Path.GetExtension(downloadedFilePath).ToLowerInvariant();
+            if (ext is ".exe" or ".msi" or ".msix")
+            {
+                Process.Start(new ProcessStartInfo(downloadedFilePath) { UseShellExecute = true });
+                message = "L'installateur de mise à jour a été lancé.";
+                return true;
+            }
 
-        if (ext == ".zip")
-        {
-            string stageDir = Path.Combine(Path.GetDirectoryName(downloadedFilePath)!, "extracted");
-            if (Directory.Exists(stageDir)) Directory.Delete(stageDir, true);
-            System.IO.Compression.ZipFile.ExtractToDirectory(downloadedFilePath, stageDir, overwriteFiles: true);
+            if (ext == ".zip")
+            {
+                string stageDir = Path.Combine(Path.GetDirectoryName(downloadedFilePath)!, "extracted");
+                if (Directory.Exists(stageDir)) Directory.Delete(stageDir, true);
+                System.IO.Compression.ZipFile.ExtractToDirectory(downloadedFilePath, stageDir, overwriteFiles: true);
 
-            // Handle single nested subfolder if zip contains one root directory
-            string sourceRoot = stageDir;
-            var dirs = Directory.GetDirectories(stageDir);
-            var files = Directory.GetFiles(stageDir);
-            if (files.Length == 0 && dirs.Length == 1)
-                sourceRoot = dirs[0];
+                // Handle single nested subfolder if zip contains one root directory
+                string sourceRoot = stageDir;
+                var dirs = Directory.GetDirectories(stageDir);
+                var files = Directory.GetFiles(stageDir);
+                if (files.Length == 0 && dirs.Length == 1)
+                    sourceRoot = dirs[0];
 
-            string targetDir = AppContext.BaseDirectory.TrimEnd('\\');
-            int currentPid = Environment.ProcessId;
-            string scriptPath = Path.Combine(Path.GetDirectoryName(downloadedFilePath)!, "apply-update.ps1");
+                string targetDir = AppContext.BaseDirectory.TrimEnd('\\');
+                int currentPid = Environment.ProcessId;
+                string scriptPath = Path.Combine(Path.GetDirectoryName(downloadedFilePath)!, "apply-update.ps1");
 
-            string psScript = $@"
-$ErrorActionPreference = 'SilentlyContinue'
-Wait-Process -Id {currentPid} -Timeout 30
+                string srcEsc = sourceRoot.Replace("'", "''");
+                string dstEsc = targetDir.Replace("'", "''");
+                string psScript = $@"
+$ErrorActionPreference = 'Stop'
+Wait-Process -Id {currentPid} -Timeout 30 -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 600
-Copy-Item -Path ""{sourceRoot}\*"" -Destination ""{targetDir}"" -Recurse -Force
-$exe = Join-Path ""{targetDir}"" ""Application.UI.exe""
+Copy-Item -Path '{srcEsc}\*' -Destination '{dstEsc}' -Recurse -Force
+$exe = Join-Path '{dstEsc}' 'Application.UI.exe'
 if (Test-Path $exe) {{ Start-Process -FilePath $exe }}
 ";
-            File.WriteAllText(scriptPath, psScript);
+                File.WriteAllText(scriptPath, psScript);
 
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "powershell.exe",
-                Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"",
-                UseShellExecute = true
-            });
+                bool needsElevation = !IsDirectoryWritable(targetDir);
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "powershell.exe",
+                    Arguments = $"-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{scriptPath}\"",
+                    UseShellExecute = true,
+                    Verb = needsElevation ? "runas" : string.Empty
+                });
 
-            message = "Mise à jour prête : l'application va redémarrer pour appliquer la nouvelle version.";
+                message = "Mise à jour prête : l'application va redémarrer pour appliquer la nouvelle version.";
+                return true;
+            }
+
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{downloadedFilePath}\"") { UseShellExecute = true });
+            message = "Dossier de téléchargement ouvert.";
             return true;
         }
+        catch (Exception ex)
+        {
+            message = $"Impossible de lancer la mise à jour : {ex.Message}";
+            return false;
+        }
+    }
 
-        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{downloadedFilePath}\"") { UseShellExecute = true });
-        message = "Dossier de téléchargement ouvert.";
-        return true;
+    private static bool IsDirectoryWritable(string dir)
+    {
+        try
+        {
+            string probe = Path.Combine(dir, $".write-probe-{Guid.NewGuid():N}.tmp");
+            File.WriteAllText(probe, "");
+            File.Delete(probe);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static string SanitizeFileName(string name)

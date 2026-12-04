@@ -1,4 +1,5 @@
 using Application.Core.Models;
+using Application.Core.Services;
 using Application.Security;
 using Microsoft.Win32;
 
@@ -76,6 +77,7 @@ public sealed class ResidualAnalyzer
         progress?.Report("Recherche des raccourcis orphelins…");
         var brokenShortcuts = FindBrokenShortcuts(software, ct);
         items.AddRange(brokenShortcuts);
+        totalBytes += brokenShortcuts.Sum(b => b.SizeBytes ?? 0);
 
         // 4. Clés de registre résiduelles
         progress?.Report("Recherche des clés de registre résiduelles…");
@@ -164,19 +166,53 @@ public sealed class ResidualAnalyzer
     private static void CheckShortcut(string sc, InstalledSoftware s, List<ResidualItem> result)
     {
         var fileName = Path.GetFileNameWithoutExtension(sc);
-        if (fileName.Contains(s.Name, StringComparison.OrdinalIgnoreCase))
+        if (s.Name.Length < 4 || !fileName.Contains(s.Name, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        // Vérifier que la cible du raccourci est réellement cassée ou appartenait à l'application désinstallée
+        string? target = ResolveShortcutTarget(sc);
+        if (!string.IsNullOrWhiteSpace(target))
         {
-            var fi = new FileInfo(sc);
-            result.Add(new ResidualItem
-            {
-                Id = $"lnk:{sc}",
-                SoftwareName = s.Name,
-                Path = sc,
-                Type = ResidualType.BrokenShortcut,
-                Explanation = "Raccourci résiduel du logiciel dans le menu Démarrer ou sur le Bureau.",
-                SizeBytes = fi.Exists ? fi.Length : 0,
-                IsSafeToDelete = true
-            });
+            bool targetExists = File.Exists(target) || Directory.Exists(target);
+            bool insideUninstalledDir = !string.IsNullOrWhiteSpace(s.InstallLocation) &&
+                target.StartsWith(s.InstallLocation.TrimEnd('\\') + "\\", StringComparison.OrdinalIgnoreCase);
+
+            if (targetExists && !insideUninstalledDir)
+                return;
+        }
+        else if (!fileName.Equals(s.Name, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var fi = new FileInfo(sc);
+        result.Add(new ResidualItem
+        {
+            Id = $"lnk:{sc}",
+            SoftwareName = s.Name,
+            Path = sc,
+            Type = ResidualType.BrokenShortcut,
+            Explanation = "Raccourci orphelin pointant vers une application désinstallée ou introuvable.",
+            SizeBytes = fi.Exists ? fi.Length : 0,
+            IsSafeToDelete = true
+        });
+    }
+
+    private static string? ResolveShortcutTarget(string lnkPath)
+    {
+        try
+        {
+            var shellType = Type.GetTypeFromProgID("WScript.Shell");
+            if (shellType == null) return null;
+            dynamic? shell = Activator.CreateInstance(shellType);
+            if (shell == null) return null;
+            dynamic shortcut = shell.CreateShortcut(lnkPath);
+            string? target = shortcut.TargetPath as string;
+            return string.IsNullOrWhiteSpace(target) ? null : Environment.ExpandEnvironmentVariables(target);
+        }
+        catch
+        {
+            return null;
         }
     }
 
@@ -185,17 +221,19 @@ public sealed class ResidualAnalyzer
         var result = new List<ResidualItem>();
         if (string.IsNullOrWhiteSpace(s.Name)) return result;
 
-        var hives = new[]
+        var scopes = new[]
         {
-            (Registry.CurrentUser, "HKEY_CURRENT_USER"),
-            (Registry.LocalMachine, "HKEY_LOCAL_MACHINE")
+            (RegistryHive.CurrentUser, RegistryView.Registry64, "HKEY_CURRENT_USER"),
+            (RegistryHive.LocalMachine, RegistryView.Registry64, "HKEY_LOCAL_MACHINE"),
+            (RegistryHive.LocalMachine, RegistryView.Registry32, "HKEY_LOCAL_MACHINE (x86)")
         };
 
-        foreach (var (root, hiveName) in hives)
+        foreach (var (hive, view, hiveName) in scopes)
         {
             try
             {
-                using var softKey = root.OpenSubKey("Software");
+                using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+                using var softKey = baseKey.OpenSubKey("Software");
                 if (softKey == null) continue;
 
                 // 1. Clé directe Software\<AppName>
@@ -204,14 +242,14 @@ public sealed class ResidualAnalyzer
 
                 if (directMatch != null)
                 {
-                    var fullSubPath = $@"Software\{directMatch}";
-                    if (RegistryGuard.IsSafeForResidualRemoval(fullSubPath, s.Name, s.Publisher))
+                    var guardSubPath = view == RegistryView.Registry32 ? $@"Software\Wow6432Node\{directMatch}" : $@"Software\{directMatch}";
+                    if (RegistryGuard.IsSafeForResidualRemoval(guardSubPath, s.Name, s.Publisher))
                     {
                         result.Add(new ResidualItem
                         {
-                            Id = $"reg:{hiveName}\\{fullSubPath}",
+                            Id = $"reg:{hiveName}\\Software\\{directMatch}",
                             SoftwareName = s.Name,
-                            Path = $@"{hiveName}\{fullSubPath}",
+                            Path = $@"{hiveName}\Software\{directMatch}",
                             Type = ResidualType.RegistryKey,
                             Explanation = "Clé de registre résiduelle du logiciel.",
                             SizeBytes = null,
@@ -231,14 +269,16 @@ public sealed class ResidualAnalyzer
 
                         if (prodMatch != null)
                         {
-                            var fullSubPath = $@"Software\{s.Publisher}\{prodMatch}";
-                            if (RegistryGuard.IsSafeForResidualRemoval(fullSubPath, s.Name, s.Publisher))
+                            var guardSubPath = view == RegistryView.Registry32
+                                ? $@"Software\Wow6432Node\{s.Publisher}\{prodMatch}"
+                                : $@"Software\{s.Publisher}\{prodMatch}";
+                            if (RegistryGuard.IsSafeForResidualRemoval(guardSubPath, s.Name, s.Publisher))
                             {
                                 result.Add(new ResidualItem
                                 {
-                                    Id = $"reg:{hiveName}\\{fullSubPath}",
+                                    Id = $"reg:{hiveName}\\Software\\{s.Publisher}\\{prodMatch}",
                                     SoftwareName = s.Name,
-                                    Path = $@"{hiveName}\{fullSubPath}",
+                                    Path = $@"{hiveName}\Software\{s.Publisher}\{prodMatch}",
                                     Type = ResidualType.RegistryKey,
                                     Explanation = $"Clé de registre résiduelle sous l'éditeur {s.Publisher}.",
                                     SizeBytes = null,
@@ -270,6 +310,16 @@ public sealed class ResidualAnalyzer
                     if (_pathGuard.IsProtected(item.Path)) return false;
                     if (Directory.Exists(item.Path))
                     {
+                        foreach (var filePath in Directory.EnumerateFiles(item.Path, "*", SearchOption.AllDirectories))
+                        {
+                            try
+                            {
+                                var attrs = File.GetAttributes(filePath);
+                                if ((attrs & FileAttributes.ReadOnly) != 0)
+                                    File.SetAttributes(filePath, attrs & ~FileAttributes.ReadOnly);
+                            }
+                            catch { }
+                        }
                         Directory.Delete(item.Path, recursive: true);
                         return true;
                     }
@@ -295,27 +345,33 @@ public sealed class ResidualAnalyzer
 
     private static bool SafeDeleteRegistryKey(string fullPath, string appName)
     {
-        // Format: HKEY_CURRENT_USER\Software\Vendor\App
+        // Format: HKEY_CURRENT_USER\Software\Vendor\App ou HKEY_LOCAL_MACHINE (x86)\Software\...
         var firstSlash = fullPath.IndexOf('\\');
         if (firstSlash < 0) return false;
 
-        var hive = fullPath[..firstSlash];
+        var hiveLabel = fullPath[..firstSlash];
         var subKey = fullPath[(firstSlash + 1)..];
 
-        if (!RegistryGuard.IsSafeForResidualRemoval(subKey, appName)) return false;
+        var guardKey = hiveLabel.Contains("(x86)", StringComparison.OrdinalIgnoreCase) && !subKey.Contains("Wow6432Node", StringComparison.OrdinalIgnoreCase)
+            ? subKey.Replace("Software\\", @"Software\Wow6432Node\", StringComparison.OrdinalIgnoreCase)
+            : subKey;
 
-        RegistryKey? root = hive switch
+        if (!RegistryGuard.IsSafeForResidualRemoval(guardKey, appName)) return false;
+
+        if (hiveLabel is not ("HKEY_CURRENT_USER" or "HKEY_LOCAL_MACHINE" or "HKEY_LOCAL_MACHINE (x86)"))
+            return false;
+
+        var (hive, view) = hiveLabel switch
         {
-            "HKEY_CURRENT_USER" => Registry.CurrentUser,
-            "HKEY_LOCAL_MACHINE" => Registry.LocalMachine,
-            _ => null
+            "HKEY_CURRENT_USER" => (RegistryHive.CurrentUser, RegistryView.Registry64),
+            "HKEY_LOCAL_MACHINE" => (RegistryHive.LocalMachine, RegistryView.Registry64),
+            _ => (RegistryHive.LocalMachine, RegistryView.Registry32)
         };
-
-        if (root == null) return false;
 
         try
         {
-            root.DeleteSubKeyTree(subKey, throwOnMissingSubKey: false);
+            using var baseKey = RegistryKey.OpenBaseKey(hive, view);
+            baseKey.DeleteSubKeyTree(subKey, throwOnMissingSubKey: false);
             return true;
         }
         catch
@@ -324,18 +380,6 @@ public sealed class ResidualAnalyzer
         }
     }
 
-    private static long SafeDirectorySize(string path)
-    {
-        long sz = 0;
-        try
-        {
-            var di = new DirectoryInfo(path);
-            foreach (var f in di.EnumerateFiles("*", SearchOption.AllDirectories))
-            {
-                try { sz += f.Length; } catch { }
-            }
-        }
-        catch { }
-        return sz;
-    }
+    private static long SafeDirectorySize(string path) =>
+        NtfsDiskMetrics.MeasureDirectory(path).ReclaimableBytes;
 }

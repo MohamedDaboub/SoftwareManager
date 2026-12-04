@@ -58,7 +58,31 @@ public class ApplicationHealthService : IApplicationHealthService
             return diagnostic;
         }
 
-        var lockingProcesses = await _restartManager.FindLockingProcessesAsync(new[] { path }, cancellationToken);
+        string[] targetFiles;
+        if (Directory.Exists(path))
+        {
+            try
+            {
+                // RmRegisterResources exige des chemins de fichiers (les dossiers seuls ne renvoient pas les processus)
+                targetFiles = Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories)
+                    .Where(f => f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+                                f.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                    .Take(120)
+                    .ToArray();
+                if (targetFiles.Length == 0)
+                    targetFiles = new[] { path };
+            }
+            catch
+            {
+                targetFiles = new[] { path };
+            }
+        }
+        else
+        {
+            targetFiles = new[] { path };
+        }
+
+        var lockingProcesses = await _restartManager.FindLockingProcessesAsync(targetFiles, cancellationToken);
 
         if (softwareList != null && softwareList.Count > 0)
         {
@@ -106,42 +130,52 @@ public class ApplicationHealthService : IApplicationHealthService
             var snapshots = new List<(int Id, int SessionId, string Name, string ExePath, string WindowTitle, bool HasWindow, long WorkingSet, long PrivateMemory, int Threads, DateTime? StartTime)>(allProcesses.Length);
             var visibleExeDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var proc in allProcesses)
+            try
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                if (proc.Id <= 4) continue;
-
-                try
+                foreach (var proc in allProcesses)
                 {
-                    string procName = proc.ProcessName;
-                    int sessionId = proc.SessionId;
-                    string windowTitle = proc.MainWindowTitle;
-                    bool hasWindow = proc.MainWindowHandle != IntPtr.Zero && !string.IsNullOrWhiteSpace(windowTitle);
-                    long workingSet = proc.WorkingSet64;
-                    long privateMemory = proc.PrivateMemorySize64;
-                    int threadCount = proc.Threads.Count;
-                    DateTime? startTime = null;
-                    try { startTime = proc.StartTime; } catch { }
-
-                    string exePath = "";
-                    try { exePath = proc.MainModule?.FileName ?? ""; } catch { }
-
-                    if (hasWindow && !string.IsNullOrWhiteSpace(exePath))
+                    try
                     {
-                        string? dir = Path.GetDirectoryName(exePath);
-                        if (!string.IsNullOrWhiteSpace(dir))
-                            visibleExeDirs.Add(dir.TrimEnd('\\'));
-                    }
+                        cancellationToken.ThrowIfCancellationRequested();
+                        if (proc.Id <= 4) continue;
 
-                    snapshots.Add((proc.Id, sessionId, procName, exePath, windowTitle, hasWindow, workingSet, privateMemory, threadCount, startTime));
+                        string procName = proc.ProcessName;
+                        int sessionId = proc.SessionId;
+                        string windowTitle = proc.MainWindowTitle;
+                        bool hasWindow = proc.MainWindowHandle != IntPtr.Zero && !string.IsNullOrWhiteSpace(windowTitle);
+                        long workingSet = proc.WorkingSet64;
+                        long privateMemory = proc.PrivateMemorySize64;
+                        int threadCount = proc.Threads.Count;
+                        DateTime? startTime = null;
+                        try { startTime = proc.StartTime; } catch { }
+
+                        string exePath = "";
+                        try { exePath = proc.MainModule?.FileName ?? ""; } catch { }
+
+                        if (hasWindow && !string.IsNullOrWhiteSpace(exePath))
+                        {
+                            string? dir = Path.GetDirectoryName(exePath);
+                            if (!string.IsNullOrWhiteSpace(dir))
+                                visibleExeDirs.Add(dir.TrimEnd('\\'));
+                        }
+
+                        snapshots.Add((proc.Id, sessionId, procName, exePath, windowTitle, hasWindow, workingSet, privateMemory, threadCount, startTime));
+                    }
+                    catch (OperationCanceledException)
+                    {
+                        throw;
+                    }
+                    catch
+                    {
+                        // Process exited or access denied
+                    }
                 }
-                catch
+            }
+            finally
+            {
+                foreach (var proc in allProcesses)
                 {
-                    // Process exited or access denied
-                }
-                finally
-                {
-                    proc.Dispose();
+                    try { proc.Dispose(); } catch { }
                 }
             }
 
@@ -308,9 +342,17 @@ public class ApplicationHealthService : IApplicationHealthService
                 using var proc = Process.Start(psi);
                 if (proc != null)
                 {
-                    string output = proc.StandardOutput.ReadToEnd();
+                    using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    timeoutCts.CancelAfter(5000);
+                    using var reg = timeoutCts.Token.Register(() =>
+                    {
+                        try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); } catch { }
+                    });
+
+                    var outTask = proc.StandardOutput.ReadToEndAsync(timeoutCts.Token);
+                    outTask.GetAwaiter().GetResult();
                     proc.WaitForExit(5000);
-                    return ParseCrashEventsXml(output, cutoff, softwareList);
+                    return ParseCrashEventsXml(outTask.Result, cutoff, softwareList);
                 }
             }
             catch (Exception ex)
@@ -376,25 +418,41 @@ public class ApplicationHealthService : IApplicationHealthService
                     namedData[attrName] = val;
             }
 
-            string appName = GetDataField(namedData, positionalData, eventId == 1000 ? 0 : -1, "AppName", "P1");
+            string appName = GetDataField(namedData, positionalData, eventId == 1000 ? 0 : (eventId == 1001 ? 5 : -1), "AppName", "P1");
             string appPath = GetDataField(namedData, positionalData, eventId == 1000 ? 10 : -1, "AppPath");
-            string modName = GetDataField(namedData, positionalData, eventId == 1000 ? 3 : -1, "ModuleName", "P4");
+            string modName = GetDataField(namedData, positionalData, eventId == 1000 ? 3 : (eventId == 1001 ? 8 : -1), "ModuleName", "P4");
             string excCode = GetDataField(namedData, positionalData, eventId == 1000 ? 6 : -1, "ExceptionCode", "P7");
             string faultOffset = GetDataField(namedData, positionalData, eventId == 1000 ? 7 : -1, "FaultOffset", "P8");
 
-            // Event 1001 (Windows Error Reporting): P1=Bucket/ProblemSignature or Response; only keep crash/AppCrash reports with app name
-            if (eventId == 1001 && namedData.TryGetValue("EventName", out var werEvent) &&
-                !werEvent.Contains("Crash", StringComparison.OrdinalIgnoreCase) &&
-                !werEvent.Contains("Hang", StringComparison.OrdinalIgnoreCase) &&
-                string.IsNullOrWhiteSpace(appPath))
+            // Event 1001 (Windows Error Reporting): ne conserver que les véritables rapports de plantage / blocage (Crash/Hang/BEX/CLR)
+            if (eventId == 1001)
             {
-                appName = namedData.GetValueOrDefault("P1") is { Length: > 0 } p1 ? p1 : werEvent;
+                string werEvent = namedData.GetValueOrDefault("EventName") ?? positionalData.ElementAtOrDefault(2) ?? "";
+                bool isRealCrashReport =
+                    werEvent.Contains("Crash", StringComparison.OrdinalIgnoreCase) ||
+                    werEvent.Contains("Hang", StringComparison.OrdinalIgnoreCase) ||
+                    werEvent.Contains("BEX", StringComparison.OrdinalIgnoreCase) ||
+                    werEvent.Contains("CLR", StringComparison.OrdinalIgnoreCase) ||
+                    werEvent.Contains("Fault", StringComparison.OrdinalIgnoreCase);
+
+                if (!isRealCrashReport)
+                    continue;
+
+                if (string.IsNullOrWhiteSpace(appName))
+                    appName = namedData.GetValueOrDefault("P1") is { Length: > 0 } p1 ? p1 : werEvent;
             }
 
             if (string.IsNullOrWhiteSpace(appName) && !string.IsNullOrWhiteSpace(appPath))
                 appName = Path.GetFileName(appPath);
 
             if (string.IsNullOrWhiteSpace(appName) && string.IsNullOrWhiteSpace(appPath))
+                continue;
+
+            // Dédupliquer le couple Event 1000 + Event 1001 généré pour le même plantage à quelques secondes d'écart
+            bool duplicatePair = crashEvents.Any(existing =>
+                string.Equals(existing.ApplicationName, appName, StringComparison.OrdinalIgnoreCase) &&
+                Math.Abs((existing.Timestamp - timeStamp).TotalSeconds) <= 5);
+            if (duplicatePair)
                 continue;
 
             var crashEvent = new SoftwareCrashEvent

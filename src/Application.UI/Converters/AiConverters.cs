@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
+using Application.Core.Localization;
 using Application.Core.Services;
 
 namespace Application.UI.Converters;
@@ -21,11 +22,11 @@ public sealed class SafetyLevelConverter : IValueConverter
         {
             Mode.Label => level switch
             {
-                UninstallSafetyLevel.SafeToUninstall => "Sans risque",
-                UninstallSafetyLevel.ReviewNeeded => "À vérifier",
-                UninstallSafetyLevel.SharedDependency => "Dépendance partagée",
-                UninstallSafetyLevel.CriticalComponent => "Composant critique",
-                _ => "Inconnu"
+                UninstallSafetyLevel.SafeToUninstall => Loc.Get("Conv_Safe_SafeToUninstall"),
+                UninstallSafetyLevel.ReviewNeeded => Loc.Get("Conv_Cat_NeedsReview"),
+                UninstallSafetyLevel.SharedDependency => Loc.Get("Conv_Safe_SharedDependency"),
+                UninstallSafetyLevel.CriticalComponent => Loc.Get("Conv_Safe_CriticalComponent"),
+                _ => Loc.Get("Conv_Cat_Unknown")
             },
             Mode.Foreground => Pick(level, soft: false),
             Mode.Background => Pick(level, soft: true),

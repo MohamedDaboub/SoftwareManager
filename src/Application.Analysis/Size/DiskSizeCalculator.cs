@@ -1,4 +1,5 @@
 using Application.Core.Models;
+using Application.Core.Services;
 using Application.Security;
 
 namespace Application.Analysis.Size;
@@ -36,6 +37,7 @@ public sealed class DiskSizeCalculator
     {
         long? installSize = null;
         var associatedDirs = new List<string>();
+        var visitedFileIds = new HashSet<NtfsFileId>();
 
         // 1. Calcul du répertoire d'installation (ou déduit si non renseigné dans le registre)
         var installLoc = software.InstallLocation ?? InferInstallLocation(software);
@@ -43,13 +45,13 @@ public sealed class DiskSizeCalculator
         {
             if (!_pathGuard.IsProtected(installLoc) && !IsGenericRoot(installLoc))
             {
-                progress?.Report($"Calcul de la taille pour {installLoc}…");
-                installSize = SafeGetDirectorySize(installLoc, ct);
+                progress?.Report($"Calcul de la taille réelle sur disque pour {installLoc}…");
+                installSize = NtfsDiskMetrics.MeasureDirectory(installLoc, ct, visitedFileIds).PhysicalBytes;
                 associatedDirs.Add(installLoc);
             }
         }
 
-        // 2. Recherche et calcul des dossiers associés dans AppData et ProgramData
+        // 2. Recherche et calcul des dossiers associés dans AppData et ProgramData (sans chevaucher InstallLocation)
         long cacheSize = 0;
         long userDataSize = 0;
 
@@ -57,13 +59,16 @@ public sealed class DiskSizeCalculator
         foreach (var (folder, isCache) in associatedLocations)
         {
             ct.ThrowIfCancellationRequested();
-            if (Directory.Exists(folder) && !_pathGuard.IsProtected(folder))
-            {
-                var sz = SafeGetDirectorySize(folder, ct);
-                associatedDirs.Add(folder);
-                if (isCache) cacheSize += sz;
-                else userDataSize += sz;
-            }
+            if (!Directory.Exists(folder) || _pathGuard.IsProtected(folder) || IsGenericRoot(folder))
+                continue;
+
+            if (associatedDirs.Any(existing => NtfsDiskMetrics.PathsOverlap(folder, existing)))
+                continue;
+
+            var sz = NtfsDiskMetrics.MeasureDirectory(folder, ct, visitedFileIds).PhysicalBytes;
+            associatedDirs.Add(folder);
+            if (isCache) cacheSize += sz;
+            else userDataSize += sz;
         }
 
         long? recoverable = (installSize ?? 0) + cacheSize;
@@ -78,59 +83,6 @@ public sealed class DiskSizeCalculator
             AssociatedDirectories = associatedDirs,
             CalculatedAt = DateTime.UtcNow
         };
-    }
-
-    private long SafeGetDirectorySize(string directoryPath, CancellationToken ct)
-    {
-        long totalSize = 0;
-        var dirStack = new Stack<string>();
-        dirStack.Push(directoryPath);
-
-        while (dirStack.Count > 0)
-        {
-            ct.ThrowIfCancellationRequested();
-            var currentDir = dirStack.Pop();
-
-            try
-            {
-                var dirInfo = new DirectoryInfo(currentDir);
-                // Éviter les points de jonction et liens symboliques pour éviter les boucles infinies
-                if ((dirInfo.Attributes & FileAttributes.ReparsePoint) != 0 && currentDir != directoryPath)
-                {
-                    continue;
-                }
-
-                foreach (var file in dirInfo.EnumerateFiles())
-                {
-                    ct.ThrowIfCancellationRequested();
-                    try
-                    {
-                        totalSize += file.Length;
-                    }
-                    catch (UnauthorizedAccessException) { }
-                    catch (IOException) { }
-                }
-
-                foreach (var subDir in dirInfo.EnumerateDirectories())
-                {
-                    ct.ThrowIfCancellationRequested();
-                    try
-                    {
-                        if ((subDir.Attributes & FileAttributes.ReparsePoint) == 0)
-                        {
-                            dirStack.Push(subDir.FullName);
-                        }
-                    }
-                    catch (UnauthorizedAccessException) { }
-                    catch (IOException) { }
-                }
-            }
-            catch (UnauthorizedAccessException) { }
-            catch (IOException) { }
-            catch (Exception) { }
-        }
-
-        return totalSize;
     }
 
     private static List<(string Path, bool IsCache)> FindAssociatedFolders(InstalledSoftware s)

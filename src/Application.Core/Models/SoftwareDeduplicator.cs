@@ -95,9 +95,13 @@ public static class SoftwareDeduplicator
             return true;
         }
 
-        // 3. Même dossier d'installation physique non vide (normalisé)
+        // 3. Même dossier d'installation physique (ou sous-dossier direct parent/enfant d'une même installation)
         string? locA = NormalizePath(a.InstallLocation);
         string? locB = NormalizePath(b.InstallLocation);
+        bool pathsOverlap = !string.IsNullOrEmpty(locA) && !string.IsNullOrEmpty(locB) &&
+                            ((locA + "\\").StartsWith(locB + "\\", StringComparison.OrdinalIgnoreCase) ||
+                             (locB + "\\").StartsWith(locA + "\\", StringComparison.OrdinalIgnoreCase));
+
         if (!string.IsNullOrEmpty(locA) && !string.IsNullOrEmpty(locB))
         {
             if (string.Equals(locA, locB, StringComparison.OrdinalIgnoreCase))
@@ -107,9 +111,9 @@ public static class SoftwareDeduplicator
                     return true;
                 }
             }
-            else if (!IsGenericRoot(locA) && !IsGenericRoot(locB))
+            else if (!pathsOverlap && !IsGenericRoot(locA) && !IsGenericRoot(locB))
             {
-                // Deux dossiers physiques distincts : installations distinctes
+                // Deux dossiers physiques distincts non imbriqués : installations distinctes
                 return false;
             }
         }
@@ -132,13 +136,21 @@ public static class SoftwareDeduplicator
 
         if (namesMatch)
         {
-            if (AreVersionsCompatible(verA, verB))
+            if (ArePublishersCompatible(a.Publisher, b.Publisher))
             {
-                // Vérifier l'éditeur s'il est renseigné pour les deux
-                if (ArePublishersCompatible(a.Publisher, b.Publisher))
-                {
+                if (AreVersionsCompatible(verA, verB))
                     return true;
-                }
+
+                // Si l'une vient d'un gestionnaire de paquets / CLI officiel et l'autre du Registre,
+                // le registre peut contenir une version obsolète après mise à jour : on fusionne !
+                bool crossAuthorityUpgrade =
+                    IsRegistryOrPortable(a.InstallationKind) != IsRegistryOrPortable(b.InstallationKind) ||
+                    (IsSingletonDevTool(a.DevTool) && a.DevTool == b.DevTool);
+                bool archCompatible = a.Architecture == b.Architecture ||
+                                      a.Architecture == CpuArchitecture.Unknown ||
+                                      b.Architecture == CpuArchitecture.Unknown;
+                if (crossAuthorityUpgrade && archCompatible)
+                    return true;
             }
         }
 
@@ -161,6 +173,9 @@ public static class SoftwareDeduplicator
         return false;
     }
 
+    private static bool IsRegistryOrPortable(InstallationKind kind) =>
+        kind is InstallationKind.Win32 or InstallationKind.Msi or InstallationKind.Portable;
+
     private static bool IsSingletonDevTool(DevToolKind kind) => kind is
         DevToolKind.Git or DevToolKind.NodeJs or DevToolKind.CMake or DevToolKind.Ninja or
         DevToolKind.Rust or DevToolKind.Go or DevToolKind.Gcc or DevToolKind.Clang;
@@ -171,10 +186,16 @@ public static class SoftwareDeduplicator
         if (p.Length <= 3) return true; // C: ou C:\
         return p.EndsWith(@"program files") ||
                p.EndsWith(@"program files (x86)") ||
+               p.EndsWith(@"common files") ||
+               p.EndsWith(@"programdata") ||
+               p.EndsWith(@"tools") ||
                p.EndsWith(@"windows") ||
                p.EndsWith(@"system32") ||
+               p.EndsWith(@"syswow64") ||
                p.EndsWith(@"appdata\local") ||
                p.EndsWith(@"appdata\roaming") ||
+               p.EndsWith(@"appdata\local\programs") ||
+               p.EndsWith(@"appdata\local\microsoft") ||
                p.EndsWith(@"users");
     }
 
@@ -263,11 +284,29 @@ public static class SoftwareDeduplicator
             if (arch == CpuArchitecture.Unknown) arch = best.Architecture;
         }
 
-        // Récupérer la version la plus complète (la plus longue)
-        string? bestVersion = g.Select(x => x.DisplayVersion)
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .OrderByDescending(x => x!.Length)
-            .FirstOrDefault() ?? best.DisplayVersion;
+        // Récupérer la version la plus récente et la plus fiable sémantiquement (jamais par longueur de chaîne).
+        // Exception critique : pour les SDK/Runtimes .NET et sous-composants Python MSI, la version dans le nom
+        // ou issue des outils CLI reflète la vraie version (les MSI exposent des numéros internes type 10.1.1526 ou 3.14.3150).
+        string? bestVersion;
+        if (best.DevTool is DevToolKind.DotNetSdk or DevToolKind.DotNetRuntime or DevToolKind.Python)
+        {
+            bestVersion = g.Select(x => VersionParser.Extract(x.Name)?.ToString())
+                              .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))
+                          ?? g.Select(x => x.DisplayVersion)
+                              .Where(x => !string.IsNullOrWhiteSpace(x))
+                              .OrderByDescending(v => v, Comparer<string?>.Create(VersionParser.CompareVersions))
+                              .FirstOrDefault()
+                          ?? best.DisplayVersion;
+        }
+        else
+        {
+            bestVersion = g.Select(x => x.DisplayVersion)
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .OrderByDescending(v => v, Comparer<string?>.Create(VersionParser.CompareVersions))
+                .FirstOrDefault() ?? best.DisplayVersion;
+        }
+
+        bestVersion = VersionParser.Normalize(bestVersion) ?? bestVersion;
 
         return best with
         {

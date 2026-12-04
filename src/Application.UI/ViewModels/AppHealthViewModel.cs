@@ -205,7 +205,12 @@ public partial class AppHealthViewModel : ObservableObject
             }
             else if (crashes.Count > 0)
             {
-                AverageStabilityScore = Math.Max(40, 100 - crashes.Count * 5);
+                int linkedAppsCrashed = crashes
+                    .Select(c => string.IsNullOrWhiteSpace(c.LinkedSoftwareName) ? c.ApplicationName : c.LinkedSoftwareName)
+                    .Where(n => !string.IsNullOrWhiteSpace(n))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Count();
+                AverageStabilityScore = Math.Max(40, 100 - linkedAppsCrashed * 5);
             }
             else
             {

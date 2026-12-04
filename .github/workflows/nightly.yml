@@ -31,7 +31,7 @@ jobs:
         run: |
           [xml]$props = Get-Content Directory.Build.props
           $baseVer = $props.Project.PropertyGroup.Version | Select-Object -First 1
-          if ([string]::IsNullOrWhiteSpace($baseVer)) { $baseVer = "0.0.2" }
+          if ([string]::IsNullOrWhiteSpace($baseVer)) { $baseVer = "0.0.3" }
           $cleanBase = ($baseVer -split '-')[0]
           $parts = $cleanBase.Split('.')
           $nextPatch = [int]$parts[2] + 1

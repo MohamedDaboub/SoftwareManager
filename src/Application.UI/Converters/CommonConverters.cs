@@ -80,6 +80,7 @@ public sealed class NullToVisibilityConverter : IValueConverter
         bool isNullOrEmpty = value switch
         {
             null => true,
+            _ when ReferenceEquals(value, System.Windows.DependencyProperty.UnsetValue) => true,
             string s => string.IsNullOrWhiteSpace(s),
             int count => count == 0,
             long countLong => countLong == 0,
@@ -106,16 +107,27 @@ public sealed class CategoryToBrushConverter : IValueConverter
     {
         if (value is CleanupCategory cat)
         {
+            string key = cat switch
+            {
+                CleanupCategory.LikelyUnneeded => "SuccessBrush",
+                CleanupCategory.NeedsReview => "WarningBrush",
+                CleanupCategory.PotentiallyRequired => "PrimaryAccentBrush",
+                CleanupCategory.ProtectedSystem => "TextMutedBrush",
+                _ => "TextMutedBrush"
+            };
+            if (System.Windows.Application.Current?.TryFindResource(key) is Brush themeBrush)
+                return themeBrush;
+
             return cat switch
             {
-                CleanupCategory.LikelyUnneeded => new SolidColorBrush(Color.FromRgb(16, 185, 129)),     // Émeraude / Vert
-                CleanupCategory.NeedsReview => new SolidColorBrush(Color.FromRgb(245, 158, 11)),       // Ambre / Jaune
-                CleanupCategory.PotentiallyRequired => new SolidColorBrush(Color.FromRgb(59, 130, 246)), // Bleu
-                CleanupCategory.ProtectedSystem => new SolidColorBrush(Color.FromRgb(156, 163, 175)),   // Gris discret
+                CleanupCategory.LikelyUnneeded => new SolidColorBrush(Color.FromRgb(16, 185, 129)),
+                CleanupCategory.NeedsReview => new SolidColorBrush(Color.FromRgb(245, 158, 11)),
+                CleanupCategory.PotentiallyRequired => new SolidColorBrush(Color.FromRgb(59, 130, 246)),
+                CleanupCategory.ProtectedSystem => new SolidColorBrush(Color.FromRgb(156, 163, 175)),
                 _ => new SolidColorBrush(Colors.Gray)
             };
         }
-        return new SolidColorBrush(Colors.Gray);
+        return System.Windows.Application.Current?.TryFindResource("TextMutedBrush") as Brush ?? new SolidColorBrush(Colors.Gray);
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
@@ -130,11 +142,11 @@ public sealed class CategoryToBadgeConverter : IValueConverter
         {
             return cat switch
             {
-                CleanupCategory.LikelyUnneeded => "Probablement inutile",
-                CleanupCategory.NeedsReview => "À vérifier",
-                CleanupCategory.PotentiallyRequired => "Potentiellement nécessaire",
-                CleanupCategory.ProtectedSystem => "Système protégé",
-                _ => "Inconnu"
+                CleanupCategory.LikelyUnneeded => Loc.Get("Conv_Cat_LikelyUnneeded"),
+                CleanupCategory.NeedsReview => Loc.Get("Conv_Cat_NeedsReview"),
+                CleanupCategory.PotentiallyRequired => Loc.Get("Conv_Cat_PotentiallyRequired"),
+                CleanupCategory.ProtectedSystem => Loc.Get("Conv_Cat_ProtectedSystem"),
+                _ => Loc.Get("Conv_Cat_Unknown")
             };
         }
         return "";
@@ -170,9 +182,9 @@ public sealed class MeasuredToBrushConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         bool isMeasured = value is bool b && b;
-        return isMeasured 
-            ? new SolidColorBrush(Color.FromRgb(16, 185, 129))
-            : new SolidColorBrush(Color.FromRgb(201, 209, 217));
+        string key = isMeasured ? "SuccessBrush" : "TextPrimaryBrush";
+        return System.Windows.Application.Current?.TryFindResource(key) as Brush
+               ?? (isMeasured ? new SolidColorBrush(Color.FromRgb(16, 185, 129)) : new SolidColorBrush(Color.FromRgb(148, 163, 184)));
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
@@ -184,9 +196,9 @@ public sealed class MeasuredToBadgeBgConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         bool isMeasured = value is bool b && b;
-        return isMeasured 
-            ? new SolidColorBrush(Color.FromArgb(45, 16, 185, 129))
-            : new SolidColorBrush(Color.FromArgb(40, 148, 163, 184));
+        string key = isMeasured ? "SuccessSoftBrush" : "SurfaceElevatedBrush";
+        return System.Windows.Application.Current?.TryFindResource(key) as Brush
+               ?? (isMeasured ? new SolidColorBrush(Color.FromArgb(45, 16, 185, 129)) : new SolidColorBrush(Color.FromArgb(40, 148, 163, 184)));
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
@@ -198,9 +210,9 @@ public sealed class MeasuredToBadgeFgConverter : IValueConverter
     public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         bool isMeasured = value is bool b && b;
-        return isMeasured 
-            ? new SolidColorBrush(Color.FromRgb(52, 211, 153))
-            : new SolidColorBrush(Color.FromRgb(148, 163, 184));
+        string key = isMeasured ? "SuccessBrush" : "TextSecondaryBrush";
+        return System.Windows.Application.Current?.TryFindResource(key) as Brush
+               ?? (isMeasured ? new SolidColorBrush(Color.FromRgb(16, 185, 129)) : new SolidColorBrush(Color.FromRgb(100, 116, 139)));
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

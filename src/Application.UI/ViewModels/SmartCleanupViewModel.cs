@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Application.Analysis.Cleanup;
 using Application.Analysis.Disk;
 using Application.Core.Models;
+using Application.Core.Services;
 using Application.Storage;
 using Application.UI.Services;
 using Application.Uninstaller;
@@ -357,15 +358,15 @@ public partial class SmartCleanupViewModel : ObservableObject
 
             var drive = SelectedDrive?.DriveLetter ?? "C:";
             string drivePrefix = drive.TrimEnd('\\') + "\\";
-            long totalAppsBytes = _currentSoftwareList
-                .Where(s =>
-                    (!string.IsNullOrWhiteSpace(s.InstallLocation) &&
-                     s.InstallLocation.StartsWith(drivePrefix, StringComparison.OrdinalIgnoreCase)) ||
-                    (string.IsNullOrWhiteSpace(s.InstallLocation) &&
-                     drive.StartsWith("C", StringComparison.OrdinalIgnoreCase)))
-                .Sum(s => s.TotalEstimatedSpaceBytes ?? s.EstimatedSizeBytes ?? 0L);
+            long totalAppsBytes = NtfsDiskMetrics.ConsolidateSoftwareTotalBytes(_currentSoftwareList, drivePrefix);
 
-            var breakdown = await _diskAnalyzer.GetCategoryBreakdownAsync(drive, totalAppsBytes, cachesTotalBytes: 0);
+            var excludedAppDirs = _currentSoftwareList
+                .Select(s => s.InstallLocation)
+                .Where(loc => !string.IsNullOrWhiteSpace(loc))
+                .Select(loc => NtfsDiskMetrics.NormalizePath(loc!))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            var breakdown = await _diskAnalyzer.GetCategoryBreakdownAsync(drive, totalAppsBytes, cachesTotalBytes: 0, excludedAppDirs);
             CategoryBreakdown = breakdown;
         }
         catch (Exception ex)

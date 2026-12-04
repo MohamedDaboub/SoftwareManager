@@ -145,8 +145,14 @@ public partial class SoftwareListViewModel : ObservableObject
         _navigateToResidualsCallback = navigateToResidualsCallback;
     }
 
+    private string? _lastSelectedSoftwareId;
+
     partial void OnSelectedSoftwareChanged(InstalledSoftware? value)
     {
+        if (string.Equals(value?.Id, _lastSelectedSoftwareId, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _lastSelectedSoftwareId = value?.Id;
         SelectedSoftwareSecurity = null;
         IsAuditingSelectedSecurity = false;
     }
@@ -288,15 +294,18 @@ public partial class SoftwareListViewModel : ObservableObject
     {
         if (SelectedSoftware == null) return;
 
+        var target = SelectedSoftware;
+        if (target == null || IsCalculatingSize) return;
+
         IsCalculatingSize = true;
-        CalculationStatus = $"Calcul de la taille pour {SelectedSoftware.Name}…";
+        CalculationStatus = $"Calcul de la taille pour {target.Name}…";
 
         try
         {
             var progress = new Progress<string>(msg => CalculationStatus = msg);
-            var breakdown = await _sizeCalculator.CalculateAsync(SelectedSoftware, progress);
+            var breakdown = await _sizeCalculator.CalculateAsync(target, progress);
 
-            var updated = SelectedSoftware with
+            var updated = target with
             {
                 MeasuredSizeBytes = breakdown.MeasuredSizeBytes,
                 CacheSizeBytes = breakdown.CacheSizeBytes,
@@ -304,14 +313,15 @@ public partial class SoftwareListViewModel : ObservableObject
                 LastMeasuredDate = breakdown.CalculatedAt
             };
 
-            // Remplacer dans la collection
-            int idxAll = AllSoftware.IndexOf(SelectedSoftware);
+            // Remplacer dans la collection sans dépendre d'une sélection inchangée pendant await
+            int idxAll = AllSoftware.ToList().FindIndex(s => s.Id == target.Id);
             if (idxAll >= 0) AllSoftware[idxAll] = updated;
 
-            int idxFiltered = FilteredSoftware.IndexOf(SelectedSoftware);
+            int idxFiltered = FilteredSoftware.ToList().FindIndex(s => s.Id == target.Id);
             if (idxFiltered >= 0) FilteredSoftware[idxFiltered] = updated;
 
-            SelectedSoftware = updated;
+            if (SelectedSoftware?.Id == target.Id)
+                SelectedSoftware = updated;
 
             // Sauvegarder dans le cache
             if (breakdown.MeasuredSizeBytes.HasValue)
@@ -343,106 +353,114 @@ public partial class SoftwareListViewModel : ObservableObject
     [RelayCommand]
     private async Task UninstallSelectedAsync()
     {
-        if (SelectedSoftware == null) return;
+        var target = SelectedSoftware;
+        if (target == null || IsBatchExecuting) return;
 
         // Si le désinstalleur ou le lecteur est absent (ex: Hogwarts Legacy sur lecteur D:)
-        if (SelectedSoftware.IsOrphanEntry)
+        if (target.IsOrphanEntry)
         {
             await CleanOrphanEntryAsync();
             return;
         }
 
-        var plan = _uninstallerPlanner.PlanSoftware(new[] { SelectedSoftware }, dryRun: false);
+        var plan = _uninstallerPlanner.PlanSoftware(new[] { target }, dryRun: false);
         if (plan.Operations.Count == 0 && plan.Skipped.Count > 0)
         {
             _dialogService.ShowMessage(
                 "Désinstallation impossible",
-                $"Le logiciel « {SelectedSoftware.Name} » ne peut pas être désinstallé automatiquement.\nRaison : {plan.Skipped[0].Reason}",
+                $"Le logiciel « {target.Name} » ne peut pas être désinstallé automatiquement.\nRaison : {plan.Skipped[0].Reason}",
                 isError: true);
             return;
         }
 
-        var results = await _uninstallerExecutor.ExecuteAsync(plan, CancellationToken.None);
-        if (results.Count > 0)
+        try
         {
-            var res = results[0];
-
-            // Enregistrer dans le journal
-            await _storage.AddUninstallLogAsync(new UninstallLogRecord
+            var results = await _uninstallerExecutor.ExecuteAsync(plan, CancellationToken.None);
+            if (results.Count > 0)
             {
-                SoftwareId = SelectedSoftware.Id,
-                SoftwareName = SelectedSoftware.Name,
-                Publisher = SelectedSoftware.Publisher,
-                Version = SelectedSoftware.DisplayVersion,
-                Status = res.Status.ToString(),
-                ExitCode = res.ExitCode,
-                Message = res.Message,
-                FreedBytes = SelectedSoftware.EstimatedSizeBytes
-            });
+                var res = results[0];
 
-            if (res.Status == OperationStatus.Succeeded || res.Status == OperationStatus.SucceededRebootRequired)
-            {
-                if (_recoveryService != null)
+                // Enregistrer dans le journal
+                await _storage.AddUninstallLogAsync(new UninstallLogRecord
                 {
-                    string? reinstallCmd = !string.IsNullOrWhiteSpace(SelectedSoftware.PackageId)
-                        ? $"winget install --id \"{SelectedSoftware.PackageId}\" --exact"
-                        : null;
+                    SoftwareId = target.Id,
+                    SoftwareName = target.Name,
+                    Publisher = target.Publisher,
+                    Version = target.DisplayVersion,
+                    Status = res.Status.ToString(),
+                    ExitCode = res.ExitCode,
+                    Message = res.Message,
+                    FreedBytes = target.EstimatedSizeBytes
+                });
 
-                    await _recoveryService.RecordOperationAsync(new RecoveryOperationRecord(
-                        Id: Guid.NewGuid().ToString("N"),
-                        Timestamp: DateTime.Now,
-                        OperationKind: RecoveryOperationKind.Uninstall,
-                        TargetName: SelectedSoftware.Name,
-                        TargetDetails: $"Version {SelectedSoftware.DisplayVersion ?? "inconnue"} — {SelectedSoftware.Publisher ?? "Éditeur inconnu"}",
-                        BackupFilePath: null,
-                        IsReversible: reinstallCmd != null,
-                        ReinstallCommand: reinstallCmd,
-                        OfficialWebsiteUrl: null,
-                        RecoveryInstructions: reinstallCmd != null
-                            ? $"Vous pouvez réinstaller ce logiciel via WinGet avec : {reinstallCmd}"
-                            : "Réinstallez ce logiciel depuis le site officiel de son éditeur.",
-                        SafetyNotice: "Journalisation post-désinstallation."));
-                }
-
-                _dialogService.ShowMessage(
-                    "Désinstallation terminée",
-                    $"La désinstallation de « {SelectedSoftware.Name} » est terminée.\nMessage : {res.Message}");
-
-                // Proposer l'analyse des résidus
-                if (_dialogService.ShowConfirmation(
-                    "Analyse des résidus",
-                    "Souhaitez-vous rechercher immédiatement d'éventuels dossiers, fichiers de cache ou clés de registre résiduels pour ce logiciel ?"))
+                if (res.Status == OperationStatus.Succeeded || res.Status == OperationStatus.SucceededRebootRequired)
                 {
-                    var residualResult = await _residualAnalyzer.AnalyzePostUninstallAsync(SelectedSoftware);
-                    if (residualResult.Items.Count > 0)
+                    if (_recoveryService != null)
                     {
-                        _residualsVm?.AddResiduals(residualResult.Items);
-                        if (_navigateToResidualsCallback != null && _dialogService.ShowConfirmation(
-                            "Résidus détectés",
-                            $"{residualResult.Items.Count} résidu(s) détecté(s). Voulez-vous ouvrir directement l'onglet « Résidus & Traces » pour les inspecter et les nettoyer ?"))
+                        string? reinstallCmd = !string.IsNullOrWhiteSpace(target.PackageId)
+                            ? $"winget install --id \"{target.PackageId}\" --exact"
+                            : null;
+
+                        await _recoveryService.RecordOperationAsync(new RecoveryOperationRecord(
+                            Id: Guid.NewGuid().ToString("N"),
+                            Timestamp: DateTime.Now,
+                            OperationKind: RecoveryOperationKind.Uninstall,
+                            TargetName: target.Name,
+                            TargetDetails: $"Version {target.DisplayVersion ?? "inconnue"} — {target.Publisher ?? "Éditeur inconnu"}",
+                            BackupFilePath: null,
+                            IsReversible: reinstallCmd != null,
+                            ReinstallCommand: reinstallCmd,
+                            OfficialWebsiteUrl: null,
+                            RecoveryInstructions: reinstallCmd != null
+                                ? $"Vous pouvez réinstaller ce logiciel via WinGet avec : {reinstallCmd}"
+                                : "Réinstallez ce logiciel depuis le site officiel de son éditeur.",
+                            SafetyNotice: "Journalisation post-désinstallation."));
+                    }
+
+                    _dialogService.ShowMessage(
+                        "Désinstallation terminée",
+                        $"La désinstallation de « {target.Name} » est terminée.\nMessage : {res.Message}");
+
+                    // Proposer l'analyse des résidus
+                    if (_dialogService.ShowConfirmation(
+                        "Analyse des résidus",
+                        "Souhaitez-vous rechercher immédiatement d'éventuels dossiers, fichiers de cache ou clés de registre résiduels pour ce logiciel ?"))
+                    {
+                        var residualResult = await _residualAnalyzer.AnalyzePostUninstallAsync(target);
+                        if (residualResult.Items.Count > 0)
                         {
-                            _navigateToResidualsCallback();
-                        }
-                        else if (_navigateToResidualsCallback == null)
-                        {
-                            _dialogService.ShowMessage(
+                            _residualsVm?.AddResiduals(residualResult.Items);
+                            if (_navigateToResidualsCallback != null && _dialogService.ShowConfirmation(
                                 "Résidus détectés",
-                                $"{residualResult.Items.Count} résidu(s) détecté(s). Rendez-vous dans l'onglet « Résidus & Traces » pour les inspecter et les supprimer en toute sécurité.");
+                                $"{residualResult.Items.Count} résidu(s) détecté(s). Voulez-vous ouvrir directement l'onglet « Résidus & Traces » pour les inspecter et les nettoyer ?"))
+                            {
+                                _navigateToResidualsCallback();
+                            }
+                            else if (_navigateToResidualsCallback == null)
+                            {
+                                _dialogService.ShowMessage(
+                                    "Résidus détectés",
+                                    $"{residualResult.Items.Count} résidu(s) détecté(s). Rendez-vous dans l'onglet « Résidus & Traces » pour les inspecter et les supprimer en toute sécurité.");
+                            }
+                        }
+                        else
+                        {
+                            _dialogService.ShowMessage("Aucun résidu", "Aucun résidu identifiable n'a été trouvé. Le système est propre.");
                         }
                     }
-                    else
-                    {
-                        _dialogService.ShowMessage("Aucun résidu", "Aucun résidu identifiable n'a été trouvé. Le système est propre.");
-                    }
-                }
 
-                // Rafraîchir la liste complète
-                await _refreshParentCallback();
+                    // Rafraîchir la liste complète
+                    await _refreshParentCallback();
+                }
+                else if (res.Status != OperationStatus.DeclinedByUser)
+                {
+                    _dialogService.ShowMessage("Résultat de désinstallation", $"{res.Message} (Statut : {res.Status})", isError: true);
+                }
             }
-            else if (res.Status != OperationStatus.DeclinedByUser)
-            {
-                _dialogService.ShowMessage("Résultat de désinstallation", $"{res.Message} (Statut : {res.Status})", isError: true);
-            }
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur de désinstallation", ex.Message, isError: true);
         }
     }
 
@@ -585,11 +603,12 @@ public partial class SoftwareListViewModel : ObservableObject
     [RelayCommand]
     private async Task UpdateSelectedSoftwareAsync()
     {
-        if (SelectedSoftware == null) return;
-        var pkgId = SelectedSoftware.PackageId ?? SelectedSoftware.Name;
-        bool hasExactId = !string.IsNullOrWhiteSpace(SelectedSoftware.PackageId);
+        var target = SelectedSoftware;
+        if (target == null || IsCalculatingSize) return;
+        var pkgId = target.PackageId ?? target.Name;
+        bool hasExactId = !string.IsNullOrWhiteSpace(target.PackageId);
 
-        var (mgrLabel, exePath, args) = SelectedSoftware.InstallationKind switch
+        var (mgrLabel, exePath, args) = target.InstallationKind switch
         {
             InstallationKind.Chocolatey => (
                 "Chocolatey",
@@ -609,13 +628,13 @@ public partial class SoftwareListViewModel : ObservableObject
 
         if (!_dialogService.ShowConfirmation(
             "Mise à jour 1-clic",
-            $"Voulez-vous mettre à jour « {SelectedSoftware.Name} » vers la version {SelectedSoftware.AvailableVersion ?? "la plus récente"} via {mgrLabel} ?"))
+            $"Voulez-vous mettre à jour « {target.Name} » vers la version {target.AvailableVersion ?? "la plus récente"} via {mgrLabel} ?"))
         {
             return;
         }
 
         IsCalculatingSize = true;
-        CalculationStatus = $"Mise à jour de {SelectedSoftware.Name}…";
+        CalculationStatus = $"Mise à jour de {target.Name}…";
 
         try
         {
@@ -638,8 +657,8 @@ public partial class SoftwareListViewModel : ObservableObject
                             Id: Guid.NewGuid().ToString("N"),
                             Timestamp: DateTime.Now,
                             OperationKind: RecoveryOperationKind.PackageUpgrade,
-                            TargetName: SelectedSoftware.Name,
-                            TargetDetails: $"{SelectedSoftware.DisplayVersion ?? "?"} ➔ {SelectedSoftware.AvailableVersion ?? "Dernière"} ({mgrLabel})",
+                            TargetName: target.Name,
+                            TargetDetails: $"{target.DisplayVersion ?? "?"} ➔ {target.AvailableVersion ?? "Dernière"} ({mgrLabel})",
                             BackupFilePath: null,
                             IsReversible: false,
                             ReinstallCommand: hasExactId ? $"{mgrLabel.ToLowerInvariant()} upgrade {pkgId}" : null,
@@ -648,7 +667,7 @@ public partial class SoftwareListViewModel : ObservableObject
                             SafetyNotice: "Mise à jour logicielle officielle."));
                     }
 
-                    _dialogService.ShowMessage("Mise à jour réussie", $"« {SelectedSoftware.Name} » a été mis à jour.");
+                    _dialogService.ShowMessage("Mise à jour réussie", $"« {target.Name} » a été mis à jour.");
                     await _refreshParentCallback();
                 }
                 else
@@ -671,7 +690,8 @@ public partial class SoftwareListViewModel : ObservableObject
     [RelayCommand]
     private async Task CreateSystemRestorePointAsync()
     {
-        if (SelectedSoftware == null) return;
+        var target = SelectedSoftware;
+        if (target == null || IsCalculatingSize) return;
 
         IsCalculatingSize = true;
         CalculationStatus = "Création du point de restauration système Windows…";
@@ -679,12 +699,16 @@ public partial class SoftwareListViewModel : ObservableObject
         try
         {
             var res = await Application.Security.SystemRestoreService.CreateRestorePointAsync(
-                $"SoftwareManager avant désinstallation de {SelectedSoftware.Name}");
+                $"SoftwareManager avant désinstallation de {target.Name}");
 
             _dialogService.ShowMessage(
                 res.Success ? "Point de restauration créé" : "Information Restauration",
                 res.Message,
                 isError: !res.Success);
+        }
+        catch (Exception ex)
+        {
+            _dialogService.ShowMessage("Erreur Restauration", ex.Message, isError: true);
         }
         finally
         {

@@ -8,6 +8,8 @@ public sealed record DevCacheItem
     public required string Path { get; init; }
     public required string Description { get; init; }
     public long? SizeBytes { get; init; }
+    public long? LogicalSizeBytes { get; init; }
+    public long? SharedHardlinkBytes { get; init; }
     public bool Exists { get; init; }
     public bool SafeToClean { get; init; } = true;
     public string Category { get; init; } = "Développement";

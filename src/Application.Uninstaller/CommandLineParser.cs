@@ -5,7 +5,8 @@ namespace Application.Uninstaller;
 /// <summary>Sépare « exécutable » et « arguments » d'une commande de désinstallation sans jamais modifier les arguments.</summary>
 public static class CommandLineParser
 {
-    private static readonly Regex Rooted = new(@"^([A-Za-z]:\\|\\\\)", RegexOptions.Compiled);
+    private static readonly Regex Rooted = new(@"^([A-Za-z]:\\|\\\\|%[^%\s]+%)", RegexOptions.Compiled);
+    private static readonly string[] ScriptOrExeExtensions = { ".exe", ".cmd", ".bat" };
 
     public static bool TryParse(string? command, out string fileName, out string arguments)
     {
@@ -17,33 +18,36 @@ public static class CommandLineParser
         {
             int end = c.IndexOf('"', 1);
             if (end < 2) return false;
-            fileName = c[1..end];
+            fileName = Environment.ExpandEnvironmentVariables(c[1..end]);
             arguments = c[(end + 1)..].Trim();
             return true;
         }
 
-        int from = 0;
-        while (true)
+        foreach (var ext in ScriptOrExeExtensions)
         {
-            int exe = c.IndexOf(".exe", from, StringComparison.OrdinalIgnoreCase);
-            if (exe < 0) break;
-            int after = exe + 4;
-            if (after == c.Length || char.IsWhiteSpace(c[after]))
+            int from = 0;
+            while (true)
             {
-                var candidate = c[..after];
-                if (!candidate.Contains(' ') || Rooted.IsMatch(candidate))
+                int idx = c.IndexOf(ext, from, StringComparison.OrdinalIgnoreCase);
+                if (idx < 0) break;
+                int after = idx + ext.Length;
+                if (after == c.Length || char.IsWhiteSpace(c[after]))
                 {
-                    fileName = candidate;
-                    arguments = c[after..].Trim();
-                    return true;
+                    var candidate = c[..after];
+                    if (!candidate.Contains(' ') || Rooted.IsMatch(candidate))
+                    {
+                        fileName = Environment.ExpandEnvironmentVariables(candidate);
+                        arguments = c[after..].Trim();
+                        return true;
+                    }
                 }
+                from = after;
             }
-            from = after;
         }
 
         int sp = c.IndexOf(' ');
-        if (sp < 0) { fileName = c; return true; }
-        fileName = c[..sp];
+        if (sp < 0) { fileName = Environment.ExpandEnvironmentVariables(c); return true; }
+        fileName = Environment.ExpandEnvironmentVariables(c[..sp]);
         arguments = c[(sp + 1)..].Trim();
         return true;
     }

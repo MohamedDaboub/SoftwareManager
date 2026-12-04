@@ -153,27 +153,34 @@ public partial class ResidualsViewModel : ObservableObject
 
         if (deletedCount > 0 && _recoveryService != null)
         {
-            long freedBytes = toRemove.Sum(r => r.SizeBytes ?? 0L);
-            string targetNames = string.Join(", ", toRemove.Select(r => r.SoftwareName).Distinct().Take(3));
-            await _recoveryService.RecordOperationAsync(new RecoveryOperationRecord(
-                Id: Guid.NewGuid().ToString("N"),
-                Timestamp: DateTime.Now,
-                OperationKind: RecoveryOperationKind.ResidualsClean,
-                TargetName: string.IsNullOrWhiteSpace(targetNames) ? "Résidus applicatifs" : targetNames,
-                TargetDetails: $"{deletedCount} trace(s) supprimée(s) ({UninstallPlanner.FormatSize(freedBytes)})",
-                BackupFilePath: null,
-                IsReversible: false,
-                ReinstallCommand: null,
-                OfficialWebsiteUrl: null,
-                RecoveryInstructions: "Les fichiers et clés résiduels sélectionnés ont été purgés définitivement.",
-                SafetyNotice: "Nettoyage post-désinstallation."));
+            try
+            {
+                long freedBytes = toRemove.Sum(r => r.SizeBytes ?? 0L);
+                string targetNames = string.Join(", ", toRemove.Select(r => r.SoftwareName).Distinct().Take(3));
+                await _recoveryService.RecordOperationAsync(new RecoveryOperationRecord(
+                    Id: Guid.NewGuid().ToString("N"),
+                    Timestamp: DateTime.Now,
+                    OperationKind: RecoveryOperationKind.ResidualsClean,
+                    TargetName: string.IsNullOrWhiteSpace(targetNames) ? "Résidus applicatifs" : targetNames,
+                    TargetDetails: $"{deletedCount} trace(s) supprimée(s) ({UninstallPlanner.FormatSize(freedBytes)})",
+                    BackupFilePath: null,
+                    IsReversible: false,
+                    ReinstallCommand: null,
+                    OfficialWebsiteUrl: null,
+                    RecoveryInstructions: "Les fichiers et clés résiduels sélectionnés ont été purgés définitivement.",
+                    SafetyNotice: "Nettoyage post-désinstallation."));
+            }
+            catch { }
         }
 
         StatusText = deletedCount > 0
             ? $"{deletedCount} résidu(s) nettoyé(s) avec succès."
-            : StatusText;
+            : "Aucun résidu n'a pu être supprimé.";
         UpdateSummary();
 
-        _dialogService.ShowMessage("Nettoyage des résidus terminé", $"{deletedCount} résidu(s) nettoyé(s) avec succès.");
+        if (deletedCount > 0)
+            _dialogService.ShowMessage("Nettoyage des résidus terminé", $"{deletedCount} résidu(s) nettoyé(s) avec succès.");
+        else
+            _dialogService.ShowMessage("Nettoyage incomplet", "Aucun élément sélectionné n'a pu être supprimé (accès refusé ou verrouillé).", isError: true);
     }
 }

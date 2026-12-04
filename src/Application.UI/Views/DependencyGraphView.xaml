@@ -27,7 +27,7 @@
         </Grid.RowDefinitions>
 
         <!-- En-tête principal -->
-        <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
+        <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -39,13 +39,13 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Background="#1A2333" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
-                        <materialDesign:PackIcon Kind="FamilyTree" Width="22" Height="22" Foreground="{StaticResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Border Grid.Column="0" Background="{DynamicResource InfoSoftBrush}" CornerRadius="8" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="FamilyTree" Width="22" Height="22" Foreground="{DynamicResource PrimaryAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="{loc:Tr Ui_Dependencies_Runtimes_Shared_Compone}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" TextWrapping="Wrap" />
+                        <TextBlock Text="{loc:Tr Ui_Dependencies_Runtimes_Shared_Compone}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="18" FontWeight="Bold" FontFamily="{StaticResource DisplayFont}" TextWrapping="Wrap" />
                         <TextBlock Text="{loc:Tr Ui_Maps_declared_and_detected_dependenc}" 
-                                   Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
+                                   Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>
 
@@ -86,7 +86,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- Barre d'outils et de filtrage -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="280" />
@@ -100,12 +100,12 @@
 
                             <!-- Filtre de catégorie -->
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="{loc:Tr Ui_Filter_F111}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="{loc:Tr Ui_Filter_F111}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
                                 <ComboBox ItemsSource="{Binding CategoryFilters}" SelectedItem="{Binding SelectedCategoryFilter}" 
                                           Width="210" Height="34" />
                             </StackPanel>
 
-                            <TextBlock Grid.Column="2" Text="{Binding StatusMessage}" Foreground="{StaticResource TextMutedBrush}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding StatusMessage}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5" HorizontalAlignment="Right" VerticalAlignment="Center" />
                         </Grid>
                     </Border>
 
@@ -119,7 +119,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Tableau des profils de dépendances -->
-                        <Border Grid.Column="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
+                        <Border Grid.Column="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
                             <DataGrid ItemsSource="{Binding FilteredProfiles}"
                                       SelectedItem="{Binding SelectedProfile}"
                                       Style="{StaticResource ModernDataGrid}">
@@ -146,7 +146,7 @@
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Dependencies.Count, StringFormat='{}{0} requis'}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="12" />
+                                                    <TextBlock Text="{Binding Dependencies.Count, StringFormat='{}{0} requis'}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" />
                                                 </StackPanel>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -156,7 +156,7 @@
                                     <DataGridTemplateColumn Header="{loc:Tr Ui_Detected_Consumers}" Width="2*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBlock Text="{Binding DependentsSummary}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding DependentsSummary}" Foreground="{DynamicResource PrimaryAccentBrush}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -168,8 +168,8 @@
                         <Border Grid.Column="1" 
                                 Width="400" 
                                 Margin="12,0,0,0"
-                                Background="{StaticResource CardBgBrush}" 
-                                BorderBrush="{StaticResource BorderBrush}" 
+                                Background="{DynamicResource CardBgBrush}" 
+                                BorderBrush="{DynamicResource BorderBrush}" 
                                 BorderThickness="1" 
                                 CornerRadius="6" 
                                 Padding="16"
@@ -185,8 +185,8 @@
                                             </Grid.ColumnDefinitions>
 
                                             <StackPanel Grid.Column="0">
-                                                <TextBox Text="{Binding SelectedProfile.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
-                                                <TextBlock Text="{Binding SelectedProfile.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="12" Margin="0,2,0,0" />
+                                                <TextBox Text="{Binding SelectedProfile.Software.Name, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="15" FontWeight="Bold" />
+                                                <TextBlock Text="{Binding SelectedProfile.Software.DisplayVersion, StringFormat='Version : {0}'}" Foreground="{DynamicResource PrimaryAccentBrush}" FontSize="12" Margin="0,2,0,0" />
                                             </StackPanel>
 
                                             <Button Grid.Column="1"
@@ -195,7 +195,7 @@
                                                     Width="28" Height="28" Padding="0" 
                                                     VerticalAlignment="Top" HorizontalAlignment="Right"
                                                     ToolTip="{loc:Tr Ui_Close_details}">
-                                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{StaticResource TextSecondaryBrush}" />
+                                                <materialDesign:PackIcon Kind="Close" Width="14" Height="14" Foreground="{DynamicResource TextSecondaryBrush}" />
                                             </Button>
                                         </Grid>
 
@@ -204,44 +204,44 @@
                                             <Border Background="{Binding SelectedProfile.RoleBadgeColor}" CornerRadius="5" Padding="6,2" Margin="0,0,6,4">
                                                 <TextBlock Text="{Binding SelectedProfile.ComponentRole}" FontSize="11" Foreground="White" FontWeight="Bold" />
                                             </Border>
-                                            <Border Background="#1C2E3D" CornerRadius="5" Padding="6,2" Margin="0,0,6,4"
+                                            <Border Background="{DynamicResource InfoSoftBrush}" CornerRadius="5" Padding="6,2" Margin="0,0,6,4"
                                                     Visibility="{Binding SelectedProfile.IsManagedByVisualStudio, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Text="{loc:Tr Ui_Managed_by_Visual_Studio}" FontSize="11" Foreground="#38BDF8" FontWeight="SemiBold" />
+                                                <TextBlock Text="{loc:Tr Ui_Managed_by_Visual_Studio}" FontSize="11" Foreground="{DynamicResource InfoBrush}" FontWeight="SemiBold" />
                                             </Border>
                                         </WrapPanel>
 
                                         <!-- Alerte si composant critique partagé -->
-                                        <Border Background="#2B1414" BorderBrush="#EF4444" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,14"
+                                        <Border Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,0,0,14"
                                                 Visibility="{Binding SelectedProfile.IsSharedComponent, Converter={StaticResource BoolToVis}}">
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
-                                                    <materialDesign:PackIcon Kind="ShieldAlertOutline" Width="16" Height="16" Foreground="#EF4444" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                                    <TextBlock Text="{loc:Tr Ui_CRITICAL_SHARED_COMPONENT}" Foreground="#EF4444" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
+                                                    <materialDesign:PackIcon Kind="ShieldAlertOutline" Width="16" Height="16" Foreground="{DynamicResource DangerBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                                    <TextBlock Text="{loc:Tr Ui_CRITICAL_SHARED_COMPONENT}" Foreground="{DynamicResource DangerBrush}" FontWeight="Bold" FontSize="12" VerticalAlignment="Center" />
                                                 </StackPanel>
                                                 <TextBlock Text="{loc:Tr Ui_Never_uninstall_solely_due_to_age_Ma}" 
-                                                           Foreground="#FCA5A5" FontSize="11" TextWrapping="Wrap" />
+                                                           Foreground="{DynamicResource DangerBrush}" FontSize="11" TextWrapping="Wrap" />
                                             </StackPanel>
                                         </Border>
 
                                         <!-- 1. Dépendances requises (Ce dont ce composant a besoin) -->
-                                        <TextBlock Text="{loc:Tr Ui_PREREQUISITES_REQUIRED_DEPENDENCIES}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                                        <TextBlock Text="{loc:Tr Ui_PREREQUISITES_REQUIRED_DEPENDENCIES}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
                                         <ItemsControl ItemsSource="{Binding SelectedProfile.Dependencies}" Margin="0,0,0,14">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                                                    <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
                                                         <StackPanel>
                                                             <Grid>
                                                                 <Grid.ColumnDefinitions>
                                                                     <ColumnDefinition Width="*" />
                                                                     <ColumnDefinition Width="Auto" />
                                                                 </Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0" Text="{Binding TargetComponentName}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" />
-                                                                <Border Grid.Column="1" Background="#141B29" BorderBrush="{Binding CertaintyColor}" BorderThickness="1" CornerRadius="5" Padding="6,1">
+                                                                <TextBlock Grid.Column="0" Text="{Binding TargetComponentName}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="12" />
+                                                                <Border Grid.Column="1" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{Binding CertaintyColor}" BorderThickness="1" CornerRadius="5" Padding="6,1">
                                                                     <TextBlock Text="{Binding CertaintyBadge}" Foreground="{Binding CertaintyColor}" FontWeight="SemiBold" FontSize="10" />
                                                                 </Border>
                                                             </Grid>
-                                                            <TextBlock Text="{Binding MethodBadge, StringFormat='Méthode : {0}'}" Foreground="{StaticResource PrimaryAccentBrush}" FontSize="11" Margin="0,2,0,0" />
-                                                            <TextBlock Text="{Binding MethodExplanation}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                                            <TextBlock Text="{Binding MethodBadge, StringFormat='Méthode : {0}'}" Foreground="{DynamicResource PrimaryAccentBrush}" FontSize="11" Margin="0,2,0,0" />
+                                                            <TextBlock Text="{Binding MethodExplanation}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" />
                                                         </StackPanel>
                                                     </Border>
                                                 </DataTemplate>
@@ -249,27 +249,27 @@
                                         </ItemsControl>
 
                                         <!-- 2. Dépendants (Qui utilise ce composant sur votre PC) -->
-                                        <TextBlock Text="{loc:Tr Ui_APPLICATIONS_USING_THIS_COMPONENT}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
-                                        <Border Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
+                                        <TextBlock Text="{loc:Tr Ui_APPLICATIONS_USING_THIS_COMPONENT}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6" />
+                                        <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,14">
                                             <StackPanel>
                                                 <ItemsControl ItemsSource="{Binding SelectedProfile.Dependents}">
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
-                                                            <TextBlock Text="{Binding StringFormat='{}• {0}'}" Foreground="{StaticResource TextPrimaryBrush}" FontSize="12" Margin="0,2" />
+                                                            <TextBlock Text="{Binding StringFormat='{}• {0}'}" Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" Margin="0,2" />
                                                         </DataTemplate>
                                                     </ItemsControl.ItemTemplate>
                                                 </ItemsControl>
                                                 <TextBlock Text="{loc:Tr Ui_No_specific_application_listed_in_th}" 
-                                                           Foreground="{StaticResource TextMutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                           Foreground="{DynamicResource TextMutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"
                                                            Visibility="{Binding SelectedProfile.Dependents.Count, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
                                             </StackPanel>
                                         </Border>
 
                                         <!-- Emplacement sur le disque -->
-                                        <TextBlock Text="{loc:Tr Ui_DISK_LOCATION}" Foreground="{StaticResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
-                                        <Border Background="#0F131C" CornerRadius="6" Padding="8,6" Margin="0,0,0,10">
+                                        <TextBlock Text="{loc:Tr Ui_DISK_LOCATION}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" FontWeight="Bold" Margin="0,0,0,4" />
+                                        <Border Background="{DynamicResource SurfaceSubtleBrush}" CornerRadius="6" Padding="8,6" Margin="0,0,0,10">
                                             <TextBox Text="{Binding SelectedProfile.Software.InstallLocation, Mode=OneWay, TargetNullValue='Répertoire standard Windows'}" 
-                                                     Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
+                                                     Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" />
                                         </Border>
                                     </StackPanel>
                                 </ScrollViewer>
@@ -295,28 +295,28 @@
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="{loc:Tr Ui_Side_by_Side_Multiple_Versions_Detec}" Foreground="{StaticResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
+                                <TextBlock Text="{loc:Tr Ui_Side_by_Side_Multiple_Versions_Detec}" Foreground="{DynamicResource TextPrimaryBrush}" FontWeight="SemiBold" FontSize="13" />
                                 <TextBlock Text="{loc:Tr Ui_Visualize_coexisting_SDKs_NET_Java_J}" 
-                                           Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
+                                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" Margin="0,2,0,0" />
                             </StackPanel>
-                            <Border Grid.Column="1" Background="#141925" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" VerticalAlignment="Center">
+                            <Border Grid.Column="1" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
-                                    <materialDesign:PackIcon Kind="PackageVariantClosed" Width="15" Height="15" Foreground="{StaticResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
-                                    <TextBlock Text="{Binding DevRuntimes.Count, StringFormat='{}{0} environnements répertoriés'}" Foreground="{StaticResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                                    <materialDesign:PackIcon Kind="PackageVariantClosed" Width="15" Height="15" Foreground="{DynamicResource PrimaryAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding DevRuntimes.Count, StringFormat='{}{0} environnements répertoriés'}" Foreground="{DynamicResource PrimaryAccentBrush}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
                         </Grid>
                     </Border>
 
                     <!-- Table des runtimes côte à côte -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
+                    <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
                         <DataGrid ItemsSource="{Binding DevRuntimes}" Style="{StaticResource ModernDataGrid}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{loc:Tr Ui_Environment_Tool}" Binding="{Binding Name}" Width="2*" />
@@ -327,7 +327,7 @@
                                 <DataGridTemplateColumn Header="{loc:Tr Ui_Management_Mode}" Width="1.4*">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
-                                            <Border Background="#141B29" BorderBrush="{Binding ManagedColor}" BorderThickness="1" CornerRadius="5" Padding="7,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{Binding ManagedColor}" BorderThickness="1" CornerRadius="5" Padding="7,2" HorizontalAlignment="Left" VerticalAlignment="Center">
                                                 <TextBlock Text="{Binding ManagedBadge}" FontSize="10.5" Foreground="{Binding ManagedColor}" FontWeight="SemiBold" />
                                             </Border>
                                         </DataTemplate>
@@ -338,7 +338,7 @@
                                     <DataGridTemplateColumn Header="{loc:Tr Ui_Disk_Location_2}" Width="2.5*">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <TextBox Text="{Binding InstallPath, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{StaticResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" VerticalAlignment="Center" />
+                                                <TextBox Text="{Binding InstallPath, Mode=OneWay}" Style="{StaticResource SelectableTextBox}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11" FontFamily="Consolas" VerticalAlignment="Center" />
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
@@ -368,25 +368,25 @@
                     </Grid.RowDefinitions>
 
                     <!-- Bannière d'intégrité absolue -->
-                    <Border Grid.Row="0" Background="#1F1B12" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
+                    <Border Grid.Row="0" Background="{DynamicResource WarningSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="6" Padding="16,12" Margin="0,0,0,10">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="#3B2610" CornerRadius="8" Width="42" Height="42" Margin="0,0,14,0">
-                                <materialDesign:PackIcon Kind="ShieldLock" Width="24" Height="24" Foreground="#F59E0B" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Grid.Column="0" Background="{DynamicResource WarningSoftBrush}" CornerRadius="8" Width="42" Height="42" Margin="0,0,14,0">
+                                <materialDesign:PackIcon Kind="ShieldLock" Width="24" Height="24" Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="{loc:Tr Ui_Safety_First_Full_Preservation_of_Sh}" Foreground="#F59E0B" FontWeight="Bold" FontSize="13" />
+                                <TextBlock Text="{loc:Tr Ui_Safety_First_Full_Preservation_of_Sh}" Foreground="{DynamicResource WarningBrush}" FontWeight="Bold" FontSize="13" />
                                 <TextBlock Text="{loc:Tr Ui_These_libraries_must_NEVER_be_uninst}" 
-                                           Foreground="#FEF3C7" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                           Foreground="{DynamicResource WarningBrush}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0" />
                             </StackPanel>
                         </Grid>
                     </Border>
 
                     <!-- Table des composants partagés -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBgBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
+                    <Border Grid.Row="1" Background="{DynamicResource CardBgBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
                         <DataGrid ItemsSource="{Binding SharedComponents}" Style="{StaticResource ModernDataGrid}">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{loc:Tr Ui_Redistributable_Runtime}" Binding="{Binding Software.Name}" Width="2.5*" />

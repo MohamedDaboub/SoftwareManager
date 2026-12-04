@@ -73,6 +73,10 @@ public sealed class PortableSoftwareScanner : ISoftwareScanner
                     }
                 }
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 progress?.Report($"Accès refusé ou erreur dans {loc} : {ex.Message}");
@@ -119,9 +123,11 @@ public sealed class PortableSoftwareScanner : ISoftwareScanner
             var rawProd = versionInfo.ProductName?.Trim();
             var name = !string.IsNullOrWhiteSpace(rawProd) ? rawProd : dirName;
             var publisher = !string.IsNullOrWhiteSpace(versionInfo.CompanyName) ? versionInfo.CompanyName.Trim() : null;
-            var version = !string.IsNullOrWhiteSpace(versionInfo.ProductVersion)
-                ? versionInfo.ProductVersion.Split('+')[0].Trim()
-                : !string.IsNullOrWhiteSpace(versionInfo.FileVersion) ? versionInfo.FileVersion.Trim() : null;
+            var dirVer = VersionParser.Extract(dirName)?.ToString();
+            var exeVer = VersionParser.TryReadExecutableVersion(primaryExe);
+            var version = VersionParser.ChooseBestDisplayVersion(dirVer, exeVer, name);
+            var arch = VersionParser.DetectPeArchitecture(primaryExe, dirPath, name);
+            if (arch == CpuArchitecture.Unknown) arch = ArchitectureDetector.FromText(dirName);
 
             return new InstalledSoftware
             {
@@ -131,7 +137,7 @@ public sealed class PortableSoftwareScanner : ISoftwareScanner
                 DisplayVersion = version,
                 InstallLocation = dirPath,
                 DisplayIcon = primaryExe,
-                Architecture = CpuArchitecture.X64,
+                Architecture = arch,
                 InstallationKind = InstallationKind.Portable,
                 Source = "Application Portable",
                 Confidence = DetectionConfidence.Medium,
