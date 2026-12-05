@@ -64,12 +64,12 @@ public sealed class PackageManagerScanner : ISoftwareScanner
             var output = await RunCliAsync(ResolveWingetPath(), "list --accept-source-agreements", ct);
             if (string.IsNullOrWhiteSpace(output)) return;
 
-            list.AddRange(ParseWingetListOutput(output));
+            list.AddRange(ParseWingetListOutput(output, probeLocalDisk: true));
         }
         catch { }
     }
 
-    public static IReadOnlyList<InstalledSoftware> ParseWingetListOutput(string output)
+    public static IReadOnlyList<InstalledSoftware> ParseWingetListOutput(string output, bool probeLocalDisk = false)
     {
         var list = new List<InstalledSoftware>();
         if (string.IsNullOrWhiteSpace(output)) return list;
@@ -152,7 +152,7 @@ public sealed class PackageManagerScanner : ISoftwareScanner
             version = versionTruncated ? null : (VersionParser.Normalize(rawVersion) ?? NullIfDash(rawVersion));
             available = NullIfDash(available?.TrimEnd('…').Trim());
 
-            string? wingetLoc = FindStandardLocation(name, id);
+            string? wingetLoc = probeLocalDisk ? FindStandardLocation(name, id) : null;
             var primaryExe = wingetLoc != null ? VersionParser.FindPrimaryExecutable(null, wingetLoc, name) : null;
             if (version == null && primaryExe != null)
             {
